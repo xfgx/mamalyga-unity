@@ -14,6 +14,7 @@ namespace Mamalyga.Game
         public bool quiet; public string subMode = "";
         Vector3 _vel; float _dropT, _dist = -1; Interior _interior; Renderer[] _hidden;
         static readonly RaycastHit[] Hits = new RaycastHit[16];
+        static readonly float[] StreetOffsets = { 0f, 40f, -40f, 80f, -80f, 120f, -120f };
         /// <summary>Декор без коллайдера (кроны, плафоны): если оказался между камерой и героем — рисуется только тенью.</summary>
         public static readonly System.Collections.Generic.List<(Renderer r, float radius)> SoftOccluders = new System.Collections.Generic.List<(Renderer, float)>();
 
@@ -88,7 +89,7 @@ namespace Mamalyga.Game
                 // помещение: ракурс сбоку на стойку — покупатель не загораживает сотрудника, видны руки, сканер и телефон
                 subMode = "interior";
                 var toHero = tp - interior.camLook; toHero.y = 0;
-                want = interior.camPos + toHero * 0.12f; look = Vector3.Lerp(interior.camLook, tp + Vector3.up * 1.1f, 0.45f); smooth = 0.22f; return;
+                want = interior.camPos + toHero * 0.12f; look = Vector3.Lerp(interior.camLook, tp + Vector3.up * 1.1f, 0.7f); smooth = 0.22f; return;
             }
             if (hero != null && (hero.state == HeroState.Hang || hero.state == HeroState.PullUp || hero.state == HeroState.Climb))
             {
@@ -115,8 +116,17 @@ namespace Mamalyga.Game
                 var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
                 want = tp - f * 7f + Vector3.up * (6.5f + _dropT * 2f); look = tp + f * 2f - Vector3.up * 1.5f; smooth = 0.3f; return;
             }
-            // улица: за спиной, ниже, взгляд на уровне героя
-            if (hero != null) heading = Mathf.LerpAngle(heading, hero.heading, 1f - Mathf.Exp(-dt * (hero.measuredSpeed > 0.5f ? 2.2f : 0.6f)));
+            // улица: за спиной, ниже, взгляд на уровне героя; если сзади стена (вышел из двери) — ракурс сбоку, а не камера в затылок
+            if (hero != null)
+            {
+                float best = hero.heading;
+                foreach (float off in StreetOffsets)
+                {
+                    float h = hero.heading + off; var back = Quaternion.Euler(0, h, 0) * Vector3.back * 7f + Vector3.up * 2.9f; var from = tp + Vector3.up * 1.4f;
+                    if (!Physics.SphereCast(from, 0.3f, back.normalized, out var hit, back.magnitude, ~0, QueryTriggerInteraction.Ignore) || hit.collider == hero.cc || hit.distance > 5f) { best = h; break; }
+                }
+                heading = Mathf.LerpAngle(heading, best, 1f - Mathf.Exp(-dt * (hero.measuredSpeed > 0.5f || Mathf.Abs(Mathf.DeltaAngle(best, hero.heading)) > 1f ? 2.2f : 0.6f)));
+            }
             var fw = Quaternion.Euler(0, heading, 0) * Vector3.forward;
             subMode = "street";
             want = tp - fw * 7f + Vector3.up * 4.3f; look = tp + fw * 6f + Vector3.up * 1.2f;
