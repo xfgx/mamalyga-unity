@@ -35,7 +35,8 @@ namespace Mamalyga.Game
             MeshKit.Part(root.transform, Shape.CylS, frame, new Vector3(edge, 1.4f, 0), new Vector3(0.1f, 2.8f, 0.1f));
             var ink = new Color(0.05f, 0.45f, 0.72f, 1f);
             // тема — крупно, число — компактно сбоку
-            TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 1.42f, -0.06f), 0.56f, Color.white, ink);
+            var title = TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 1.42f, -0.06f), 0.56f, Color.white, ink);
+            TextKit.FitWidth(title.GetComponent<TextMesh>(), PanelHalf * 2 - 0.3f);
             TextKit.Outlined(root.transform, "+" + panel.Members.Count, new Vector3(0, 2.02f, -0.06f), 0.42f, Color.white, ink);
             return root;
         }

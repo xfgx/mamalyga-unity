@@ -109,7 +109,7 @@ namespace Mamalyga.Game
             }, null, 1.4f, 1.6f);
             fh.standPoint = () => Pt(2.15f, 0, -2.6f); fh.pathFn = Route;
 
-            _interior = new Interior { center = Pt(0.5f, 1.7f, 0), half = new Vector3(4.35f, 1.8f, 4.85f), rot = Along, camPos = Pt(-3.3f, 2.75f, -1.9f), camLook = Pt(2.2f, 1.15f, -0.6f) };
+            _interior = new Interior { center = Pt(0.5f, 1.7f, 0), half = new Vector3(4.35f, 1.8f, 4.85f), rot = Along, camPos = Pt(-0.4f, 3.2f, 4.5f), camLook = Pt(1.3f, 1.1f, -0.6f) };
             _interior.hideWhenInside.Add(roof.GetComponent<Renderer>()); _interior.hideWhenInside.Add(lintel.GetComponent<Renderer>());
             foreach (var w in new[] { new Vector3(-5.3f, 0, 2.0f), new Vector3(-5.3f, 0, -2.0f), new Vector3(-6.1f, 0, 2.9f), new Vector3(-6.1f, 0, -2.9f), new Vector3(-6.6f, 0, 1.2f), new Vector3(-6.6f, 0, -1.2f) })
                 _interior.waitSpots.Add(Pt(w.x, 0, w.z));

@@ -35,6 +35,7 @@ namespace Mamalyga.Game
             _g.screen = Screen2.Shop; yield return Frames(4); yield return Shot("02_shop");
             _g.screen = Screen2.Menu;
             yield return Guard(ScenarioPvz());
+            yield return Guard(ScenarioKiosk());
             yield return Guard(ScenarioTrail15());
             yield return Guard(ScenarioDanceAndHang());
             yield return Guard(ScenarioFinal());
@@ -78,7 +79,9 @@ namespace Mamalyga.Game
             yield return Shot("13_pvz_visible_from_track");
             // сход: уводим героя за край со стороны ПВЗ
             yield return Lane(pvzPlan.side * 5.5f);
-            yield return Until(() => !H.Grounded && H.transform.position.y < Run.plan.Height - 0.5f, 5f);
+            // на медленном CI-рендере герой может успеть упасть ещё во время ведения пальцем — это тоже сход
+            yield return Until(() => (!H.Grounded && H.transform.position.y < Run.plan.Height - 0.5f) || (H.Grounded && H.transform.position.y < 1f), 5f);
+            Check(!H.OnTrack, "сход с трассы к ПВЗ");
             yield return Frames(6); yield return Shot("14_drop");
             yield return Until(() => H.Grounded && H.transform.position.y < 1f, 5f);
             yield return Frames(15); yield return Shot("15_landed"); 
@@ -110,9 +113,32 @@ namespace Mamalyga.Game
             yield return Frames(20); yield return Shot("20_delivered");
             yield return TapObject(customer.transform.position + Vector3.up * 1.45f, 3f, () => false);
             Check(Run.run.Collected - col0 == 8, "повторная выдача не дублирует награду");
-            yield return Walk(door, 10f, 0.8f);
+            // выход пальцем, как игрок: из-за стойки по проходу к двери и на улицу
+            foreach (var wp in new[] { pvz.FloorPoint(2.3f, 3.2f), pvz.FloorPoint(0.3f, 3.2f), pvz.FloorPoint(-3.2f, 0f), pvz.FloorPoint(-5.6f, 0f) })
+                yield return Walk(wp, 6f, 0.6f);
             yield return Frames(30); yield return Shot("21_outside_followers_waited");
-            Check(Run.trail.followers.Count == Run.run.Trail.Count, "состав сохранён после выхода");
+            Check(Interior.At(H.transform.position) == null, "герой вышел из ПВЗ");
+            Check(Run.trail.followers.Count == Run.run.Trail.Count && Run.trail.followers.All(f => Vector3.Distance(f.pos, H.transform.position) < 12f), "состав сохранён после выхода, компания ждала у входа");
+        }
+
+        // ————————————————— сценарий 1б: киоск — выпить, бросить бутылку, помочь трезвому с пьяным забором
+        IEnumerator ScenarioKiosk()
+        {
+            _g.StartRun(new RunDirector.Options { seed = 555, layout = "receipt_straight", branches = new[] { BranchKind.Kiosk, BranchKind.Pvz, BranchKind.Roof } });
+            yield return Frames(10);
+            var k = Run.branches.OfType<KioskScene>().First(); var bp = Run.plan.Branches.First(b => b.kind == BranchKind.Kiosk);
+            H.Teleport(k.FloorPoint(-6.5f, 0.4f) + Vector3.up * 0.2f, bp.heading + 90f * bp.side); H.running = false;
+            yield return Frames(45); yield return Shot("60_kiosk");
+            var bottle = k.transform.Find("Bottle");
+            yield return TapObject(bottle.position, 8f, () => H.drunk > 0);
+            Check(H.drunk > 0 && Run.run.Has("drank"), "киоск: выпил из бутылки"); yield return Frames(20); yield return Shot("61_kiosk_drunk");
+            yield return TapObject(bottle.position, 4f, () => Run.run.Has("bottle_thrown"));
+            Check(Run.run.Has("bottle_thrown"), "киоск: бутылка брошена");
+            int c0 = Run.run.Collected;
+            var sober = k.GetComponentsInChildren<Rig>().First(x => x.transform.parent == k.transform && x.speaker != "Приятель" && x.speaker != "Второй приятель");
+            yield return TapObject(sober.transform.position + Vector3.up * 1.2f, 8f, () => Run.run.Has("fence_home"));
+            Check(Run.run.Has("fence_home") && Run.run.Collected - c0 == 4, "киоск: забор ушёл домой, +4 (" + (Run.run.Collected - c0) + ")");
+            yield return Frames(40); yield return Shot("62_fence_home");
         }
 
         // ————————————————— сценарий 2: компания из 15 на трассе, производительность, видимость героя
@@ -223,7 +249,7 @@ namespace Mamalyga.Game
             for (int i = 0; i < 90; i++)
             {
                 float dx = (lat - H.lateralTarget) * H.dirSign / 0.0075f * Mathf.Max(320, Screen.width) / 1080f;
-                if (Mathf.Abs(dx) < 2f) break;
+                if (Mathf.Abs(dx) < 2f || !H.OnTrack) break;
                 p.x += Mathf.Clamp(dx, -40f, 40f); In.InjectMove(p); yield return null;
             }
             In.InjectUp(p); yield return Frames(2);

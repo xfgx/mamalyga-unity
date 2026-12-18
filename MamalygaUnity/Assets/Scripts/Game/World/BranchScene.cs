@@ -39,6 +39,8 @@ namespace Mamalyga.Game
 
         /// <summary>x — от трассы наружу (край трассы при x≈−13), y — вверх, z — вдоль трассы. Начало — центр сцены на земле.</summary>
         protected Vector3 Pt(float x, float y, float z) => O + Ro * x + Vector3.up * y + F * z;
+        /// <summary>Точка на полу сцены в её локальных координатах (x — от трассы вглубь, z — вдоль).</summary>
+        public Vector3 FloorPoint(float x, float z) => Pt(x, 0, z);
         protected GameObject Part(Shape s, uint c, Vector3 p, Vector3 scale, Quaternion? rot = null)
         { var g = MeshKit.Part(transform, s, c, Vector3.zero, scale); g.transform.SetPositionAndRotation(p, rot ?? Along); return g; }
         protected GameObject Solid(Shape s, uint c, Vector3 p, Vector3 scale, Quaternion? rot = null)

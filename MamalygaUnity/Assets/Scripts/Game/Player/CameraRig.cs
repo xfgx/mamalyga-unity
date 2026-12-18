@@ -14,6 +14,8 @@ namespace Mamalyga.Game
         public bool quiet; public string subMode = "";
         Vector3 _vel; float _dropT, _dist = -1; Interior _interior; Renderer[] _hidden;
         static readonly RaycastHit[] Hits = new RaycastHit[16];
+        /// <summary>Декор без коллайдера (кроны, плафоны): если оказался между камерой и героем — рисуется только тенью.</summary>
+        public static readonly System.Collections.Generic.List<(Renderer r, float radius)> SoftOccluders = new System.Collections.Generic.List<(Renderer, float)>();
 
         public static CameraRig Create()
         {
@@ -74,6 +76,7 @@ namespace Mamalyga.Game
             transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, smooth);
             var rot = Quaternion.LookRotation(look - transform.position);
             transform.rotation = Quaternion.Slerp(transform.rotation, rot, 1f - Mathf.Exp(-dt * (quiet ? 6f : 10f)));
+            FadeOccluders(transform.position, tp + Vector3.up * 1.1f);
         }
 
         void Auto(Hero hero, Vector3 tp, float dt, out Vector3 want, out Vector3 look, ref float smooth)
@@ -82,10 +85,10 @@ namespace Mamalyga.Game
             if (interior != _interior) { ShowHidden(false); _interior = interior; _hidden = interior != null ? interior.hideWhenInside.ToArray() : null; }
             if (interior != null)
             {
-                // помещение: ракурс от входа на стойку — видны лицо посетителя, руки, сканер и телефон
+                // помещение: ракурс сбоку на стойку — покупатель не загораживает сотрудника, видны руки, сканер и телефон
                 subMode = "interior";
                 var toHero = tp - interior.camLook; toHero.y = 0;
-                want = interior.camPos + toHero * 0.25f; look = Vector3.Lerp(interior.camLook, tp + Vector3.up * 1.1f, 0.45f); smooth = 0.22f; return;
+                want = interior.camPos + toHero * 0.12f; look = Vector3.Lerp(interior.camLook, tp + Vector3.up * 1.1f, 0.45f); smooth = 0.22f; return;
             }
             if (hero != null && (hero.state == HeroState.Hang || hero.state == HeroState.PullUp || hero.state == HeroState.Climb))
             {
@@ -117,6 +120,19 @@ namespace Mamalyga.Game
             var fw = Quaternion.Euler(0, heading, 0) * Vector3.forward;
             subMode = "street";
             want = tp - fw * 7f + Vector3.up * 4.3f; look = tp + fw * 6f + Vector3.up * 1.2f;
+        }
+
+        static void FadeOccluders(Vector3 cam, Vector3 hero)
+        {
+            var seg = hero - cam; float len = seg.magnitude; if (len < 1e-3f) return; seg /= len;
+            for (int i = SoftOccluders.Count - 1; i >= 0; i--)
+            {
+                var (r, rad) = SoftOccluders[i];
+                if (!r) { SoftOccluders.RemoveAt(i); continue; }
+                var c = r.bounds.center; float t = Mathf.Clamp(Vector3.Dot(c - cam, seg), 0, len);
+                bool blocks = (c - (cam + seg * t)).sqrMagnitude < (rad + 0.35f) * (rad + 0.35f) && t < len - 0.3f;
+                r.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
+            }
         }
 
         void ShowHidden(bool hide)

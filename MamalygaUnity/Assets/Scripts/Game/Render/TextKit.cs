@@ -51,6 +51,20 @@ namespace Mamalyga.Game
             return tm.gameObject;
         }
 
+        /// <summary>Сжимает подпись, если самая длинная строка шире maxWidth (в локальных метрах).</summary>
+        public static void FitWidth(TextMesh tm, float maxWidth)
+        {
+            float widest = 0;
+            foreach (var line in tm.text.Split('\n'))
+            {
+                float w = 0; Font.RequestCharactersInTexture(line, tm.fontSize, tm.fontStyle);
+                foreach (char ch in line) w += Font.GetCharacterInfo(ch, out var ci, tm.fontSize, tm.fontStyle) ? ci.advance : tm.fontSize * 0.6f;
+                widest = Mathf.Max(widest, w);
+            }
+            float world = widest * tm.characterSize * 0.1f;
+            if (world > maxWidth) tm.characterSize *= maxWidth / world;
+        }
+
         public static void SetOutlined(GameObject root, string text)
         {
             foreach (var tm in root.GetComponentsInChildren<TextMesh>()) tm.text = text;
