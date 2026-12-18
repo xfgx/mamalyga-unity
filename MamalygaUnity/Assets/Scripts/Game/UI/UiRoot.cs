@@ -9,7 +9,7 @@ namespace Mamalyga.Game
     public sealed class UiRoot : MonoBehaviour
     {
         public GameRoot game;
-        float _s; float W => Screen.width / _s; const float H = 1920f;
+        float _s; Rect _sa; float W => _sa.width / _s; float H => _sa.height / _s;
         GUIStyle _title, _big, _txt, _small, _btn, _btnSmall, _panel, _center, _hint;
         Texture2D _white; Vector2 _scroll; string _toast; float _toastUntil; string _skinSel; string _confirmLot; string _modal;
         static readonly Color Ink = new Color(0.08f, 0.16f, 0.3f), Blue = new Color(0.22f, 0.7f, 0.91f), BlueDark = new Color(0.09f, 0.48f, 0.72f);
@@ -37,8 +37,11 @@ namespace Mamalyga.Game
 
         void OnGUI()
         {
-            _s = Screen.height / H; EnsureStyles();
-            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(_s, _s, 1));
+            // раскладка по ширине и безопасной области экрана (вырезы, скругления)
+            _sa = Screen.safeArea; if (_sa.width < 10) _sa = new Rect(0, 0, Screen.width, Screen.height);
+            _s = Mathf.Min(_sa.width / 1080f, _sa.height / 1920f); EnsureStyles();
+            GUI.matrix = Matrix4x4.TRS(new Vector3(_sa.x, Screen.height - _sa.yMax, 0), Quaternion.identity, new Vector3(_s, _s, 1));
+            game.menu.ShowModel(game.screen == Screen2.Menu || game.screen == Screen2.Skins);
             GestureInput.BlockedRects.Clear();
             if (_modal != null) { Modal(); return; }
             switch (game.screen)
@@ -76,7 +79,7 @@ namespace Mamalyga.Game
             var sub = new GUIStyle(_center) { fontSize = 38 }; sub.normal.textColor = Ink;
             GUI.Label(new Rect(0, 210, W, 70), "Абсолют абсурда и СДВГ", sub);
             Wallet(290);
-            float y = 1050;
+            float y = H - 900; // кнопки снизу, модель — между заголовком и «Бежать»
             if (Btn(Row(ref y, 150), "БЕЖАТЬ")) game.StartRun();
             var half = (W - 144) / 2;
             if (Btn(new Rect(60, y, half, 120), "Скины", _btnSmall)) { game.screen = Screen2.Skins; _skinSel = d.equippedSkin; }
@@ -234,21 +237,38 @@ namespace Mamalyga.Game
         void Hud()
         {
             var run = game.run; if (run == null || run.run == null) return;
-            var d = game.saves.Data;
-            var pill = new GUIStyle(_txt) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter }; pill.normal.textColor = Color.white;
-            var r1 = new Rect(24, 40, 400, 90); Box(r1, new Color(0.09f, 0.36f, 0.6f, 0.78f)); GUI.Label(r1, "За забег: " + run.run.Collected, pill);
-            var r2 = new Rect(W - 424, 40, 400, 90); Box(r2, new Color(0.09f, 0.36f, 0.6f, 0.78f)); GUI.Label(r2, "В кошельке: " + d.wallet, pill);
-            var pr = new Rect(W / 2 - 60, 40, 120, 90);
-            GestureInput.BlockedRects.Add(new Rect(pr.x * _s, pr.y * _s, pr.width * _s, pr.height * _s));
+            var pill = new GUIStyle(_txt) { fontSize = 42, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter }; pill.normal.textColor = Color.white;
+            var r1 = new Rect(28, 36, 380, 96); Box(r1, new Color(0.07f, 0.33f, 0.58f, 0.82f)); GUI.Label(r1, "За забег: " + run.run.Collected, pill);
+            var pr = new Rect(W - 28 - 120, 36, 120, 96);
+            GestureInput.BlockedRects.Add(new Rect(_sa.x + pr.x * _s, (Screen.height - _sa.yMax) + pr.y * _s, pr.width * _s, pr.height * _s));
             if (game.screen == Screen2.Run && Btn(pr, "II", _btnSmall)) game.Pause(true);
-            // подсказка по краю: только для текущего состояния
-            string hint = null; var h = run.hero;
+            float y = 150;
+            // текущий шаг задания (ПВЗ): номер заказа виден до вручения
+            if (!string.IsNullOrEmpty(PvzScene.TaskText))
+            {
+                var tr = new Rect(28, y, W - 56, 92); Box(tr, new Color(1f, 1f, 1f, 0.93f));
+                var ts = new GUIStyle(_txt) { fontSize = 36, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter }; ts.normal.textColor = new Color(0.05f, 0.3f, 0.6f);
+                GUI.Label(tr, PvzScene.TaskText, ts); y += 108;
+            }
+            // одна читаемая реплика: имя говорящего и текст, у верхнего края — не поверх героя и ворот
+            var line = Speech.Current;
+            if (line != null && Time.time < line.until)
+            {
+                float a = Mathf.Clamp01((line.until - Time.time) / 0.3f) * Mathf.Clamp01((Time.time - line.shownAt) / 0.12f);
+                var ss = new GUIStyle(_txt) { fontSize = 38, alignment = TextAnchor.MiddleLeft, wordWrap = true }; ss.normal.textColor = new Color(0.08f, 0.12f, 0.22f, a);
+                string text = string.IsNullOrEmpty(line.who) ? line.text : "<b>" + line.who + ":</b> " + line.text; ss.richText = true;
+                float h = Mathf.Max(96, ss.CalcHeight(new GUIContent(text), W - 56 - 48) + 36);
+                var sr = new Rect(28, y, W - 56, h); Box(sr, new Color(1f, 1f, 1f, 0.9f * a)); GUI.Label(new Rect(sr.x + 24, sr.y, sr.width - 48, sr.height), text, ss);
+            }
+            string hint = null; var hh = run.hero;
             if (run.cannon != null && run.cannon.phase >= CannonStage.Phase.Aim) { hint = run.cannon.hint; if (run.cannon.aiming) hint = run.cannon.cancelHint ? "Отпусти здесь — отмена" : "Угол " + (int)run.cannon.aimAngle + "° · сила " + (int)(run.cannon.aimPower * 100) + "%"; }
-            else if (h.state == HeroState.Hang) hint = "Тап — подтянуться · вверх — вылезти · вниз — отпустить";
-            else if (h.state == HeroState.Lie) hint = "Тап — встать";
-            else if (h.state == HeroState.Move && !h.running && h.autorun) hint = "Тап — бежать · вниз — развернуться";
-            else if (run.playTime < 6f) hint = "Веди пальцем — направление · вверх — прыжок · вниз — тормоз";
-            if (!string.IsNullOrEmpty(hint)) { var hr = new Rect(40, H - 190, W - 80, 110); Box(hr, new Color(0.05f, 0.15f, 0.3f, 0.55f)); GUI.Label(hr, hint, _hint); }
+            else if (hh.state == HeroState.Hang) hint = "Тап — подтянуться · вверх — вылезти · вниз — отпустить";
+            else if (hh.state == HeroState.Lie) hint = "Тап — встать";
+            else if (hh.state == HeroState.Dance) hint = "Веди пальцем — позы · тап — хватит";
+            else if (!hh.OnTrack && hh.state == HeroState.Move) hint = "Веди пальцем — идти · тап по предмету — действие";
+            else if (hh.state == HeroState.Move && !hh.running && hh.autorun) hint = "Тап — бежать · вниз — развернуться";
+            else if (run.playTime < 6f) hint = "Веди пальцем вбок — выбрать сторону · вверх — прыжок · вниз — тормоз";
+            if (!string.IsNullOrEmpty(hint)) { var hr = new Rect(40, H - 170, W - 80, 104); Box(hr, new Color(0.05f, 0.15f, 0.3f, 0.55f)); GUI.Label(hr, hint, _hint); }
         }
 
         void PauseMenu()

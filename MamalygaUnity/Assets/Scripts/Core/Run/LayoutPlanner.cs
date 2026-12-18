@@ -73,7 +73,7 @@ namespace Mamalyga.Core
             return rng.Pick(options);
         }
 
-        public static TrackPlan Build(string layoutId, Rng rng, float length = 470f)
+        public static TrackPlan Build(string layoutId, Rng rng, float length = 470f, BranchKind[] forcedBranches = null)
         {
             var plan = new TrackPlan { LayoutId = layoutId };
             float H = plan.Height, W = plan.Width;
@@ -151,13 +151,14 @@ namespace Mamalyga.Core
             }
 
             // 4. Ворота: ~5 штук, вдали от разрывов и стыков.
-            float[] gateTargets = { 48f, 135f, 222f, 318f, 420f };
-            if (layoutId == "intercom_arch") gateTargets[0] = 36f;
-            if (layoutId == "early_fork") gateTargets[0] = 66f;
+            // первый осмысленный выбор — через 3–6 с бега; дальше неровный ритм, а не пять одинаковых опорных дистанций
+            var gateTargets = new List<float>();
+            float first = layoutId == "early_fork" ? 64f : layoutId == "yard_start" ? 26f : rng.Range(22f, 34f);
+            for (float gdist = first; gdist < length - 45f; gdist += rng.Range(68f, 108f)) gateTargets.Add(gdist);
             int gi = 0;
             foreach (var gt in gateTargets)
             {
-                float gd = gt + rng.Range(-6f, 6f);
+                float gd = gt;
                 if (plan.Gaps.Any(x => Math.Abs(gd - x.d0) < 18f || Math.Abs(gd - x.d1) < 18f)) gd += 22f;
                 if (plan.Cum.Any(c => Math.Abs(gd - c) < 8f)) gd += 9f;
                 if (gd > plan.Length - 40f) continue;
@@ -168,9 +169,14 @@ namespace Mamalyga.Core
             var kinds = new List<BranchKind> { BranchKind.Pvz, BranchKind.Kiosk, BranchKind.Roof, BranchKind.BusStop, BranchKind.Sports, BranchKind.Yard };
             rng.Shuffle(kinds);
             int nb = rng.Chance(0.5f) ? 3 : 4;
+            if (forcedBranches != null && forcedBranches.Length > 0)
+            {
+                foreach (var k in forcedBranches) kinds.Remove(k);
+                kinds.InsertRange(0, forcedBranches); nb = Math.Min(4, Math.Max(3, forcedBranches.Length));
+            }
             // ПВЗ и киоск — самые интерактивные сцены из видео, чаще попадают в раунд
-            if (!kinds.Take(nb).Contains(BranchKind.Pvz) && rng.Chance(0.7f)) { kinds.Remove(BranchKind.Pvz); kinds.Insert(0, BranchKind.Pvz); }
-            if (!kinds.Take(nb).Contains(BranchKind.Kiosk) && rng.Chance(0.6f)) { kinds.Remove(BranchKind.Kiosk); kinds.Insert(1, BranchKind.Kiosk); }
+            if (forcedBranches == null && !kinds.Take(nb).Contains(BranchKind.Pvz) && rng.Chance(0.7f)) { kinds.Remove(BranchKind.Pvz); kinds.Insert(0, BranchKind.Pvz); }
+            if (forcedBranches == null && !kinds.Take(nb).Contains(BranchKind.Kiosk) && rng.Chance(0.6f)) { kinds.Remove(BranchKind.Kiosk); kinds.Insert(1, BranchKind.Kiosk); }
             float[] slots = { 78f, 175f, 300f, 375f };
             if (layoutId == "visible_descent") slots[0] = 30f;
             for (int i = 0; i < nb; i++)

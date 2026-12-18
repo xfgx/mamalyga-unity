@@ -19,5 +19,6 @@ namespace Mamalyga.Game
         public ProcAnimator anim;
         public Transform propRoot;
         public float headTop = 1.9f;
+        public string speaker;
     }
 }

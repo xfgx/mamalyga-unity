@@ -12,7 +12,7 @@ namespace Mamalyga.Game
             public float lsx, lsz, le, rsx, rsz, re, lh, lk, rh, rk, spine, spineZ, head, headZ, hipsY;
         }
 
-        Rig _r; public Pose pose = Pose.Idle; public float speed01 = 1f; public float timeScale = 1f;
+        Rig _r; public Pose pose = Pose.Idle; public float speed01 = 1f; public float timeScale = 1f; public float danceShift;
         float _phase, _t, _poseTime; Pose _last; P _cur;
         public float PoseTime => _poseTime;
         public int DanceIndex { get; private set; }
@@ -78,7 +78,7 @@ namespace Mamalyga.Game
         /// <summary>Девять поз танца по кадрам 32–40 исходного видео.</summary>
         void Dance(ref P o)
         {
-            int i = (int)(_poseTime / 0.85f) % 9; DanceIndex = i;
+            int i = (((int)(_poseTime / 0.85f) + Mathf.FloorToInt(danceShift)) % 9 + 9) % 9; DanceIndex = i;
             o.lsz = o.rsz = 8; o.lh = o.rh = 0;
             float bob = Mathf.Sin(_poseTime * Mathf.PI * 2f / 0.85f) * 0.02f; o.hipsY = bob;
             switch (i)

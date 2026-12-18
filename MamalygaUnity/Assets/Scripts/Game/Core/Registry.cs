@@ -9,8 +9,14 @@ namespace Mamalyga.Game
         public static readonly List<Interactable> All = new List<Interactable>();
         public float reach = 1.4f;
         public Vector3 anchorOffset = new Vector3(0, 1.0f, 0);
+        /// <summary>Подсказка-название действия для экранного индикатора (например «Сканировать»).</summary>
+        public string verb;
+        /// <summary>Где должны стоять ноги героя (если отличается от позиции объекта: рабочее место за стойкой и т.п.).</summary>
+        public System.Func<Vector3> standPoint;
+        /// <summary>Маршрут по проходам от позиции героя до места (без конечной точки). Нужен там, где прямой путь упирается в мебель.</summary>
+        public System.Func<Vector3, List<Vector3>> pathFn;
         public virtual Vector3 Anchor => transform.position + anchorOffset;
-        public virtual Vector3 ApproachPoint => transform.position;
+        public virtual Vector3 ApproachPoint => standPoint != null ? standPoint() : transform.position;
         public virtual bool CanInteract(Hero h) => isActiveAndEnabled;
         public abstract void Interact(Hero h);
         protected virtual void OnEnable() { All.Add(this); }
@@ -51,6 +57,17 @@ namespace Mamalyga.Game
         }
     }
 
+    /// <summary>Помещение (ПВЗ): внутри — своя камера, компания ждёт снаружи у точек ожидания.</summary>
+    public sealed class Interior
+    {
+        public static readonly List<Interior> All = new List<Interior>();
+        public Vector3 center, half; public Quaternion rot = Quaternion.identity;
+        public Vector3 camPos, camLook; public List<Vector3> waitSpots = new List<Vector3>();
+        public List<Renderer> hideWhenInside = new List<Renderer>();
+        public bool Contains(Vector3 p) { var l = Quaternion.Inverse(rot) * (p - center); return Mathf.Abs(l.x) <= half.x && Mathf.Abs(l.y) <= half.y && Mathf.Abs(l.z) <= half.z; }
+        public static Interior At(Vector3 p) { foreach (var z in All) if (z.Contains(p)) return z; return null; }
+    }
+
     /// <summary>Зона, куда шлейф за героем не идёт (за стойкой ПВЗ и т.п.): компания ждёт снаружи.</summary>
     public sealed class StaffZone
     {
@@ -62,6 +79,6 @@ namespace Mamalyga.Game
 
     public static class Registries
     {
-        public static void ClearWorld() { Ledge.All.Clear(); Curb.All.Clear(); StaffZone.All.Clear(); }
+        public static void ClearWorld() { Ledge.All.Clear(); Curb.All.Clear(); StaffZone.All.Clear(); Interior.All.Clear(); }
     }
 }

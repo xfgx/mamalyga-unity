@@ -12,7 +12,7 @@ namespace Mamalyga.Game
         {
             _g = g;
             _podium = new GameObject("Podium").transform; _podium.SetParent(transform, false); _podium.position = new Vector3(0, -50, 0);
-            MeshKit.Part(_podium, Shape.Cyl, 0xDCEBFAu, new Vector3(0, -0.15f, 0), new Vector3(2.4f, 0.3f, 2.4f));
+            MeshKit.Part(_podium, Shape.CylS, 0xDCEBFAu, new Vector3(0, -0.15f, 0), new Vector3(2.4f, 0.3f, 2.4f));
             MeshKit.Part(_podium, Shape.Box, 0xC4D6E8u, new Vector3(0, -0.5f, -3f), new Vector3(30, 0.2f, 30));
             for (int i = 0; i < 5; i++) WorldBuilder.Mamalyga(_podium, _podium.position + new Vector3(-2.2f + i * 1.1f, 0.2f, -1.8f), 0.8f);
         }
@@ -25,6 +25,8 @@ namespace Mamalyga.Game
             _g.camRig.transform.position = _preview.transform.position + new Vector3(0, 1.6f, 4.2f);
         }
         public void Hide() { gameObject.SetActive(false); }
+        /// <summary>Модель видна только в главном меню и скинах; в магазине и настройках фоновая модель не мешает тексту.</summary>
+        public void ShowModel(bool on) { if (_preview && _preview.gameObject.activeSelf != on) _preview.gameObject.SetActive(on); }
 
         public void Preview(string skinId)
         {

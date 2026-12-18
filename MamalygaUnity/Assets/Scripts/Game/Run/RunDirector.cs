@@ -16,22 +16,27 @@ namespace Mamalyga.Game
         public readonly List<JokeBase> jokes = new List<JokeBase>();
         public readonly List<BranchScene> branches = new List<BranchScene>();
         public readonly List<string> log = new List<string>();
-        int _composed; float _lastD, _gagT = 8f, _exesT = -1f; bool _edgeAwarded, _exesDone;
+        Vector3 _lastHeroPos; int _composed; float _lastD, _gagT = 8f, _exesT = -1f; bool _edgeAwarded, _exesDone;
         public float stopTime, speedTime, offTime, playTime;
         public float HeroD { get; private set; } public float HeroLateral { get; private set; }
         public bool Quiet => saves.Data.quietMode;
 
-        public void Begin(GameRoot g, SaveService s, IStorefront store)
+        /// <summary>Параметры воспроизводимого прогона (автотесты): фиксированный seed, старт и набор веток.</summary>
+        public sealed class Options { public ulong? seed; public string layout; public BranchKind[] branches; }
+        public Options options;
+        public ulong Seed { get; private set; }
+
+        public void Begin(GameRoot g, SaveService s, IStorefront store, Options opt = null)
         {
-            game = g; saves = s; var d = s.Data;
+            game = g; saves = s; var d = s.Data; options = opt;
             d.roundCounter++;
-            ulong seed = Rng.Mix((ulong)System.DateTime.UtcNow.Ticks, (ulong)d.roundCounter);
+            ulong seed = opt?.seed ?? Rng.Mix((ulong)System.DateTime.UtcNow.Ticks, (ulong)d.roundCounter); Seed = seed;
             rng = new Rng(seed);
             var skin = SkinCatalog.Get(d.equippedSkin);
             run = new RunState("R" + d.roundCounter + "-" + seed.ToString("x"), d.roundCounter, seed, skin.Archetype);
-            var layout = LayoutPlanner.PickStartLayout(d, rng);
+            var layout = opt?.layout ?? LayoutPlanner.PickStartLayout(d, rng);
             SaveData.PushCapped(d.recentLayouts, layout, SaveData.LayoutMemory);
-            plan = LayoutPlanner.Build(layout, rng);
+            plan = LayoutPlanner.Build(layout, rng, 470f, opt?.branches);
             JokeDirector.Fill(plan, d, rng, d.quietMode);
             composer = new GateComposer(d, rng);
             s.Save();
@@ -41,7 +46,7 @@ namespace Mamalyga.Game
 
             var heroGo = new GameObject("Hero"); heroGo.transform.SetParent(transform, false);
             hero = heroGo.AddComponent<Hero>(); hero.Init(Look.Of(skin), this); hero.autorun = d.autorun; hero.running = d.autorun;
-            hero.Teleport(V.U(plan.Start), plan.StartHeading);
+            hero.Teleport(V.U(plan.Start), plan.StartHeading); _lastHeroPos = hero.transform.position;
             hero.onFell = h => { trail.OnHeroFell(); run.Flag("fell"); };
             hero.onLanded = h => { trail.OnHeroLanded(h.lastFallHeight); if (h.lastFallHeight > 2.2f && !_edgeAwarded && h.transform.position.y < 1f) { _edgeAwarded = true; Award("trick_edge", 3, h.transform.position, "Смелый шаг"); } };
 
@@ -54,7 +59,7 @@ namespace Mamalyga.Game
             if (plan.PanicReceipt) JokeFactory.CreatePanicReceipt(this);
             cannon = CannonStage.Build(this);
             Active = true;
-            Log("Старт: " + layout + ", ветки: " + string.Join(", ", plan.Branches.Select(b => b.kind)) + ", шуток: " + plan.Jokes.Count);
+            Log("Seed " + seed + ". Старт: " + layout + ", ветки: " + string.Join(", ", plan.Branches.Select(b => b.kind)) + ", шуток: " + plan.Jokes.Count);
         }
 
         public void Log(string s) { log.Add(s); Debug.Log("[Мамалыга] " + s); }
@@ -75,7 +80,7 @@ namespace Mamalyga.Game
             Pickups(hp);
             foreach (var j in jokes) if (j && !j.seen && (j.transform.position - hp).sqrMagnitude < 28f * 28f) { j.seen = true; JokeDirector.RecordSeen(saves.Data, run, j.slot.jokeId); }
             FollowerGags(dt, dNow);
-            _lastD = dNow;
+            _lastD = dNow; _lastHeroPos = hp;
         }
 
         // ——— ворота
@@ -107,20 +112,24 @@ namespace Mamalyga.Game
                     g.revealed = true; composer.RecordShown(g.pair, g.firstGate); saves.Save();
                     Log("Ворота: «" + g.pair.Left.Label + "» / «" + g.pair.Right.Label + "»");
                 }
-                bool crossed = (_lastD < g.d && dNow >= g.d) || (_lastD > g.d && dNow <= g.d);
+                // пересечение плоскости ворот в их локальных координатах: стойка, проход мимо, снизу и прыжок над — без выбора
+                var lp0 = g.transform.InverseTransformPoint(_lastHeroPos); var lp1 = g.transform.InverseTransformPoint(hp);
+                bool crossed = (lp0.z < 0 && lp1.z >= 0) || (lp0.z > 0 && lp1.z <= 0);
                 if (!crossed || g.pair.Consumed) continue;
-                if (hp.y < plan.Height - 0.6f || hp.y > plan.Height + 3f) continue;
-                float a = Mathf.Abs(lat);
-                if (a > GateView.PanelInner + GateView.PanelHalf * 2 + 0.05f) { Log("Прошёл мимо обеих панелей"); continue; }
-                bool left = lat < 0;
+                float tz = Mathf.Abs(lp1.z - lp0.z) < 1e-4f ? 0 : -lp0.z / (lp1.z - lp0.z);
+                var cp = Vector3.Lerp(lp0, lp1, tz);
+                if (cp.y < -0.4f || cp.y > 2.4f) { Log("Прошёл ворота не на уровне панелей"); continue; }
+                float ax = Mathf.Abs(cp.x);
+                if (ax < GateView.PanelInner) { Log("Упёрся в стойку — выбора нет"); continue; }
+                if (ax > GateView.PanelInner + GateView.PanelHalf * 2) { Log("Прошёл мимо обеих панелей"); continue; }
+                bool left = cp.x < 0;
                 var joined = run.JoinGate(g.pair, left);
                 g.Fade(left);
                 var at = left ? g.leftCenter : g.rightCenter;
                 foreach (var id in joined) trail.Add(id, at + Random.insideUnitSphere * 0.4f);
                 if (joined.Count > 0)
                 {
-                    Popup.At(at + Vector3.up * 1.8f, (left ? g.pair.Left : g.pair.Right).Label, Color.white, 0.6f);
-                    var first = trail.Get(joined[0]); if (first != null) Speech.Say(first.rig.transform, first.def.Gag, 2.6f);
+                    var first = trail.Get(joined[0]); if (first != null) _delayedGag = (first, 1.2f); // реакция — позже, отдельно от присоединения
                     if (joined.Contains("ex_alarm") || joined.Contains("ex_monday")) _exesT = 18f;
                 }
                 Log("Взял «" + (left ? g.pair.Left : g.pair.Right).Label + "»: " + string.Join(", ", joined));
@@ -155,8 +164,10 @@ namespace Mamalyga.Game
             return true;
         }
 
+        (TrailManager.Follower f, float t) _delayedGag;
         void FollowerGags(float dt, float dNow)
         {
+            if (_delayedGag.f != null) { _delayedGag.t -= dt; if (_delayedGag.t <= 0) { Speech.Say(_delayedGag.f.rig.transform, _delayedGag.f.def.Gag, 2.6f); _delayedGag.f = null; } }
             if (trail.followers.Count == 0) return;
             _gagT -= dt;
             bool gateAhead = gates.Any(g => g.d - dNow > 0 && g.d - dNow < 22f);
@@ -164,7 +175,7 @@ namespace Mamalyga.Game
             {
                 _gagT = Quiet ? Random.Range(16f, 24f) : Random.Range(7f, 12f);
                 var f = trail.followers[Random.Range(0, trail.followers.Count)];
-                Speech.Say(f.rig.transform, f.def.Gag, 2.4f);
+                Speech.Say(f.rig.transform, f.def.Gag, 2.4f, Speech.Prio.Chatter);
             }
             if (_exesT > 0 && !_exesDone)
             {
@@ -205,17 +216,18 @@ namespace Mamalyga.Game
         // ——— события героя
         public void OnJump() { }
         public void OnTurnAround() { run.Flag("turned"); }
-        public void OnHang(Ledge l) { cam.mode = CamMode.Hang; foreach (var b in branches) b.OnHang(l); }
+        public void OnHang(Ledge l) { foreach (var b in branches) b.OnHang(l); }
         public void OnPullUp(Ledge l)
         {
             if (l.pullupsAwarded < 3) { l.pullupsAwarded++; Award("pullup_" + l.id + "_" + l.pullupsAwarded, 1, hero.transform.position + Vector3.up, "подтягивание"); }
             foreach (var b in branches) b.OnPullUp(l);
             foreach (var j in jokes) if (j) j.OnPullUp();
         }
-        public void OnClimbed() { cam.mode = CamMode.Behind; Award("climb_" + (hero.CurrentLedge != null ? hero.CurrentLedge.id : "x"), 1, hero.transform.position); }
-        public void OnLetGo() { cam.mode = CamMode.Behind; }
-        public void OnDanceStart() { cam.mode = CamMode.Front; cam.heading = hero.heading + 180f; }
-        public void OnDanceEnd() { cam.mode = CamMode.Behind; cam.heading = hero.heading; if (hero.rig.anim.PoseTime > 1.5f) Award("trick_dance", 2, hero.transform.position, "танец"); }
+        public void OnClimbed() { Award("climb_" + (hero.CurrentLedge != null ? hero.CurrentLedge.id : "x"), 1, hero.transform.position); }
+        public void OnLetGo() { }
+        public void OnDanceStart() { cam.mode = CamMode.Front; cam.heading = hero.heading; }
+        public void OnDanceEnd(float danced) { cam.mode = CamMode.Behind; if (danced > 1.5f) Award("trick_dance", 2, hero.transform.position, "танец"); }
+        public Vector3 RespawnPoint() { float d = Mathf.Max(0, HeroD); return V.U(plan.PointAt(d)) + Vector3.up * 0.2f; }
 
         RoundResult _result; string _explain; Flight.Outcome _outcome;
 

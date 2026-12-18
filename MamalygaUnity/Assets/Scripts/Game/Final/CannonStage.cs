@@ -17,6 +17,7 @@ namespace Mamalyga.Game
         public float aimAngle = 45f, aimPower = 0.5f; public bool aiming, cancelHint;
         Rig _summitMan; GameObject _summitSign; GameObject _shadow; Rig _fish; Transform _fishLine;
         public string hint = "";
+        public Flight Flight => _flight;
 
         public static CannonStage Build(RunDirector d)
         {

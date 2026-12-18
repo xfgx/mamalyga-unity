@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    /// <summary>Две голубые панели, центральная стойка, крупный белый текст с обводкой и маленький силуэт одного из попутчиков.
+    /// <summary>Две широкие полупрозрачные бирюзовые панели на тонких стойках, крупная белая тема в 1–2 строки и компактное «+N».
     /// Ни одна панель не подсвечена «правильным» цветом.</summary>
     public sealed class GateView : MonoBehaviour
     {
         public GatePair pair; public float d; public bool revealed, firstGate; public Vector3 leftCenter, rightCenter;
-        public const float PanelHalf = 1.05f, PanelInner = 0.35f;
+        public const float PanelHalf = 1.32f, PanelInner = 0.12f;
         GameObject _l, _r;
 
         public static GateView Build(Transform parent, TrackPlan plan, GatePair pair, float d, bool first)
@@ -19,7 +19,7 @@ namespace Mamalyga.Game
             float off = PanelInner + PanelHalf;
             gv._l = Panel(go.transform, new Vector3(-off, 0, 0), pair.Left); gv._r = Panel(go.transform, new Vector3(off, 0, 0), pair.Right);
             gv.leftCenter = p - rt * off + Vector3.up; gv.rightCenter = p + rt * off + Vector3.up;
-            var post = MeshKit.Part(go.transform, Shape.Cyl, Pal.PanelDark, new Vector3(0, 1.35f, 0), new Vector3(0.3f, 2.7f, 0.3f));
+            var post = MeshKit.Part(go.transform, Shape.CylS, Mats.Get(Mats.Hex(0x1C8FC9), 0.4f, 0.2f), new Vector3(0, 1.4f, 0), new Vector3(0.16f, 2.8f, 0.16f));
             var col = post.AddComponent<CapsuleCollider>(); col.radius = 0.5f; col.height = 1f;
             return gv;
         }
@@ -27,31 +27,28 @@ namespace Mamalyga.Game
         static GameObject Panel(Transform t, Vector3 pos, GatePanel panel)
         {
             var root = new GameObject("Panel"); root.transform.SetParent(t, false); root.transform.localPosition = pos;
-            MeshKit.Part(root.transform, Shape.Box, Mats.Get(Pal.Panel, 0.62f).color, new Vector3(0, 1.3f, 0), new Vector3(PanelHalf * 2, 2.3f, 0.06f));
-            MeshKit.Part(root.transform, Shape.Box, Pal.PanelDark, new Vector3(0, 2.48f, 0), new Vector3(PanelHalf * 2 + 0.08f, 0.1f, 0.1f));
-            MeshKit.Part(root.transform, Shape.Box, Pal.PanelDark, new Vector3(-PanelHalf, 1.3f, 0), new Vector3(0.08f, 2.4f, 0.1f));
-            MeshKit.Part(root.transform, Shape.Box, Pal.PanelDark, new Vector3(PanelHalf, 1.3f, 0), new Vector3(0.08f, 2.4f, 0.1f));
-            var stroke = Mats.Hex(Pal.PanelDark);
-            TextKit.Outlined(root.transform, "+" + panel.Members.Count, new Vector3(0, 1.75f, -0.06f), 0.95f, Color.white, stroke);
-            TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 0.95f, -0.06f), 0.27f, Color.white, stroke);
-            // маленький силуэт одного из попутчиков
-            var c = CharacterCatalog.Get(panel.Members[0]);
-            var mini = RigBuilder.Build(Look.Of(c), root.transform, "Silhouette");
-            mini.transform.localPosition = new Vector3(0, 2.55f, 0); mini.transform.localScale = Vector3.one * 0.36f;
-            mini.anim.Set(Pose.Run); mini.anim.speed01 = 0.6f;
-            mini.gameObject.AddComponent<Spin>().speed = new Vector3(0, 50, 0);
+            MeshKit.Part(root.transform, Shape.Box, Mats.Get(new Color(0.22f, 0.78f, 0.95f, 0.55f)), new Vector3(0, 1.45f, 0), new Vector3(PanelHalf * 2 - 0.04f, 1.5f, 0.05f));
+            var frame = Mats.Get(Mats.Hex(0x1C8FC9), 0.4f, 0.2f);
+            MeshKit.Part(root.transform, Shape.Box, frame, new Vector3(0, 2.22f, 0), new Vector3(PanelHalf * 2, 0.06f, 0.07f));
+            MeshKit.Part(root.transform, Shape.Box, frame, new Vector3(0, 0.68f, 0), new Vector3(PanelHalf * 2, 0.06f, 0.07f));
+            float edge = pos.x < 0 ? -PanelHalf : PanelHalf;
+            MeshKit.Part(root.transform, Shape.CylS, frame, new Vector3(edge, 1.4f, 0), new Vector3(0.1f, 2.8f, 0.1f));
+            var ink = new Color(0.05f, 0.45f, 0.72f, 1f);
+            // тема — крупно, число — компактно сбоку
+            TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 1.48f, -0.06f), 0.42f, Color.white, ink);
+            TextKit.Outlined(root.transform, "+" + panel.Members.Count, new Vector3(0, 2.0f, -0.06f), 0.34f, Color.white, ink);
             return root;
         }
         static string Wrap(string s)
         {
-            var sb = new System.Text.StringBuilder(); int line = 0;
-            foreach (var w in s.Split(' ')) { if (line > 0 && line + 1 + w.Length > 11) { sb.Append('\n'); line = 0; } else if (line > 0) { sb.Append(' '); line++; } sb.Append(w); line += w.Length; }
-            return sb.ToString();
+            if (s.Length <= 12) return s;
+            int mid = s.Length / 2, best = -1;
+            for (int i = 0; i < s.Length; i++) if (s[i] == ' ' && (best < 0 || Mathf.Abs(i - mid) < Mathf.Abs(best - mid))) best = i;
+            return best > 0 ? s.Substring(0, best) + "\n" + s.Substring(best + 1) : s;
         }
 
         public void Fade(bool chosenLeft)
         {
-            // выбранная панель «рассыпается», вторая остаётся — повторно попутчиков не получить
             var chosen = chosenLeft ? _l : _r;
             if (chosen) chosen.transform.localScale = new Vector3(1, 0.15f, 1);
         }

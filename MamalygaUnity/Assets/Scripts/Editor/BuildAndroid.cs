@@ -41,6 +41,25 @@ namespace Mamalyga.EditorTools
             Debug.Log("Мамалыга: сцена и настройки готовы. Нажмите Play в сцене " + ScenePath);
         }
 
+        /// <summary>Linux-плеер для автопрогона в CI (портретное окно, программный рендер под xvfb).</summary>
+        [MenuItem("Мамалыга/3. Собрать Linux-плеер для автотестов")]
+        public static void BuildLinuxAutotest()
+        {
+            Setup();
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 582; PlayerSettings.defaultScreenHeight = 1280;
+            PlayerSettings.resizableWindow = false; PlayerSettings.runInBackground = true;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.Mono2x);
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneLinux64)
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64);
+            Directory.CreateDirectory("Builds/linux");
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath }, locationPathName = "Builds/linux/Mamalyga.x86_64", target = BuildTarget.StandaloneLinux64, options = BuildOptions.None
+            });
+            Debug.Log("Сборка Linux: " + report.summary.result);
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         [MenuItem("Мамалыга/2. Собрать APK (Builds/mamalyga.apk)")]
         public static void Build()
         {

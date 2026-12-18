@@ -4,20 +4,22 @@ namespace Mamalyga.Game
 {
     public enum CamMode { Behind, Front, Side, Menu, Hang }
 
-    /// <summary>Камера «из рекламы мобильной игры»: за спиной сверху; при падении с высоты отъезжает и показывает высоту;
-    /// на танце — спереди; у пушки — читаемый боковой ракурс.</summary>
+    /// <summary>Камера. В режиме Behind сама выбирает ракурс: трасса (по касательной дороги, герой в нижней трети, впереди место для двух панелей),
+    /// сход (на мгновение держит край и низ, показывает высоту), улица (за спиной на уровне улицы), помещение (ракурс на стойку, руки и телефон),
+    /// вис, танец (спереди). Обзор защищён SphereCast от героя до камеры: при препятствии камера быстро поджимается и плавно возвращается.</summary>
     public sealed class CameraRig : MonoBehaviour
     {
         public Camera cam; public Transform target; public CamMode mode = CamMode.Behind;
         public float heading; public Vector3 sideOrigin, sideForward; public float sideDistance = 26f, sideFocusX = 18f, sideSpan = 40f, sideHeight = 14f;
-        public bool quiet;
-        Vector3 _vel; float _reveal;
+        public bool quiet; public string subMode = "";
+        Vector3 _vel; float _dropT, _dist = -1; Interior _interior; Renderer[] _hidden;
+        static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         public static CameraRig Create()
         {
             var go = new GameObject("Main Camera"); go.tag = "MainCamera";
-            var c = go.AddComponent<Camera>(); c.fieldOfView = 58f; c.nearClipPlane = 0.2f; c.farClipPlane = 260f;
-            c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.78f, 0.88f, 0.97f);
+            var c = go.AddComponent<Camera>(); c.fieldOfView = 55f; c.nearClipPlane = 0.15f; c.farClipPlane = 320f;
+            c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.84f, 0.92f, 0.99f);
             go.AddComponent<AudioListener>();
             var r = go.AddComponent<CameraRig>(); r.cam = c; return r;
         }
@@ -26,55 +28,109 @@ namespace Mamalyga.Game
         {
             if (target == null) return;
             var hero = target.GetComponent<Hero>();
-            float dt = Time.deltaTime; Vector3 want, look;
+            float dt = Time.deltaTime; Vector3 want, look; float smooth = quiet ? 0.26f : 0.15f; bool protect = true;
+            var tp = target.position;
             switch (mode)
             {
                 case CamMode.Front:
                     {
                         var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
-                        want = target.position + f * 3.6f + Vector3.up * 1.7f; look = target.position + Vector3.up * 1.2f; break;
+                        want = tp + f * 3.8f + Vector3.up * 1.55f; look = tp + Vector3.up * 1.15f; subMode = "front"; break;
                     }
                 case CamMode.Side:
                     {
                         var right = Vector3.Cross(Vector3.up, sideForward).normalized;
-                        // в портрете горизонтальный угол обзора узкий: отодвигаем камеру, чтобы влезли и пушка, и вершина
                         float hfov = 2f * Mathf.Atan(Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2f) * cam.aspect);
                         float dist = Mathf.Max(sideDistance, (sideSpan / 2f + 2f) / Mathf.Tan(hfov / 2f));
                         var focus = sideOrigin + sideForward * (sideSpan / 2f - 2f) + Vector3.up * (sideHeight * 0.45f);
-                        want = focus + right * dist + Vector3.up * 3f; look = focus; break; // камера справа: полёт идёт слева направо
+                        want = focus + right * dist + Vector3.up * 3f; look = focus; smooth = 0.35f; protect = false; subMode = "side"; break;
                     }
                 case CamMode.Menu:
-                    want = target.position + new Vector3(0, 1.5f, 6.8f); look = target.position + Vector3.up * -0.6f; break;
-                case CamMode.Hang:
-                    {
-                        var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
-                        want = target.position - f * 4.6f + Vector3.up * 3.4f + Quaternion.Euler(0, heading, 0) * Vector3.right * 2.4f; look = target.position + Vector3.up * 1.6f; break;
-                    }
+                    want = tp + new Vector3(0, 1.3f, 7.4f); look = tp + Vector3.up * 0.2f; protect = false; subMode = "menu"; break;
                 default:
-                    {
-                        // отъезд при падении: показываем, какая высота
-                        bool falling = hero != null && !hero.Grounded && hero.vel.y < -4f;
-                        _reveal = Mathf.MoveTowards(_reveal, falling ? 1f : 0f, dt * (falling ? 1.6f : 0.8f));
-                        var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
-                        float back = Mathf.Lerp(7.2f, 9f, _reveal), up = Mathf.Lerp(6.4f, 10f, _reveal); // выше, чтобы шлейф не закрывал героя
-                        want = target.position - f * back + Vector3.up * up; look = target.position + f * Mathf.Lerp(5.5f, 1f, _reveal) + Vector3.up * 0.4f; break;
-                    }
+                    Auto(hero, tp, dt, out want, out look, ref smooth); break;
             }
-            float smooth = mode == CamMode.Side ? 0.35f : quiet ? 0.28f : 0.16f;
+            ShowHidden(_interior != null && subMode == "interior");
+
+            // защита обзора: от плеч героя к желаемой точке камеры
+            if (protect)
+            {
+                var from = tp + Vector3.up * 1.4f; var d = want - from; float len = d.magnitude;
+                float allowed = len;
+                int n = Physics.SphereCastNonAlloc(from, 0.3f, d / Mathf.Max(1e-4f, len), Hits, len, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var col = Hits[i].collider; if (hero != null && col == hero.cc) continue;
+                    if (_interior != null && _hidden != null && System.Array.IndexOf(_hidden, col.GetComponent<Renderer>()) >= 0) continue;
+                    if (Hits[i].distance <= 0f) continue; // начальное пересечение — пропускаем
+                    allowed = Mathf.Min(allowed, Hits[i].distance - 0.2f);
+                }
+                allowed = Mathf.Max(1.2f, allowed);
+                if (_dist < 0) _dist = allowed;
+                _dist = allowed < _dist ? allowed : Mathf.MoveTowards(_dist, allowed, dt * 4f); // поджать быстро, вернуть плавно
+                want = from + d.normalized * Mathf.Min(_dist, len);
+            }
             transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, smooth);
             var rot = Quaternion.LookRotation(look - transform.position);
             transform.rotation = Quaternion.Slerp(transform.rotation, rot, 1f - Mathf.Exp(-dt * (quiet ? 6f : 10f)));
-            // плавно поворачиваем «спину» за курсом героя
-            if (hero != null && (mode == CamMode.Behind || mode == CamMode.Hang)) heading = Mathf.LerpAngle(heading, hero.heading, 1f - Mathf.Exp(-dt * (quiet ? 2.5f : 4f)));
+        }
+
+        void Auto(Hero hero, Vector3 tp, float dt, out Vector3 want, out Vector3 look, ref float smooth)
+        {
+            var interior = hero != null ? Interior.At(tp) : null;
+            if (interior != _interior) { ShowHidden(false); _interior = interior; _hidden = interior != null ? interior.hideWhenInside.ToArray() : null; }
+            if (interior != null)
+            {
+                // помещение: ракурс от входа на стойку — видны лицо посетителя, руки, сканер и телефон
+                subMode = "interior";
+                var toHero = tp - interior.camLook; toHero.y = 0;
+                want = interior.camPos + toHero * 0.25f; look = Vector3.Lerp(interior.camLook, tp + Vector3.up * 1.1f, 0.45f); smooth = 0.22f; return;
+            }
+            if (hero != null && (hero.state == HeroState.Hang || hero.state == HeroState.PullUp || hero.state == HeroState.Climb))
+            {
+                subMode = "hang";
+                var f = Quaternion.Euler(0, hero.heading, 0) * Vector3.forward;
+                want = tp - f * 4.6f + Vector3.up * 3.2f + Quaternion.Euler(0, hero.heading, 0) * Vector3.right * 2.2f; look = tp + Vector3.up * 1.7f; return;
+            }
+            bool falling = hero != null && !hero.Grounded && hero.vel.y < -3f && hero.state == HeroState.Move && !hero.OnTrack;
+            _dropT = falling ? _dropT + dt : Mathf.Max(0, _dropT - dt * 2f);
+            float wantHeading;
+            if (hero != null && hero.OnTrack && hero.dir != null)
+            {
+                // трасса: камера следует касательной дороги, смена полосы не крутит город
+                hero.dir.OnMainTrack(tp, out float th); wantHeading = th + (hero.dirSign < 0 ? 180f : 0f);
+                heading = Mathf.LerpAngle(heading, wantHeading, 1f - Mathf.Exp(-dt * (quiet ? 2.5f : 3.5f)));
+                var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
+                subMode = "track";
+                want = tp - f * 6.4f + Vector3.up * 4.7f; look = tp + f * 6.5f + Vector3.up * 0.3f; return;
+            }
+            if (_dropT > 0.02f)
+            {
+                // сход: на долю секунды держим край и низ, видна высота
+                subMode = "drop";
+                var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
+                want = tp - f * 7f + Vector3.up * (6.5f + _dropT * 2f); look = tp + f * 2f - Vector3.up * 1.5f; smooth = 0.3f; return;
+            }
+            // улица: за спиной, ниже, взгляд на уровне героя
+            if (hero != null) heading = Mathf.LerpAngle(heading, hero.heading, 1f - Mathf.Exp(-dt * (hero.measuredSpeed > 0.5f ? 2.2f : 0.6f)));
+            var fw = Quaternion.Euler(0, heading, 0) * Vector3.forward;
+            subMode = "street";
+            want = tp - fw * 5.6f + Vector3.up * 3.4f; look = tp + fw * 4.5f + Vector3.up * 0.8f;
+        }
+
+        void ShowHidden(bool hide)
+        {
+            if (_hidden == null) return;
+            foreach (var r in _hidden) if (r) r.enabled = !hide; // физика остаётся включённой
         }
 
         public void Snap()
         {
             if (target == null) return;
             var f = Quaternion.Euler(0, heading, 0) * Vector3.forward;
-            transform.position = target.position - f * 7.2f + Vector3.up * 6.4f;
-            transform.rotation = Quaternion.LookRotation(target.position + f * 5.5f - transform.position);
-            _vel = Vector3.zero;
+            transform.position = target.position - f * 6.4f + Vector3.up * 4.7f;
+            transform.rotation = Quaternion.LookRotation(target.position + f * 6.5f + Vector3.up * 0.3f - transform.position);
+            _vel = Vector3.zero; _dist = -1;
         }
     }
 }

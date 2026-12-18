@@ -3,47 +3,51 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    /// <summary>Реплики-облачка над персонажами. Не перекрывают центр экрана: висят над говорящим и быстро гаснут.</summary>
-    public sealed class Speech : MonoBehaviour
+    /// <summary>Реплики — в экранном интерфейсе с постоянным размером: одна читаемая строка за раз, действие игрока приоритетнее болтовни,
+    /// повторы подавляются. Текст не ложится на героя, ворота, кромку или штрихкод.</summary>
+    public static class Speech
     {
-        static readonly List<Speech> Live = new List<Speech>();
-        Transform _follow; Vector3 _offset; float _life, _age; TextMesh _tm; GameObject _bg;
+        public enum Prio { Chatter = 0, Reaction = 1, Action = 2 }
+        public sealed class Line { public string who, text; public float until, shownAt; public Prio prio; }
+        public static Line Current;
+        static readonly Dictionary<string, float> Recent = new Dictionary<string, float>();
+        public static bool QuietChatter;
 
-        public static Speech Say(Transform who, string text, float seconds = 2.6f, float height = 2.3f, float size = 0.32f)
+        public static void Say(Transform who, string text, float seconds = 2.6f, float height = 2.3f, float size = 0.32f) => Say(who, text, seconds, Prio.Reaction);
+
+        public static void Say(Transform who, string text, float seconds, Prio prio)
         {
-            if (who == null || string.IsNullOrEmpty(text)) return null;
-            foreach (var s in Live) if (s && s._follow == who) { Destroy(s.gameObject); }
-            var go = new GameObject("Speech");
-            var sp = go.AddComponent<Speech>(); sp._follow = who; sp._offset = Vector3.up * height; sp._life = seconds;
-            int lines = 1 + text.Length / 22; float w = Mathf.Min(text.Length, 22) * size * 0.56f + 0.3f;
-            sp._bg = MeshKit.Part(go.transform, Shape.Box, new Color(1, 1, 1, 0.92f), new Vector3(0, 0, 0.03f), new Vector3(w, lines * size * 1.15f + 0.18f, 0.02f));
-            sp._tm = TextKit.Make(go.transform, Wrap(text, 22), Vector3.zero, size, new Color(0.1f, 0.12f, 0.2f));
-            go.transform.position = who.position + sp._offset;
-            Live.Add(sp); Sfx.Blip(0.25f);
-            return sp;
+            if (string.IsNullOrEmpty(text)) return;
+            float now = Time.time;
+            if (prio == Prio.Chatter && QuietChatter) return;
+            if (Recent.TryGetValue(text, out float t) && now - t < 10f && prio != Prio.Action) return; // повтор
+            if (Current != null && now < Current.until)
+            {
+                if (prio < Current.prio) return;
+                if (prio == Current.prio && prio == Prio.Chatter) return;
+            }
+            Recent[text] = now;
+            Current = new Line { who = NameOf(who), text = text, until = now + Mathf.Max(1.4f, seconds), shownAt = now, prio = prio };
+            Sfx.Blip(0.2f);
         }
 
-        static string Wrap(string s, int n)
+        static string NameOf(Transform who)
         {
-            if (s.Length <= n) return s;
-            var words = s.Split(' '); var sb = new System.Text.StringBuilder(); int line = 0;
-            foreach (var w in words) { if (line + w.Length > n && line > 0) { sb.Append('\n'); line = 0; } else if (line > 0) { sb.Append(' '); line++; } sb.Append(w); line += w.Length; }
-            return sb.ToString();
+            if (who == null) return "";
+            var rig = who.GetComponentInParent<Rig>();
+            if (rig != null)
+            {
+                if (who.GetComponentInParent<Hero>() != null) return "Ты";
+                var ch = Mamalyga.Core.CharacterCatalog.Get(rig.look.tag ?? ""); if (ch != null) return ch.Name;
+                return rig.speaker ?? "";
+            }
+            var sp = who.GetComponentInParent<SpeakerName>(); return sp ? sp.title : "";
         }
-
-        void LateUpdate()
-        {
-            _age += Time.deltaTime;
-            if (_follow == null || _age > _life) { Destroy(gameObject); return; }
-            transform.position = _follow.position + _offset;
-            var cam = Camera.main; if (cam) transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position);
-            float a = Mathf.Clamp01((_life - _age) / 0.3f) * Mathf.Clamp01(_age / 0.12f);
-            transform.localScale = Vector3.one * Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(_age / 0.15f));
-            if (_tm) { var c = _tm.color; c.a = a; _tm.color = c; }
-        }
-        void OnDestroy() { Live.Remove(this); }
-        public static void ClearAll() { foreach (var s in Live.ToArray()) if (s) Destroy(s.gameObject); Live.Clear(); }
+        public static void ClearAll() { Current = null; Recent.Clear(); }
     }
+
+    /// <summary>Подпись говорящего для предметов (дверь, гидрант, коробка).</summary>
+    public sealed class SpeakerName : MonoBehaviour { public string title; }
 
     /// <summary>Всплывающая цифра «+1» и подобные короткие метки.</summary>
     public sealed class Popup : MonoBehaviour

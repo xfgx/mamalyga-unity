@@ -79,7 +79,7 @@ static class Program
                 Check(!lastThree.Contains(pair.Left.ThemeId) && !lastThree.Contains(pair.Right.ThemeId), "themes not in last 3 pairs");
                 if (g == 0)
                 {
-                    var banned = firstHist.Where(f => f.round > round - 10).SelectMany(f => new[] { f.a, f.b }).ToHashSet();
+                    var banned = firstHist.Where(f => f.round >= round - 10).SelectMany(f => new[] { f.a, f.b }).ToHashSet();
                     Check(!banned.Contains(pair.Left.ThemeId) && !banned.Contains(pair.Right.ThemeId), "first gate not in last 10 rounds' first gates (round " + round + ")");
                     firstHist.Add((round, pair.Left.ThemeId, pair.Right.ThemeId));
                 }

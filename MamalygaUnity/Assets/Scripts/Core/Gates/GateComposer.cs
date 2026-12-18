@@ -36,7 +36,7 @@ namespace Mamalyga.Core
             {
                 int minRound = _save.roundCounter - SaveData.FirstGateRounds;
                 foreach (var r in _save.firstGates)
-                    if (r.round > minRound && r.round != _save.roundCounter) { banned.Add(r.themeA); banned.Add(r.themeB); }
+                    if (r.round >= minRound && r.round != _save.roundCounter) { banned.Add(r.themeA); banned.Add(r.themeB); }
             }
             var recentKeys = new HashSet<string>(_save.recentPairKeys);
 
