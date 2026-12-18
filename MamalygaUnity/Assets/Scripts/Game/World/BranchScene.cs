@@ -13,6 +13,7 @@ namespace Mamalyga.Game
         /// <summary>Along: локальная ось x смотрит наружу (Ro), z — вдоль трассы. Боксы задаются как (толщина наружу, высота, длина вдоль).</summary>
         protected Quaternion FaceTrack, Along, Away;
         protected Hero Hero => dir.hero;
+        public Vector3 OutwardDir => Ro; public Vector3 AlongDir => F;
 
         public static BranchScene Create(BranchPlan b, RunDirector d)
         {

@@ -27,7 +27,7 @@ namespace Mamalyga.Game
 
         float _busyT, _airTop, _coyote, _regrabBlock; Ledge _ledge; Vector3 _climbFrom, _climbTo;
         Interactable _approach; readonly List<Vector3> _path = new List<Vector3>(); float _stallT; Vector3 _stallPos; int _replans;
-        System.Action _busyDone; float _staggerT; bool _staggerResist; Vector3 _lastPos; bool _wasOnTrack;
+        System.Action _busyDone; float _staggerT; bool _staggerResist; Vector3 _lastPos; bool _wasOnTrack; HeroState _prevState;
         public Ledge CurrentLedge => _ledge;
         public bool InStaffZone => StaffZone.Any(transform.position);
         public Interactable ApproachTarget => _approach;
@@ -97,6 +97,7 @@ namespace Mamalyga.Game
                     if (_busyT <= 0) { state = HeroState.Move; running = false; var cb = _busyDone; _busyDone = null; cb?.Invoke(); if (state == HeroState.Move) rig.anim.Set(Pose.Idle); }
                     break;
             }
+            if (state != _prevState) { if (state != HeroState.Move && state != HeroState.Approach) dir.Log("Герой: " + _prevState + " → " + state); _prevState = state; }
             transform.rotation = Quaternion.Euler(0, heading, 0);
             var dp = transform.position - _lastPos; dp.y = 0; measuredSpeed = Mathf.Lerp(measuredSpeed, dp.magnitude / Mathf.Max(1e-4f, dt), 0.5f); _lastPos = transform.position;
             if (state == HeroState.Move || state == HeroState.Approach) rig.anim.speed01 = measuredSpeed / RunSpeed; // шаг привязан к фактическому смещению

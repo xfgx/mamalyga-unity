@@ -41,8 +41,8 @@ namespace Mamalyga.Game
                     {
                         // для портрета — ракурс три четверти сзади-сбоку: гора уходит вверх-вдаль и помещается по высоте экрана
                         var right = Vector3.Cross(Vector3.up, sideForward).normalized;
-                        var focus = sideOrigin + sideForward * (sideSpan * 0.5f) + Vector3.up * (sideHeight * 0.42f);
-                        want = sideOrigin - sideForward * 10f + right * 13f + Vector3.up * 9f;
+                        var focus = sideOrigin + sideForward * (sideSpan * 0.42f) + Vector3.up * (sideHeight * 0.32f);
+                        want = sideOrigin - sideForward * 11f + right * 10f + Vector3.up * 7f; // пушка внизу слева, гора — вверх-вдаль
                         look = Vector3.Lerp(focus, tp + Vector3.up, tp.y > sideOrigin.y + 0.5f ? 0.35f : 0f);
                         smooth = 0.35f; protect = false; subMode = "side"; break;
                     }
@@ -116,7 +116,7 @@ namespace Mamalyga.Game
             if (hero != null) heading = Mathf.LerpAngle(heading, hero.heading, 1f - Mathf.Exp(-dt * (hero.measuredSpeed > 0.5f ? 2.2f : 0.6f)));
             var fw = Quaternion.Euler(0, heading, 0) * Vector3.forward;
             subMode = "street";
-            want = tp - fw * 5.6f + Vector3.up * 3.4f; look = tp + fw * 4.5f + Vector3.up * 0.8f;
+            want = tp - fw * 7f + Vector3.up * 4.3f; look = tp + fw * 6f + Vector3.up * 1.2f;
         }
 
         void ShowHidden(bool hide)

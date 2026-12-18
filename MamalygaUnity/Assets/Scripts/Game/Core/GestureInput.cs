@@ -61,7 +61,9 @@ namespace Mamalyga.Game
             Pos = p; Delta = p - _last; _last = p; HeldTime = Time.time - _start; Held = pressed && !ended;
             float H = Mathf.Max(480, Screen.height);
             var move = p - StartPos;
-            if (!Swiped && HeldTime < 0.45f && Mathf.Abs(move.y) > H * 0.06f && Mathf.Abs(move.y) > Mathf.Abs(move.x) * 1.3f)
+            // свайп — только быстрый взмах; медленное ведение остаётся ведением/джойстиком
+            bool vertical = Mathf.Abs(move.y) > H * 0.06f && Mathf.Abs(move.y) > Mathf.Abs(move.x) * 1.3f;
+            if (!Swiped && vertical && (HeldTime < 0.22f || (ended && HeldTime < 0.35f)))
             {
                 Swiped = true; if (move.y > 0) SwipeUp = true; else SwipeDown = true;
             }

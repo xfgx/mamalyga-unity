@@ -119,9 +119,8 @@ namespace Mamalyga.Game
             var curb = Matte(0xB7C8DC);
             var c1 = MeshKit.Part(root, Shape.Box, curb, P(-9.15f, 0.1f, 0), new Vector3(0.2f, 0.2f, 30f)); c1.transform.rotation = sw.transform.rotation;
             var leaf = Mats.Get(Mats.Hex(0xF4F8FC), 0.15f, 0.25f); var trunk = Matte(0xC9D3DF); var metal = Mats.Get(Mats.Hex(0xAFC0D4), 0.4f, 0.1f);
-            for (float z = -13f; z <= 13f; z += 6.5f)
+            foreach (float z in new[] { -13f, -8.5f, 8.5f, 13f })
             {
-                if (Mathf.Abs(z) < 3f) continue;
                 var tp = P(-8.4f, 0, z + rng.Range(-0.6f, 0.6f));
                 MeshKit.Part(root, Shape.CylS, trunk, tp + Vector3.up * 0.9f, new Vector3(0.22f, 1.8f, 0.22f));
                 MeshKit.Part(root, Shape.SphereS, leaf, tp + Vector3.up * 2.4f, Vector3.one * rng.Range(1.7f, 2.2f));

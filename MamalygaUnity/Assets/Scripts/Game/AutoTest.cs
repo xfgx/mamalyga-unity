@@ -81,13 +81,13 @@ namespace Mamalyga.Game
             yield return Until(() => !H.Grounded && H.transform.position.y < Run.plan.Height - 0.5f, 5f);
             yield return Frames(6); yield return Shot("14_drop");
             yield return Until(() => H.Grounded && H.transform.position.y < 1f, 5f);
-            yield return Frames(15); yield return Shot("15_landed"); yield return TopShot("15b_topdown_landed", pvz.transform.position);
+            yield return Frames(15); yield return Shot("15_landed"); 
             // идём к двери пальцем (виртуальный джойстик)
             var door = pvz.transform.position + Quaternion.Euler(0, pvzPlan.heading, 0) * Vector3.right * pvzPlan.side * -4.8f;
             yield return Walk(door, 12f, 0.8f);
             var inside = pvz.transform.position + Quaternion.Euler(0, pvzPlan.heading, 0) * Vector3.right * pvzPlan.side * -2.6f;
             yield return Walk(inside, 6f, 0.6f);
-            yield return Frames(20); yield return Shot("16_inside"); yield return TopShot("16b_topdown_pvz", pvz.transform.position);
+            yield return Frames(20); yield return Shot("16_inside"); 
             Check(Interior.At(H.transform.position) != null, "герой внутри ПВЗ, камера — интерьерная");
             Check(Run.trail.followers.All(f => Interior.At(f.pos) == null), "компания осталась снаружи");
 
@@ -231,18 +231,21 @@ namespace Mamalyga.Game
         /// <summary>Виртуальный джойстик: держим палец со смещением в сторону цели на экране.</summary>
         IEnumerator Walk(Vector3 target, float seconds, float tolerance)
         {
-            var c = new Vector2(Screen.width / 2f, Screen.height * 0.35f); In.InjectDown(c); yield return null;
-            float t = 0;
+            var c = new Vector2(Screen.width * 0.5f, Screen.height * 0.7f); In.InjectDown(c); yield return null;
+            float t = 0; int ramp = 0;
             while (t < seconds)
             {
                 var d = target - H.transform.position; d.y = 0; if (d.magnitude < tolerance) break;
                 var cam = Camera.main.transform; var cf = cam.forward; cf.y = 0; cf.Normalize(); var cr = cam.right; cr.y = 0; cr.Normalize();
                 var dirS = new Vector2(Vector3.Dot(d.normalized, cr), Vector3.Dot(d.normalized, cf));
-                In.InjectMove(c + dirS * Screen.height * 0.1f); t += Time.deltaTime; yield return null;
+                ramp = Mathf.Min(ramp + 1, 10); // плавно, как палец: не взмах
+                In.InjectMove(c + dirS * Screen.height * 0.1f * (ramp / 10f)); t += Time.deltaTime; yield return null;
             }
             In.InjectUp(c); yield return Frames(3);
             var left = target - H.transform.position; left.y = 0;
-            _checks.Add("INFO Walk: осталось " + left.magnitude.ToString("0.00") + " м, позиция " + H.transform.position.ToString("F1") + ", состояние " + H.state + ", onTrack " + H.OnTrack + ", скорость " + H.measuredSpeed.ToString("0.0") + ", за " + t.ToString("0.0") + " с");
+            var pvzL = Run.branches.OfType<PvzScene>().FirstOrDefault();
+            string loc = pvzL ? (" · в координатах ПВЗ x=" + Vector3.Dot(H.transform.position - pvzL.transform.position, pvzL.OutwardDir).ToString("0.0") + " z=" + Vector3.Dot(H.transform.position - pvzL.transform.position, pvzL.AlongDir).ToString("0.0")) : "";
+            _checks.Add("INFO Walk" + loc + ": осталось " + left.magnitude.ToString("0.00") + " м, позиция " + H.transform.position.ToString("F1") + ", состояние " + H.state + ", onTrack " + H.OnTrack + ", скорость " + H.measuredSpeed.ToString("0.0") + ", за " + t.ToString("0.0") + " с");
         }
         /// <summary>Отладочный кадр сверху: где герой и спутники относительно сцены.</summary>
         IEnumerator TopShot(string name, Vector3 center)
