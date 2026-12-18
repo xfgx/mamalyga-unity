@@ -10,18 +10,21 @@ Available memory:        15983 MB
 User danyelforkj@citpksvpn.org logged in successfully
 [UnityConnect::TryLogin] Request Succeeded.
 [Licensing::Module] Trying to connect to existing licensing client channel...
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T17:04:48.742881Z"
+[Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 1011)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T17:09:50.138291Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.15.5+a2f8afb
-  Session Id:              5836c6fa10e3425dbcd90479f9efc6a2
-  Correlation Id:          03a3f4c89bfda5f32d30f0514765b7fa
-  External correlation Id: 204420534017767758
+  Session Id:              10faee85e0b54af098574bdf43201788
+  Correlation Id:          1d2a5524a70eb074ef1128eeec0fa809
+  External correlation Id: 384875742887729492
   Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.00s, validation: 0.01s, handshake: 0.00s)
-[Licensing::IpcConnector] Connection attempt to the License Notification on channel: "LicenseClient-root-notifications" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.42s, validation: 0.05s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T17:09:50.189373Z"
+[Licensing::Module] Connected to LicensingClient (PId: 1011, launch time: 0.00, total connection time: 0.47s)
 [Licensing::Client] Successfully updated the access token
-[Licensing::Module] Successfully updated the access token PYwo-mgN6n...
+[Licensing::Module] Successfully updated the access token IaK3YGxDvr...
 [Licensing::Client] Successfully processed license management request
 [Licensing::Module] Successfully returned the entitlement license
 [Licensing::Client] Successfully queried for the EntitlementGroupsDetails

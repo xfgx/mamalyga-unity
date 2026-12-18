@@ -11,20 +11,20 @@ User danyelforkj@citpksvpn.org logged in successfully
 [UnityConnect::TryLogin] Request Succeeded.
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
-[Licensing::Module] Successfully launched the LicensingClient (PId: 31)
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T17:04:28.767383Z"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 30)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T17:09:33.631446Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.15.5+a2f8afb
-  Session Id:              6ac5aff12050429a8be694a884635e37
-  Correlation Id:          03a3f4c89bfda5f32d30f0514765b7fa
-  External correlation Id: 3570119705960164788
+  Session Id:              f243820a4d9441df8e5a32adaed81479
+  Correlation Id:          beb08e5d3bbc07d370323af3b7e33ddc
+  External correlation Id: 1503024304093289198
   Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.32s, validation: 0.05s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T17:04:28.81568Z"
-[Licensing::Module] Connected to LicensingClient (PId: 31, launch time: 0.00, total connection time: 0.37s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.36s, validation: 0.06s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T17:09:33.690542Z"
+[Licensing::Module] Connected to LicensingClient (PId: 30, launch time: 0.00, total connection time: 0.42s)
 [Licensing::Client] Successfully updated the access token
-[Licensing::Module] Successfully updated the access token cldHg2DDX9...
+[Licensing::Module] Successfully updated the access token BAdGD7iKcG...
 [Licensing::Client] Successfully processed license management request
 [Licensing::Module] Successfully activated the entitlement license
 [Licensing::Client] Successfully queried for the EntitlementGroupsDetails
@@ -43,7 +43,7 @@ COMMAND LINE ARGUMENTS:
 -nographics
 -quit
 -logFile
-/project/logs/activate-linux-build.log
+/project/logs/activate-android-build.log
 -serial
 (hidden)
 -username
