@@ -17,6 +17,9 @@ namespace Mamalyga.Game
         static readonly float[] StreetOffsets = { 0f, 40f, -40f, 80f, -80f, 120f, -120f };
         /// <summary>Декор без коллайдера (кроны, плафоны): если оказался между камерой и героем — рисуется только тенью.</summary>
         public static readonly System.Collections.Generic.List<(Renderer r, float radius, UnityEngine.Rendering.ShadowCastingMode orig)> SoftOccluders = new System.Collections.Generic.List<(Renderer, float, UnityEngine.Rendering.ShadowCastingMode)>();
+        /// <summary>Персонажи компании: если оказался между камерой и героем (например, сразу после разворота) — скрывается целиком.</summary>
+        public static readonly System.Collections.Generic.List<Transform> SoftCharacters = new System.Collections.Generic.List<Transform>();
+        static readonly System.Collections.Generic.HashSet<Transform> _hiddenChars = new System.Collections.Generic.HashSet<Transform>();
         public static void AddSoftOccluder(Renderer r, float radius) { if (r) SoftOccluders.Add((r, radius, r.shadowCastingMode)); }
 
         public static CameraRig Create()
@@ -143,6 +146,16 @@ namespace Mamalyga.Game
                 var c = r.bounds.center; float t = Mathf.Clamp(Vector3.Dot(c - cam, seg), 0, len);
                 bool blocks = (c - (cam + seg * t)).sqrMagnitude < (rad + 0.35f) * (rad + 0.35f) && t < len - 0.3f;
                 r.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : orig;
+            }
+            for (int i = SoftCharacters.Count - 1; i >= 0; i--)
+            {
+                var ch = SoftCharacters[i];
+                if (!ch) { SoftCharacters.RemoveAt(i); continue; }
+                var c = ch.position + Vector3.up; float t = Mathf.Clamp(Vector3.Dot(c - cam, seg), 0, len);
+                bool blocks = (c - (cam + seg * t)).sqrMagnitude < 0.9f * 0.9f && t < len - 0.6f;
+                if (blocks == _hiddenChars.Contains(ch)) continue;
+                if (blocks) _hiddenChars.Add(ch); else _hiddenChars.Remove(ch);
+                foreach (var rr in ch.GetComponentsInChildren<Renderer>()) rr.forceRenderingOff = blocks;
             }
         }
 

@@ -27,7 +27,7 @@ namespace Mamalyga.Game
             var rig = RigBuilder.Build(Look.Of(def), transform, "F_" + id);
             rig.transform.position = spawn;
             var f = new Follower { id = id, def = def, rig = rig, pos = spawn, heading = hero.heading, jitter = Random.Range(-0.25f, 0.25f), respond = Random.Range(5f, 9f), lastY = spawn.y };
-            followers.Add(f);
+            followers.Add(f); CameraRig.SoftCharacters.Add(rig.transform);
             return f;
         }
 
