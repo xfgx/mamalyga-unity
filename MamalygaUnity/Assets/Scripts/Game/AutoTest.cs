@@ -266,10 +266,11 @@ namespace Mamalyga.Game
         {
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(Path.Combine(_out, name + ".png"));
+            Debug.Log("[AutoTest] кадр " + name + " на " + Time.frameCount + " (реальное время " + Time.realtimeSinceStartup.ToString("0") + " с)");
             _checks.Add("SHOT " + name + " · камера: " + (_g.camRig ? _g.camRig.subMode : "") + (Run != null ? " · seed " + Run.Seed + " · d=" + Run.HeroD.ToString("0") + " · состояние " + H.state : ""));
             yield return null;
         }
-        void Check(bool ok, string what) { if (ok) _pass++; else _fail++; _checks.Add((ok ? "PASS " : "FAIL ") + what); Debug.Log("[AutoTest] " + (ok ? "PASS " : "FAIL ") + what); }
+        void Check(bool ok, string what) { if (ok) _pass++; else _fail++; _checks.Add((ok ? "PASS " : "FAIL ") + what); Debug.Log("[AutoTest] " + (ok ? "PASS " : "FAIL ") + what); WriteReport(); }
         void WriteReport()
         {
             var lines = new List<string> { "# Автопрогон «Мамалыги»", "", "Экран " + Screen.width + "×" + Screen.height + ", Unity " + Application.unityVersion + ", " + DateTime.UtcNow.ToString("u"), "", "PASS " + _pass + " · FAIL " + _fail, "" };
