@@ -114,7 +114,7 @@ namespace Mamalyga.Game
                 case BodyKind.Paper:
                     for (int i = 0; i < 4; i++) P(s, Shape.Box, White * (0.95f + i * 0.01f), (i - 1.5f) * 0.02f, 0.32f + i * 0.02f, (i - 1.5f) * 0.05f, 0.52f, 0.7f, 0.03f, 0, 0, (i - 1.5f) * 5f);
                     for (int i = 0; i < 5; i++) P(s, Shape.Box, Black, -0.05f + (i % 2) * 0.06f, 0.2f + i * 0.09f, 0.11f, 0.3f, 0.05f, 0.01f);
-                    var back = TextKit.Make(s, "Страница 1 из 1", new Vector3(0, 0.36f, -0.12f), 0.35f, Black); back.transform.localEulerAngles = new Vector3(0, 180, 0); break;
+                    TextKit.Make(s, "Страница 1 из 1", new Vector3(0, 0.36f, -0.2f), 0.09f, Black); break; // читается со спины — камера обычно сзади
                 case BodyKind.Bubble:
                     P(s, Shape.CylS, a, 0, 0.32f, 0, 0.5f, 0.66f, 0.36f);
                     for (int i = 0; i < 14; i++) { float ang = i * 2.4f; P(s, Shape.SphereS, new Color(0.85f, 0.95f, 1f), Mathf.Cos(ang) * 0.26f, 0.08f + (i % 7) * 0.09f, Mathf.Sin(ang) * 0.2f, 0.12f, 0.12f, 0.12f); }
@@ -127,7 +127,7 @@ namespace Mamalyga.Game
                 case BodyKind.Cabinet:
                     P(s, Shape.Box, a, 0, 0.45f, 0, 0.66f, 0.95f, 0.5f);
                     for (int i = 0; i < 3; i++) { P(s, Shape.Box, b, 0, 0.17f + i * 0.29f, 0.255f, 0.6f, 0.25f, 0.02f); P(s, Shape.Box, Gold, 0, 0.17f + i * 0.29f, 0.27f, 0.12f, 0.03f, 0.03f); }
-                    var n = TextKit.Make(s, "Окно 4", new Vector3(0, 0.98f, 0.26f), 0.3f, Black); Eyes(s, 0.78f, 0.27f, 0.12f, 0.05f); r.headTop = 1.95f; break;
+                    var n = TextKit.Make(s, "Окно 4", new Vector3(0, 0.98f, 0.26f), 0.1f, Black); n.transform.localEulerAngles = new Vector3(0, 180, 0); Eyes(s, 0.78f, 0.27f, 0.12f, 0.05f); r.headTop = 1.95f; break;
                 case BodyKind.Robe:
                     P(s, Shape.Cone, a == b ? b * 0.8f : b, 0, -0.1f, 0, 0.75f, 1.4f, 0.6f); P(s, Shape.CylS, b, 0, 0.42f, 0, 0.46f, 0.5f, 0.34f); break;
                 case BodyKind.Tracksuit:
@@ -137,7 +137,7 @@ namespace Mamalyga.Game
                 case BodyKind.Tiny: MeshKit.Mesh(s, MeshKit.LatheCached("torso", TorsoProfile, 18), Mats.Char(a), new Vector3(0, -0.02f, 0), new Vector3(0.8f, 0.82f, 0.66f), default, "Torso"); break;
                 case BodyKind.Passport:
                     P(s, Shape.Box, a, 0, 0.34f, 0, 0.54f, 0.72f, 0.3f); P(s, Shape.Disc, Gold, 0, 0.42f, 0.152f, 0.22f, 1, 0.22f, 90, 0, 0);
-                    TextKit.Make(s, "ПАСПОРТ", new Vector3(0, 0.18f, 0.16f), 0.22f, Gold); break;
+                    TextKit.Make(s, "ПАСПОРТ", new Vector3(0, 0.18f, 0.16f), 0.08f, Gold).transform.localEulerAngles = new Vector3(0, 180, 0); break;
                 case BodyKind.Vest:
                     P(s, Shape.CylS, a, 0, 0.32f, 0, 0.46f, 0.66f, 0.32f); P(s, Shape.CylS, b, 0, 0.36f, 0, 0.5f, 0.5f, 0.36f);
                     P(s, Shape.Box, Gold, 0, 0.3f, 0.18f, 0.48f, 0.05f, 0.02f); break;
@@ -191,7 +191,7 @@ namespace Mamalyga.Game
                     P(h, Shape.SphereS, b, -0.16f, 0.52f, 0, 0.16f, 0.12f, 0.16f); P(h, Shape.SphereS, b, 0.16f, 0.52f, 0, 0.16f, 0.12f, 0.16f); break;
                 case HeadKind.CalendarPage:
                     P(h, Shape.Box, a, 0, 0.26f, 0, 0.46f, 0.52f, 0.06f); P(h, Shape.Box, Red, 0, 0.47f, 0.01f, 0.46f, 0.1f, 0.07f);
-                    TextKit.Make(h, "ПН", new Vector3(0, 0.22f, 0.04f), 0.5f, Black); break;
+                    TextKit.Make(h, "ПН", new Vector3(0, 0.22f, 0.04f), 0.16f, Black).transform.localEulerAngles = new Vector3(0, 180, 0); break;
                 case HeadKind.Spring:
                     for (int i = 0; i < 6; i++) P(h, Shape.CylS, Gold, 0, 0.06f + i * 0.08f, 0, 0.42f - i * 0.02f, 0.04f, 0.42f - i * 0.02f, 0, i * 30f, 8);
                     P(h, Shape.SphereS, Gold, 0, 0.56f, 0, 0.34f, 0.12f, 0.34f); break;
@@ -235,7 +235,7 @@ namespace Mamalyga.Game
                 case HeadKind.Bucket:
                     P(h, Shape.Cone, a, 0, 0.26f, 0, 0.48f, 0.46f, 0.48f, 180, 0, 0); P(h, Shape.CylS, Gray, 0, 0.45f, 0, 0.5f, 0.02f, 0.5f); Face(h, 0.24f, 0.2f); break;
                 case HeadKind.Mailbox:
-                    P(h, Shape.Box, a, 0, 0.26f, 0, 0.46f, 0.5f, 0.3f); P(h, Shape.Box, Black, 0, 0.42f, 0.155f, 0.3f, 0.04f, 0.01f); TextKit.Make(h, "ПОЧТА", new Vector3(0, 0.16f, 0.16f), 0.2f, White); Eyes(h, 0.3f, 0.16f); break;
+                    P(h, Shape.Box, a, 0, 0.26f, 0, 0.46f, 0.5f, 0.3f); P(h, Shape.Box, Black, 0, 0.42f, 0.155f, 0.3f, 0.04f, 0.01f); TextKit.Make(h, "ПОЧТА", new Vector3(0, 0.16f, 0.16f), 0.07f, White).transform.localEulerAngles = new Vector3(0, 180, 0); Eyes(h, 0.3f, 0.16f); break;
                 case HeadKind.WallClock:
                     P(h, Shape.CylS, a, 0, 0.26f, 0, 0.52f, 0.1f, 0.52f, 90, 0, 0); P(h, Shape.Box, Black, 0, 0.32f, 0.06f, 0.02f, 0.15f, 0.01f); P(h, Shape.Box, Black, 0.05f, 0.26f, 0.06f, 0.12f, 0.02f, 0.01f); break;
                 case HeadKind.Cactus:

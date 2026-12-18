@@ -61,7 +61,7 @@ namespace Mamalyga.Game
         void LateUpdate()
         {
             _t += Time.deltaTime; transform.position += Vector3.up * Time.deltaTime * 1.4f;
-            var cam = Camera.main; if (cam) transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position);
+            var cam = Camera.main; if (cam) { transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position); transform.localScale = Vector3.one * Mathf.Clamp(Vector3.Distance(cam.transform.position, transform.position) / 12f, 0.25f, 2.5f); }
             var col = _tm.color; col.a = 1 - _t / 0.9f; _tm.color = col;
             if (_t > 0.9f) Destroy(gameObject);
         }

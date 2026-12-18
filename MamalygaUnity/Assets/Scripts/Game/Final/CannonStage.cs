@@ -48,8 +48,8 @@ namespace Mamalyga.Game
                 var blk = MeshKit.Solid(transform, Shape.Box, cols[t.zone - 1], Vector3.zero, new Vector3(14f, t.y, t.x1 - t.x0), Quaternion.identity, "Terrace" + t.zone);
                 blk.transform.SetPositionAndRotation(W(t.Center, t.y / 2), rot);
                 string label = t.zone == 4 ? "×5\nВЕРШИНА" : "×" + t.Multiplier;
-                var lab = TextKit.Outlined(transform, label, Vector3.zero, t.zone == 4 ? 1.0f : 1.2f, Color.white, Mats.Hex(Pal.PanelDark));
-                lab.transform.SetPositionAndRotation(W(t.Center, t.y + 1.6f) + _R * 3.5f, Quaternion.LookRotation(-_R));
+                var lab = TextKit.Outlined(transform, label, Vector3.zero, t.zone == 4 ? 1.6f : 1.9f, Color.white, Mats.Hex(Pal.PanelDark));
+                lab.transform.SetPositionAndRotation(W(t.Center, t.y + 1.9f) + _R * 3.5f, Quaternion.LookRotation(-_R)); lab.AddComponent<Billboard>();
                 // полоска-маркировка края площадки
                 MeshKit.Part(transform, Shape.Box, 0xFFFFFFu, Vector3.zero, new Vector3(14.02f, 0.06f, t.x1 - t.x0)).transform.SetPositionAndRotation(W(t.Center, t.y + 0.01f), rot);
             }

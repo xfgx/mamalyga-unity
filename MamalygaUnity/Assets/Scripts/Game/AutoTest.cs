@@ -81,13 +81,13 @@ namespace Mamalyga.Game
             yield return Until(() => !H.Grounded && H.transform.position.y < Run.plan.Height - 0.5f, 5f);
             yield return Frames(6); yield return Shot("14_drop");
             yield return Until(() => H.Grounded && H.transform.position.y < 1f, 5f);
-            yield return Frames(15); yield return Shot("15_landed");
+            yield return Frames(15); yield return Shot("15_landed"); yield return TopShot("15b_topdown_landed", pvz.transform.position);
             // идём к двери пальцем (виртуальный джойстик)
             var door = pvz.transform.position + Quaternion.Euler(0, pvzPlan.heading, 0) * Vector3.right * pvzPlan.side * -4.8f;
             yield return Walk(door, 12f, 0.8f);
             var inside = pvz.transform.position + Quaternion.Euler(0, pvzPlan.heading, 0) * Vector3.right * pvzPlan.side * -2.6f;
             yield return Walk(inside, 6f, 0.6f);
-            yield return Frames(20); yield return Shot("16_inside");
+            yield return Frames(20); yield return Shot("16_inside"); yield return TopShot("16b_topdown_pvz", pvz.transform.position);
             Check(Interior.At(H.transform.position) != null, "герой внутри ПВЗ, камера — интерьерная");
             Check(Run.trail.followers.All(f => Interior.At(f.pos) == null), "компания осталась снаружи");
 
@@ -241,6 +241,16 @@ namespace Mamalyga.Game
                 In.InjectMove(c + dirS * Screen.height * 0.1f); t += Time.deltaTime; yield return null;
             }
             In.InjectUp(c); yield return Frames(3);
+            var left = target - H.transform.position; left.y = 0;
+            _checks.Add("INFO Walk: осталось " + left.magnitude.ToString("0.00") + " м, позиция " + H.transform.position.ToString("F1") + ", состояние " + H.state + ", onTrack " + H.OnTrack + ", скорость " + H.measuredSpeed.ToString("0.0") + ", за " + t.ToString("0.0") + " с");
+        }
+        /// <summary>Отладочный кадр сверху: где герой и спутники относительно сцены.</summary>
+        IEnumerator TopShot(string name, Vector3 center)
+        {
+            var rig = _g.camRig; rig.enabled = false; var tr = rig.transform; var p0 = tr.position; var r0 = tr.rotation;
+            tr.SetPositionAndRotation(center + Vector3.up * 28f, Quaternion.Euler(90, 0, 0));
+            yield return Shot(name);
+            tr.SetPositionAndRotation(p0, r0); rig.enabled = true;
         }
         /// <summary>Тап по точке мира и ожидание результата (герой сам подходит по проходам).</summary>
         IEnumerator TapObject(Vector3 world, float seconds, Func<bool> done)

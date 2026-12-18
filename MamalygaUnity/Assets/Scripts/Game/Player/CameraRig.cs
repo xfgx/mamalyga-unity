@@ -39,11 +39,12 @@ namespace Mamalyga.Game
                     }
                 case CamMode.Side:
                     {
+                        // для портрета — ракурс три четверти сзади-сбоку: гора уходит вверх-вдаль и помещается по высоте экрана
                         var right = Vector3.Cross(Vector3.up, sideForward).normalized;
-                        float hfov = 2f * Mathf.Atan(Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2f) * cam.aspect);
-                        float dist = Mathf.Max(sideDistance, (sideSpan / 2f + 2f) / Mathf.Tan(hfov / 2f));
-                        var focus = sideOrigin + sideForward * (sideSpan / 2f - 2f) + Vector3.up * (sideHeight * 0.45f);
-                        want = focus + right * dist + Vector3.up * 3f; look = focus; smooth = 0.35f; protect = false; subMode = "side"; break;
+                        var focus = sideOrigin + sideForward * (sideSpan * 0.5f) + Vector3.up * (sideHeight * 0.42f);
+                        want = sideOrigin - sideForward * 10f + right * 13f + Vector3.up * 9f;
+                        look = Vector3.Lerp(focus, tp + Vector3.up, tp.y > sideOrigin.y + 0.5f ? 0.35f : 0f);
+                        smooth = 0.35f; protect = false; subMode = "side"; break;
                     }
                 case CamMode.Menu:
                     want = tp + new Vector3(0, 1.3f, 7.4f); look = tp + Vector3.up * 0.2f; protect = false; subMode = "menu"; break;
