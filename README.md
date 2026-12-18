@@ -27,16 +27,26 @@ Tests/UnityTypeCheck/          проверка компиляции Unity-ск�
 
 Workflow `.github/workflows/android-apk.yml` запускается при каждом push в `main` (или вручную: Actions → *Android APK (Unity)* → *Run workflow*). Сначала гоняет тесты ядра, потом собирает APK через game-ci и кладёт его в артефакт и в релиз `apk-N`.
 
-Один раз добавьте в репозиторий два секрета (Settings → Secrets and variables → Actions → *New repository secret*):
+Один раз добавьте в репозиторий три секрета (Settings → Secrets and variables → Actions → *New repository secret*):
 
 | Секрет | Что положить |
 |---|---|
-| `UNITY_EMAIL` | e-mail аккаунта Unity (с активированной бесплатной Personal) |
-| `UNITY_PASSWORD` | пароль аккаунта Unity |
+| `UNITY_EMAIL` | e-mail аккаунта Unity |
+| `UNITY_PASSWORD` | пароль аккаунта Unity (2FA для этого аккаунта должна быть выключена) |
+| `UNITY_LICENSE` | **всё содержимое** файла `Unity_lic.ulf` |
 
-Файл лицензии не нужен: новая Personal-лицензия («entitlement», файл `UnityEntitlementLicense.xml`) активируется входом в аккаунт прямо в контейнере сборки, после сборки лицензия возвращается. Секрет `UNITY_LICENSE` можно удалить — с XML новой лицензии game-ci падает с ошибкой `Code 20110 … serial invalid`. Если у аккаунта включена двухфакторная аутентификация, вход из CI не пройдёт — отключите 2FA для этого аккаунта или заведите отдельный аккаунт для сборок.
+### Где взять Unity_lic.ulf
+Это **не** `UnityEntitlementLicense.xml` (с ним сборка падает: `Code 20110 … serial invalid`). Правильный файл начинается с `<?xml …?><root><License id="Terms">` и содержит строку `<DeveloperData Value="…"/>`.
 
-Логи Unity (`activate.log`, `build.log`) после каждого запуска лежат в артефакте `unity-logs`.
+1. Unity Hub → войти → *Preferences → Licenses → Add → Get a free personal license*.
+2. Через Hub установить редактор **2022.3.50f1** и **один раз открыть** в нём любой проект (на этом шаге редактор записывает `Unity_lic.ulf`).
+3. Файл:
+   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+4. Открыть блокнотом, скопировать **целиком** в секрет `UNITY_LICENSE`.
+
+Workflow сам проверяет формат и, если загружен не тот файл, сразу пишет понятную ошибку.
 
 ## Как запустить
 
