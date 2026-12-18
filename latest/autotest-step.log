@@ -16,11 +16,11 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 + ls -la MamalygaUnity/Builds/linux
 + head
 total 32160
-drwxrwxrwx 3 root   root       4096 Dec 18 20:59 .
-drwxrwxrwx 3 root   root       4096 Dec 18 20:59 ..
--rwxrwxrwx 1 packer packer    14720 Dec 18 20:59 Mamalyga.x86_64
-drwxrwxrwx 5 root   root       4096 Dec 18 20:59 Mamalyga_Data
--rwxrwxrwx 1 packer packer 32900136 Dec 18 20:59 UnityPlayer.so
+drwxrwxrwx 3 root   root       4096 Dec 18 21:14 .
+drwxrwxrwx 3 root   root       4096 Dec 18 21:13 ..
+-rwxrwxrwx 1 packer packer    14720 Dec 18 21:14 Mamalyga.x86_64
+drwxrwxrwx 5 root   root       4096 Dec 18 21:14 Mamalyga_Data
+-rwxrwxrwx 1 packer packer 32900136 Dec 18 21:14 UnityPlayer.so
 ++ id -u
 ++ id -g
 + sudo chown -R 1001:1001 MamalygaUnity/Builds
@@ -37,7 +37,7 @@ Extended renderer info (GLX_MESA_query_renderer):
     Device: llvmpipe (LLVM 22.1.2, 256 bits) (0xffffffff)
     Version: 26.2.4
     Accelerated: no
-    Video memory: 15983MB
+    Video memory: 15982MB
     Unified memory: yes
     Preferred profile: core (0x1)
     Max core profile version: 4.6
@@ -46,9 +46,9 @@ Extended renderer info (GLX_MESA_query_renderer):
     Max GLES[23] profile version: 3.2
 Memory info (GL_ATI_meminfo):
     VBO free memory - total: 31 MB, largest block: 31 MB
-    VBO free aux. memory - total: 14897 MB, largest block: 14897 MB
+    VBO free aux. memory - total: 14733 MB, largest block: 14733 MB
     Texture free memory - total: 31 MB, largest block: 31 MB
-    Texture free aux. memory - total: 14897 MB, largest block: 14897 MB
+    Texture free aux. memory - total: 14733 MB, largest block: 14733 MB
 + timeout 3000 xvfb-run -a -s '-screen 0 640x1360x24' MamalygaUnity/Builds/linux/Mamalyga.x86_64 -screen-fullscreen 0 -screen-width 582 -screen-height 1280 -force-glcore -autotest -autotestOut /home/runner/work/mamalyga-unity/mamalyga-unity/logs/autotest -logFile /home/runner/work/mamalyga-unity/mamalyga-unity/logs/autotest/player.log
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-bucket-allocator-granularity=16"
@@ -83,10 +83,8 @@ Memory info (GL_ATI_meminfo):
 PlayerPrefs - Creating folder: /home/runner/.config/unity3d/unknown
 PlayerPrefs - Creating folder: /home/runner/.config/unity3d/unknown/unknown
 Unable to load player prefs
-+ echo 'player exit code 3'
-player exit code 3
-+ head -80
 + ls logs/autotest
++ head -80
 00_menu.png
 01_skins.png
 02_shop.png
@@ -113,14 +111,17 @@ player exit code 3
 52_flight.png
 53_landed.png
 54_results.png
+60_kiosk.png
+61_kiosk_drunk.png
+62_fence_home.png
 player.log
 report.md
 + cat logs/autotest/report.md
 # Автопрогон «Мамалыги»
 
-Экран 582×1280, Unity 2022.3.50f1, 2026-12-18 21:01:36Z
+Экран 582×1280, Unity 2022.3.50f1, 2026-12-18 21:16:44Z
 
-PASS 21 · FAIL 1
+PASS 26 · FAIL 0
 
 - SHOT 00_menu · камера: menu
 - SHOT 01_skins · камера: menu
@@ -130,11 +131,11 @@ PASS 21 · FAIL 1
 - PASS левая панель дала ровно обещанный состав: 1
 - SHOT 12_gate_joined · камера: track · seed 12345 · d=34 · состояние Move
 - SHOT 13_pvz_visible_from_track · камера: track · seed 12345 · d=74 · состояние Move
-- FAIL таймаут ожидания (5 с) на InvokeMoveNext
-- SHOT 14_drop · камера: street · seed 12345 · d=76 · состояние Move
-- SHOT 15_landed · камера: street · seed 12345 · d=76 · состояние Move
-- INFO Walk · в координатах ПВЗ x=-5.0 z=-0.3: осталось 0.38 м, позиция (11.0, 0.0, 82.5), состояние Move, onTrack False, скорость 3.7, за 1.8 с
-- INFO Walk · в координатах ПВЗ x=-2.6 z=0.0: осталось 0.06 м, позиция (13.4, 0.0, 82.7), состояние Move, onTrack False, скорость 3.7, за 0.5 с
+- PASS сход с трассы к ПВЗ
+- SHOT 14_drop · камера: drop · seed 12345 · d=81 · состояние Move
+- SHOT 15_landed · камера: street · seed 12345 · d=81 · состояние Move
+- INFO Walk · в координатах ПВЗ x=-5.2 z=-0.1: осталось 0.39 м, позиция (10.8, 0.0, 82.6), состояние Move, onTrack False, скорость 3.7, за 1.4 с
+- INFO Walk · в координатах ПВЗ x=-2.7 z=0.0: осталось 0.12 м, позиция (13.3, 0.0, 82.7), состояние Move, onTrack False, скорость 3.7, за 0.5 с
 - SHOT 16_inside · камера: interior · seed 12345 · d=83 · состояние Move
 - PASS герой внутри ПВЗ, камера — интерьерная
 - PASS компания осталась снаружи
@@ -149,14 +150,24 @@ PASS 21 · FAIL 1
 - PASS выдано, +8 один раз (8)
 - SHOT 20_delivered · камера: interior · seed 12345 · d=82 · состояние Move
 - PASS повторная выдача не дублирует награду
-- INFO Walk · в координатах ПВЗ x=2.0 z=0.0: осталось 6.79 м, позиция (18.0, 0.0, 82.7), состояние Move, onTrack False, скорость 0.0, за 10.0 с
-- SHOT 21_outside_followers_waited · камера: interior · seed 12345 · d=83 · состояние Move
-- PASS состав сохранён после выхода
+- INFO Walk · в координатах ПВЗ x=2.3 z=3.1: осталось 0.15 м, позиция (18.3, 0.0, 85.8), состояние Move, onTrack False, скорость 3.7, за 1.0 с
+- INFO Walk · в координатах ПВЗ x=0.4 z=3.2: осталось 0.12 м, позиция (16.4, 0.0, 86.0), состояние Move, onTrack False, скорость 3.7, за 0.5 с
+- INFO Walk · в координатах ПВЗ x=-3.1 z=0.1: осталось 0.19 м, позиция (12.9, 0.0, 82.9), состояние Move, onTrack False, скорость 3.7, за 1.0 с
+- INFO Walk · в координатах ПВЗ x=-5.4 z=-0.2: осталось 0.25 м, позиция (10.6, 0.0, 82.6), состояние Move, onTrack False, скорость 3.7, за 0.5 с
+- SHOT 21_outside_followers_waited · камера: street · seed 12345 · d=83 · состояние Move
+- PASS герой вышел из ПВЗ
+- PASS состав сохранён после выхода, компания ждала у входа
+- SHOT 60_kiosk · камера: street · seed 555 · d=78 · состояние Move
+- PASS киоск: выпил из бутылки
+- SHOT 61_kiosk_drunk · камера: street · seed 555 · d=79 · состояние Move
+- PASS киоск: бутылка брошена
+- PASS киоск: забор ушёл домой, +4 (4)
+- SHOT 62_fence_home · камера: street · seed 555 · d=75 · состояние Move
 - PASS 15 уникальных спутников
 - SHOT 30_trail15_run · камера: track · seed 777 · d=27 · состояние Move
 - SHOT 31_trail15_run_b · камера: track · seed 777 · d=30 · состояние Move
 - PASS герой виден с 15 спутниками (перекрыт в 0 из 30 проверок)
-- INFO кадр (CI, программный рендер — не телефон): медиана 64.2 мс, p95 71.5 мс, память 50 МБ, GC(0) 87
+- INFO кадр (CI, программный рендер — не телефон): медиана 79.6 мс, p95 88.7 мс, память 50 МБ, GC(0) 92
 - PASS свайп вниз — остановка
 - PASS второй свайп вниз — разворот
 - SHOT 32_turned_around · камера: track · seed 777 · d=30 · состояние Move
@@ -177,7 +188,7 @@ PASS 21 · FAIL 1
 
 ## Журнал последнего раунда
 - Seed 99. Старт: receipt_straight, ветки: BusStop, Pvz, Kiosk, шуток: 15
-- Ворота: «+2 запасной» / «+3 со двора»
+- Ворота: «+1 из прошлого» / «+1 с голубятни»
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
@@ -201,13 +212,13 @@ PASS 21 · FAIL 1
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_GFX_MAIN]
-      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 2156 frames, [1.0 MB-2.0 MB]: 1 frames, [2.0 MB-4.0 MB]: 3 frames
+      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 1996 frames, [1.0 MB-2.0 MB]: 3 frames, [2.0 MB-4.0 MB]: 2 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
       Peak Allocated memory 2.5 MB
       Peak Large allocation bytes 0 B
     [ALLOC_GFX_THREAD]
-      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 2155 frames, [2.0 MB-4.0 MB]: 1 frames
+      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 1994 frames, [2.0 MB-4.0 MB]: 3 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
       Peak Allocated memory 2.4 MB
@@ -219,13 +230,13 @@ PASS 21 · FAIL 1
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_CACHEOBJECTS_MAIN]
-      Peak usage frame count: [0.5 MB-1.0 MB]: 2188 frames
+      Peak usage frame count: [0.5 MB-1.0 MB]: 2029 frames
       Requested Block Size 4.0 MB
       Peak Block count 1
       Peak Allocated memory 0.8 MB
       Peak Large allocation bytes 0 B
     [ALLOC_CACHEOBJECTS_THREAD]
-      Peak usage frame count: [32.0 KB-64.0 KB]: 2187 frames, [128.0 KB-256.0 KB]: 1 frames
+      Peak usage frame count: [32.0 KB-64.0 KB]: 2028 frames, [128.0 KB-256.0 KB]: 1 frames
       Requested Block Size 4.0 MB
       Peak Block count 1
       Peak Allocated memory 134.5 KB
@@ -237,13 +248,13 @@ PASS 21 · FAIL 1
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_TYPETREE_MAIN]
-      Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 2157 frames
+      Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 1998 frames
       Requested Block Size 2.0 MB
       Peak Block count 1
       Peak Allocated memory 1.2 KB
       Peak Large allocation bytes 0 B
     [ALLOC_TYPETREE_THREAD]
-      Peak usage frame count: [0-1.0 KB]: 2188 frames
+      Peak usage frame count: [0-1.0 KB]: 2029 frames
       Requested Block Size 2.0 MB
       Peak Block count 0
       Peak Allocated memory 0 B

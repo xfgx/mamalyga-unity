@@ -18,7 +18,7 @@ exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_r
 pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
 xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
 OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 704587232
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 92632336
 ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -40,96 +40,109 @@ ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
 FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 Begin MonoManager ReloadAssembly
-- Loaded All Assemblies, in  0.056 seconds
+- Loaded All Assemblies, in  0.064 seconds
 - Finished resetting the current domain, in  0.001 seconds
 Default vsync count 1
 requesting resize 582 x 1280
 resizing window to 582 x 1280
 Desktop is 640 x 1360 @ 0 Hz
 [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
-UnloadTime: 0.894491 ms
-[AutoTest] кадр 00_menu на 21 (реальное время 4 с)
-[AutoTest] кадр 01_skins на 26 (реальное время 4 с)
-[AutoTest] кадр 02_shop на 31 (реальное время 4 с)
+UnloadTime: 1.094600 ms
+[AutoTest] кадр 00_menu на 21 (реальное время 5 с)
+[AutoTest] кадр 01_skins на 26 (реальное время 5 с)
+[AutoTest] кадр 02_shop на 31 (реальное время 5 с)
 [Мамалыга] Seed 12345. Старт: receipt_straight, ветки: Pvz, Kiosk, Roof, шуток: 17
 [Мамалыга] Ворота: «+1 из папки «Разное»» / «+3 из отделения связи»
-[AutoTest] кадр 10_start на 62 (реальное время 7 с)
-[AutoTest] кадр 11_gate_choice на 85 (реальное время 8 с)
+[AutoTest] кадр 10_start на 62 (реальное время 9 с)
+[AutoTest] кадр 11_gate_choice на 85 (реальное время 11 с)
 [Мамалыга] Взял «+1 из папки «Разное»»: declassified
 [AutoTest] PASS левая панель дала ровно обещанный состав: 1
-[AutoTest] кадр 12_gate_joined на 199 (реальное время 16 с)
+[AutoTest] кадр 12_gate_joined на 199 (реальное время 21 с)
 [Мамалыга] Ворота: «+3 из бюро находок» / «+1 из окна №4»
-[AutoTest] кадр 13_pvz_visible_from_track на 399 (реальное время 28 с)
-[AutoTest] FAIL таймаут ожидания (5 с) на InvokeMoveNext
-[AutoTest] кадр 14_drop на 649 (реальное время 38 с)
-[AutoTest] кадр 15_landed на 666 (реальное время 38 с)
-[AutoTest] кадр 16_inside на 766 (реальное время 43 с)
+[AutoTest] кадр 13_pvz_visible_from_track на 399 (реальное время 36 с)
+[AutoTest] PASS сход с трассы к ПВЗ
+[AutoTest] кадр 14_drop на 441 (реальное время 38 с)
+[AutoTest] кадр 15_landed на 459 (реальное время 39 с)
+[AutoTest] кадр 16_inside на 545 (реальное время 44 с)
 [AutoTest] PASS герой внутри ПВЗ, камера — интерьерная
 [AutoTest] PASS компания осталась снаружи
 [AutoTest] PASS сканер взят
-[AutoTest] кадр 17_scanner на 852 (реальное время 47 с)
+[AutoTest] кадр 17_scanner на 631 (реальное время 49 с)
 [Мамалыга] Герой: Approach → Busy
 [AutoTest] PASS код считан, номер 0021
-[AutoTest] кадр 18_scanned на 913 (реальное время 49 с)
+[AutoTest] кадр 18_scanned на 692 (реальное время 52 с)
 [AutoTest] PASS взята неверная коробка 4517
 [AutoTest] PASS неверная коробка не принята
-[AutoTest] кадр 19_wrong_box на 981 (реальное время 52 с)
+[AutoTest] кадр 19_wrong_box на 760 (реальное время 56 с)
 [AutoTest] PASS коробка заменена одним действием
 [AutoTest] PASS выдано, +8 один раз (8)
-[AutoTest] кадр 20_delivered на 1018 (реальное время 54 с)
+[AutoTest] кадр 20_delivered на 797 (реальное время 59 с)
 [AutoTest] PASS повторная выдача не дублирует награду
-[AutoTest] кадр 21_outside_followers_waited на 1400 (реальное время 71 с)
-[AutoTest] PASS состав сохранён после выхода
-[Мамалыга] Seed 777. Старт: receipt_straight, ветки: Yard, Kiosk, Pvz, шуток: 18
-[Мамалыга] Ворота: «+2 с метеостанции» / «+2 с корпоратива»
+[AutoTest] кадр 21_outside_followers_waited на 979 (реальное время 70 с)
+[AutoTest] PASS герой вышел из ПВЗ
+[AutoTest] PASS состав сохранён после выхода, компания ждала у входа
+[Мамалыга] Seed 555. Старт: receipt_straight, ветки: Kiosk, Pvz, Roof, шуток: 17
+[Мамалыга] Ворота: «+1 из песочницы» / «+1 с пикета»
+[Мамалыга] Прошёл ворота не на уровне панелей
+[Мамалыга] Ворота: «+3 из сторис» / «+2 запасные»
+[AutoTest] кадр 60_kiosk на 1035 (реальное время 74 с)
+[Мамалыга] Герой: Approach → Busy
+[AutoTest] PASS киоск: выпил из бутылки
+[AutoTest] кадр 61_kiosk_drunk на 1139 (реальное время 79 с)
+[Мамалыга] Герой: Approach → Busy
+[AutoTest] PASS киоск: бутылка брошена
+[AutoTest] PASS киоск: забор ушёл домой, +4 (4)
+[AutoTest] кадр 62_fence_home на 1241 (реальное время 85 с)
+[Мамалыга] Seed 777. Старт: receipt_straight, ветки: Yard, Kiosk, Pvz, шуток: 17
+[Мамалыга] Ворота: «+1 из доставки» / «+3 из пункта выдачи»
 [AutoTest] PASS 15 уникальных спутников
-[AutoTest] кадр 30_trail15_run на 1532 (реальное время 80 с)
-[AutoTest] кадр 31_trail15_run_b на 1653 (реальное время 88 с)
+[AutoTest] кадр 30_trail15_run на 1373 (реальное время 96 с)
+[AutoTest] кадр 31_trail15_run_b на 1494 (реальное время 105 с)
 [AutoTest] PASS герой виден с 15 спутниками (перекрыт в 0 из 30 проверок)
 [AutoTest] PASS свайп вниз — остановка
 [AutoTest] PASS второй свайп вниз — разворот
-[AutoTest] кадр 32_turned_around на 1773 (реальное время 95 с)
+[AutoTest] кадр 32_turned_around на 1614 (реальное время 115 с)
 [Мамалыга] Seed 4242. Старт: receipt_straight, ветки: Kiosk, Roof, Pvz, шуток: 17
-[Мамалыга] Ворота: «+1 из застрявшего лифта» / «+1 из кухни»
+[Мамалыга] Ворота: «+3 из опенспейса» / «+2 из кухни»
 [Мамалыга] Герой: Move → Dance
 [AutoTest] PASS удержание на герое — танец
-[AutoTest] кадр 40_dance_front на 1889 (реальное время 101 с)
+[AutoTest] кадр 40_dance_front на 1730 (реальное время 123 с)
 [AutoTest] PASS награда за танец дольше 1,5 с
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Прошёл мимо обеих панелей
-[Мамалыга] Ворота: «+2 из ДК» / «+2 со схемы сборки»
+[Мамалыга] Ворота: «+1 из поддержки» / «+3 из очереди»
 [Мамалыга] Герой: Move → Hang
 [AutoTest] PASS прыжок к кромке — вис
-[AutoTest] кадр 41_hang на 1976 (реальное время 106 с)
+[AutoTest] кадр 41_hang на 1817 (реальное время 129 с)
 [Мамалыга] Герой: Hang → PullUp
-[AutoTest] кадр 42_pullup на 1987 (реальное время 106 с)
+[AutoTest] кадр 42_pullup на 1828 (реальное время 129 с)
 [Мамалыга] Герой: PullUp → Hang
 [Мамалыга] Герой: Hang → Climb
 [AutoTest] PASS свайп вверх — вылез на кромку
 [Мамалыга] Seed 99. Старт: receipt_straight, ветки: BusStop, Pvz, Kiosk, шуток: 15
-[Мамалыга] Ворота: «+2 запасной» / «+3 со двора»
+[Мамалыга] Ворота: «+1 из прошлого» / «+1 с голубятни»
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Прошёл мимо обеих панелей
 [Мамалыга] Герой: Move → Cannon
-[AutoTest] кадр 50_cannon_aim_view на 2076 (реальное время 110 с)
-[AutoTest] кадр 51_aiming на 2087 (реальное время 111 с)
+[AutoTest] кадр 50_cannon_aim_view на 1917 (реальное время 135 с)
+[AutoTest] кадр 51_aiming на 1928 (реальное время 135 с)
 [Мамалыга] Выстрел: угол 38°, сила 97%
 [Мамалыга] Герой: Cannon → Flight
-[AutoTest] кадр 52_flight на 2109 (реальное время 112 с)
+[AutoTest] кадр 52_flight на 1950 (реальное время 136 с)
 [Мамалыга] Итог: 84 × 5 = 420
-[AutoTest] кадр 53_landed на 2141 (реальное время 113 с)
-[AutoTest] кадр 54_results на 2185 (реальное время 114 с)
+[AutoTest] кадр 53_landed на 1982 (реальное время 138 с)
+[AutoTest] кадр 54_results на 2026 (реальное время 140 с)
 [AutoTest] PASS 84 × 5 = 420, кошелёк 300 → 720
 [AutoTest] PASS повторное зачисление невозможно
 Memory Statistics:
 [ALLOC_TEMP_TLS] TLS Allocator
   StackAllocators : 
     [ALLOC_TEMP_MAIN]
-      Peak usage frame count: [1.0 KB-2.0 KB]: 3 frames, [2.0 KB-4.0 KB]: 1 frames, [8.0 KB-16.0 KB]: 842 frames, [32.0 KB-64.0 KB]: 966 frames, [64.0 KB-128.0 KB]: 372 frames, [128.0 KB-256.0 KB]: 2 frames, [1.0 MB-2.0 MB]: 1 frames, [2.0 MB-4.0 MB]: 1 frames
+      Peak usage frame count: [1.0 KB-2.0 KB]: 3 frames, [2.0 KB-4.0 KB]: 1 frames, [8.0 KB-16.0 KB]: 737 frames, [16.0 KB-32.0 KB]: 1 frames, [32.0 KB-64.0 KB]: 746 frames, [64.0 KB-128.0 KB]: 538 frames, [128.0 KB-256.0 KB]: 1 frames, [1.0 MB-2.0 MB]: 1 frames, [2.0 MB-4.0 MB]: 1 frames
       Initial Block Size 4.0 MB
       Current Block Size 4.0 MB
       Peak Allocated Bytes 2.0 MB
@@ -184,7 +197,7 @@ Memory Statistics:
       Current Block Size 64.0 KB
       Peak Allocated Bytes 0 B
       Overflow Count 0
-    [ALLOC_TEMP_] x 26
+    [ALLOC_TEMP_] x 29
       Initial Block Size 64.0 KB
       Current Block Size 92.0 KB
       Peak Allocated Bytes 91.6 KB
@@ -265,22 +278,22 @@ Memory Statistics:
       Peak Allocated Bytes 0 B
       Overflow Count 0
 [ALLOC_DEFAULT] Dual Thread Allocator
-  Peak main deferred allocation count 4959
+  Peak main deferred allocation count 5210
     [ALLOC_BUCKET]
       Large Block size 4.0 MB
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_DEFAULT_MAIN]
-      Peak usage frame count: [16.0 MB-32.0 MB]: 2188 frames
+      Peak usage frame count: [16.0 MB-32.0 MB]: 2029 frames
       Requested Block Size 16.0 MB
       Peak Block count 2
-      Peak Allocated memory 29.5 MB
+      Peak Allocated memory 29.1 MB
       Peak Large allocation bytes 8.0 MB
     [ALLOC_DEFAULT_THREAD]
-      Peak usage frame count: [16.0 MB-32.0 MB]: 2188 frames
+      Peak usage frame count: [16.0 MB-32.0 MB]: 2029 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
-      Peak Allocated memory 20.4 MB
+      Peak Allocated memory 20.7 MB
       Peak Large allocation bytes 16.0 MB
 [ALLOC_TEMP_JOB_1_FRAME]
   Initial Block Size 2.0 MB
@@ -309,13 +322,13 @@ Memory Statistics:
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_GFX_MAIN]
-      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 2156 frames, [1.0 MB-2.0 MB]: 1 frames, [2.0 MB-4.0 MB]: 3 frames
+      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 1996 frames, [1.0 MB-2.0 MB]: 3 frames, [2.0 MB-4.0 MB]: 2 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
       Peak Allocated memory 2.5 MB
       Peak Large allocation bytes 0 B
     [ALLOC_GFX_THREAD]
-      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 2155 frames, [2.0 MB-4.0 MB]: 1 frames
+      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 1994 frames, [2.0 MB-4.0 MB]: 3 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
       Peak Allocated memory 2.4 MB
@@ -327,13 +340,13 @@ Memory Statistics:
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_CACHEOBJECTS_MAIN]
-      Peak usage frame count: [0.5 MB-1.0 MB]: 2188 frames
+      Peak usage frame count: [0.5 MB-1.0 MB]: 2029 frames
       Requested Block Size 4.0 MB
       Peak Block count 1
       Peak Allocated memory 0.8 MB
       Peak Large allocation bytes 0 B
     [ALLOC_CACHEOBJECTS_THREAD]
-      Peak usage frame count: [32.0 KB-64.0 KB]: 2187 frames, [128.0 KB-256.0 KB]: 1 frames
+      Peak usage frame count: [32.0 KB-64.0 KB]: 2028 frames, [128.0 KB-256.0 KB]: 1 frames
       Requested Block Size 4.0 MB
       Peak Block count 1
       Peak Allocated memory 134.5 KB
@@ -345,13 +358,13 @@ Memory Statistics:
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_TYPETREE_MAIN]
-      Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 2157 frames
+      Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 1998 frames
       Requested Block Size 2.0 MB
       Peak Block count 1
       Peak Allocated memory 1.2 KB
       Peak Large allocation bytes 0 B
     [ALLOC_TYPETREE_THREAD]
-      Peak usage frame count: [0-1.0 KB]: 2188 frames
+      Peak usage frame count: [0-1.0 KB]: 2029 frames
       Requested Block Size 2.0 MB
       Peak Block count 0
       Peak Allocated memory 0 B
