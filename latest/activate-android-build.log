@@ -3,28 +3,28 @@ Branch:                  2022.3/staging
 Build type:              Release
 Batch mode:              YES
 System name:             Linux
-Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
-Kernel version:          7.0.0-1024-azure
+Distro version:          #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026
+Kernel version:          7.0.0-1021-aws
 Architecture:            x86_64
-Available memory:        15983 MB
+Available memory:        15700 MB
 User danyelforkj@citpksvpn.org logged in successfully
 [UnityConnect::TryLogin] Request Succeeded.
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
 [Licensing::Module] Successfully launched the LicensingClient (PId: 30)
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T21:40:24.064754Z"
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T22:07:54.126544Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.15.5+a2f8afb
-  Session Id:              b7b962cd3ce6498f81c59ee002b98356
-  Correlation Id:          7d9535746d6a3a3729e7433463d17656
-  External correlation Id: 4780409384972767933
+  Session Id:              998c61a6ffe84a31a01f2ab8b31c3177
+  Correlation Id:          8da8341c7870ac687a72f03a1b2a2734
+  External correlation Id: 1300071820474938804
   Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.40s, validation: 0.05s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T21:40:24.111873Z"
-[Licensing::Module] Connected to LicensingClient (PId: 30, launch time: 0.00, total connection time: 0.44s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.26s, validation: 0.04s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T22:07:54.166325Z"
+[Licensing::Module] Connected to LicensingClient (PId: 30, launch time: 0.00, total connection time: 0.30s)
 [Licensing::Client] Successfully updated the access token
-[Licensing::Module] Successfully updated the access token ujskXq63fw...
+[Licensing::Module] Successfully updated the access token vuBDEvdsk7...
 [Licensing::Client] Successfully processed license management request
 [Licensing::Module] Successfully activated the entitlement license
 [Licensing::Client] Successfully queried for the EntitlementGroupsDetails
