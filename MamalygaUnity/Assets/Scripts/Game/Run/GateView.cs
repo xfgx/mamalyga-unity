@@ -21,6 +21,7 @@ namespace Mamalyga.Game
             gv.leftCenter = p - rt * off + Vector3.up; gv.rightCenter = p + rt * off + Vector3.up;
             var post = MeshKit.Part(go.transform, Shape.CylS, Mats.Get(Mats.Hex(0x1C8FC9), 0.4f, 0.2f), new Vector3(0, 1.4f, 0), new Vector3(0.16f, 2.8f, 0.16f));
             var col = post.AddComponent<CapsuleCollider>(); col.radius = 0.5f; col.height = 1f;
+            CameraRig.AddSoftOccluder(post.GetComponent<Renderer>(), 0.3f);
             return gv;
         }
 

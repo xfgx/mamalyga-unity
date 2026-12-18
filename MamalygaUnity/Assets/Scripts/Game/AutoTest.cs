@@ -167,7 +167,9 @@ namespace Mamalyga.Game
             Check(H.speed < 0.5f, "свайп вниз — остановка");
             In.InjectSwipe(new Vector2(Screen.width / 2f, Screen.height * 0.55f), new Vector2(Screen.width / 2f, Screen.height * 0.35f));
             yield return Frames(30);
-            Check(H.dirSign == -1, "второй свайп вниз — разворот"); yield return Shot("32_turned_around");
+            Check(H.dirSign == -1, "второй свайп вниз — разворот"); yield return Frames(15); yield return Shot("32_turned_around");
+            float camD = Vector3.Distance(Camera.main.transform.position, H.transform.position + Vector3.up * 1.4f);
+            Check(camD > 3f && !HeroOccluded(), "после разворота камера не в затылке и герой виден (" + camD.ToString("0.0") + " м)");
         }
 
         // ————————————————— сценарий 3: танец спереди и вис на кромке

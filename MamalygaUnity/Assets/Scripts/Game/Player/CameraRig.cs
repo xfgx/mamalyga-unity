@@ -71,6 +71,7 @@ namespace Mamalyga.Game
                     var col = Hits[i].collider; if (hero != null && col == hero.cc) continue;
                     if (_interior != null && _hidden != null && System.Array.IndexOf(_hidden, col.GetComponent<Renderer>()) >= 0) continue;
                     if (Hits[i].distance <= 0f) continue; // начальное пересечение — пропускаем
+                    var bs = col.bounds.size; if (bs.x < 1.4f && bs.z < 1.4f) continue; // тонкие столбы и стойки не поджимают камеру в затылок
                     allowed = Mathf.Min(allowed, Hits[i].distance - 0.2f);
                 }
                 allowed = Mathf.Max(1.2f, allowed);
