@@ -1,0 +1,28 @@
+Unity Editor version:    2022.3.50f1 (c3db7f8bf9b1)
+Branch:                  2022.3/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
+Kernel version:          7.0.0-1024-azure
+Architecture:            x86_64
+Available memory:        15983 MB
+User danyelforkj@citpksvpn.org logged in successfully
+[UnityConnect::TryLogin] Request Succeeded.
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T17:00:34.217478Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.15.5+a2f8afb
+  Session Id:              572cb63b35b043b1aca3b3bedf675915
+  Correlation Id:          4b6b24499e24c5bca34c32512f238b4b
+  External correlation Id: 6985000524049334075
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.00s, validation: 0.01s, handshake: 0.00s)
+[Licensing::IpcConnector] Connection attempt to the License Notification on channel: "LicenseClient-root-notifications" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Client] Successfully updated the access token
+[Licensing::Module] Successfully updated the access token csc1FrmZtL...
+[Licensing::Client] Successfully processed license management request
+[Licensing::Module] Successfully returned the entitlement license
+[Licensing::Client] Successfully queried for the EntitlementGroupsDetails
+[Licensing::Client] Successfully returned ULF license with serial number : "F4-PW94-HA2J-ACJ8-UPXS-XXXX"
