@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Проверка компиляции Unity-скриптов против референсных сборок UnityEngine 2021.3 (NuGet UnityEngine.Modules). Не заменяет сборку в Unity. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>CS0618;CS0649;CS0414;CS0169</NoWarn>
+    <DefineConstants>UNITY_ANDROID</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../MamalygaUnity/Assets/Scripts/**/*.cs" Exclude="../../MamalygaUnity/Assets/Scripts/Editor/**" />
+    <Reference Include="/tmp/nu/um/lib/netstandard2.0/*.dll" />
+  </ItemGroup>
+</Project>
