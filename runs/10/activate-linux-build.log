@@ -1,0 +1,55 @@
+Unity Editor version:    2022.3.50f1 (c3db7f8bf9b1)
+Branch:                  2022.3/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
+Kernel version:          7.0.0-1024-azure
+Architecture:            x86_64
+Available memory:        15983 MB
+User danyelforkj@citpksvpn.org logged in successfully
+[UnityConnect::TryLogin] Request Succeeded.
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 31)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T17:04:28.767383Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.15.5+a2f8afb
+  Session Id:              6ac5aff12050429a8be694a884635e37
+  Correlation Id:          03a3f4c89bfda5f32d30f0514765b7fa
+  External correlation Id: 3570119705960164788
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.32s, validation: 0.05s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T17:04:28.81568Z"
+[Licensing::Module] Connected to LicensingClient (PId: 31, launch time: 0.00, total connection time: 0.37s)
+[Licensing::Client] Successfully updated the access token
+[Licensing::Module] Successfully updated the access token cldHg2DDX9...
+[Licensing::Client] Successfully processed license management request
+[Licensing::Module] Successfully activated the entitlement license
+[Licensing::Client] Successfully queried for the EntitlementGroupsDetails
+[Licensing::Client] Successfully activated ULF license
+[Licensing::Module] Serial number assigned to (masked): "F4-PW94-HA2J-ACJ8-UPXS-XXXX"
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-PW94-HA2J-ACJ8-UPXS-XXXX"
+Pro License: NO
+Initialize udev device monitor.
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-batchmode
+-nographics
+-quit
+-logFile
+/project/logs/activate-linux-build.log
+-serial
+(hidden)
+-username
+danyelforkj@citpksvpn.org
+-password
+(hidden)
+-projectPath
+/tmp/blank
+Couldn't set project path to: /project/tmp/blank
