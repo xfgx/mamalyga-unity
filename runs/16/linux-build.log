@@ -1,0 +1,2398 @@
+Unity Editor version:    2022.3.50f1 (c3db7f8bf9b1)
+Branch:                  2022.3/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
+Kernel version:          7.0.0-1024-azure
+Architecture:            x86_64
+Available memory:        15983 MB
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-18T20:59:06.752502Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.15.5+a2f8afb
+  Session Id:              76df15019a524a0aaeaddfccae820d25
+  Correlation Id:          3e72ae5b642d0fe9656f2173aa34414c
+  External correlation Id: 669036651135665273
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.00s, validation: 0.01s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-18T20:59:06.763999Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-PW94-HA2J-ACJ8-UPXS-XXXX"
+Pro License: NO
+Initialize udev device monitor.
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-batchmode
+-nographics
+-quit
+-logFile
+/project/logs/linux-build.log
+-projectPath
+/project/MamalygaUnity
+-executeMethod
+Mamalyga.EditorTools.BuildAndroid.BuildLinuxAutotest
+Successfully changed project path to: /project/MamalygaUnity
+/project/MamalygaUnity
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [140524466951104]  Target information:
+
+Player connection [140524466951104]  * "[IP] 172.17.0.2 [Port] 55504 [Flags] 2 [Guid] 3122997917 [EditorId] 3122997917 [Version] 1048832 [Id] LinuxEditor(16,172.17.0.2) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+
+Player connection [140524466951104] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [140524466951104] Host joined alternative multi-casting on [225.0.0.222:34997]...
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-85" after 0.1 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 12 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.toolchain.linux-x86_64@2.0.11 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.toolchain.linux-x86_64@2.0.11)
+    com.unity.sysroot@2.0.10 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.sysroot@2.0.10)
+    com.unity.sysroot.linux-x86_64@2.0.9 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.sysroot.linux-x86_64@2.0.9)
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.animation@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.audio@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.physics@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.ui@1.0.0)
+Unable to load player prefs
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.03 seconds
+[Package Manager] Done resolving packages in 0.67 seconds
+[Package Manager] Lock file was created
+[Package Manager] Registered 9 packages:
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.animation@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.audio@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.physics@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.ui@1.0.0)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.00 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.50f1 (c3db7f8bf9b1)
+[Subsystems] Discovering subsystems at path /opt/unity/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /project/MamalygaUnity/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; threaded=0; jobified=0
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = '/opt/unity/Editor/Data/Managed'
+Mono path[1] = '/opt/unity/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
+Mono config path = '/opt/unity/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56085
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
+Registered in 0.009803 seconds.
+- Loaded All Assemblies, in  0.287 seconds
+Native extension for LinuxStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  6.485 seconds
+Domain Reload Profiling: 6771ms
+	BeginReloadAssembly (71ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (34ms)
+	RebuildNativeTypeToScriptingClass (6ms)
+	initialDomainReloadingComplete (62ms)
+	LoadAllAssembliesAndSetupDomain (113ms)
+		LoadAssemblies (70ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (111ms)
+			TypeCache.Refresh (109ms)
+				TypeCache.ScanAssembly (96ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (6485ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (6440ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (6190ms)
+			SetLoadedEditorAssemblies (9ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (4ms)
+			ProcessInitializeOnLoadAttributes (184ms)
+			ProcessInitializeOnLoadMethodAttributes (53ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Done resolving packages in 0.13 seconds
+[Package Manager] Registered 12 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.toolchain.linux-x86_64@2.0.11 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.toolchain.linux-x86_64@2.0.11)
+    com.unity.sysroot@2.0.10 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.sysroot@2.0.10)
+    com.unity.sysroot.linux-x86_64@2.0.9 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.sysroot.linux-x86_64@2.0.9)
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.animation@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.audio@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.physics@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: /project/MamalygaUnity/Library/PackageCache/com.unity.modules.ui@1.0.0)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.00 seconds
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://unix:/tmp/ilpp.sock-1d04f148a09cf6b004906fb1b32ef706
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Content root path: /project/MamalygaUnity/
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 48.0493ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/2400b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /project/MamalygaUnity
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 2s254ms
+[124/130    2s] Csc Library/Bee/artifacts/2400b0aE.dag/Assembly-CSharp.dll (+2 others)
+[127/130    0s] Csc Library/Bee/artifacts/2400b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+*** Tundra build success (2.24 seconds), 2 items updated, 130 evaluated
+Total cache size 0
+Total cache size after purge 0
+AssetDatabase: script compilation time: 2.844853s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.183 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'c2b64323eabc086763c5aebf2b35d84d') in 0.013089 seconds
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '42a7dea221178c8ff8a7f6c54a05ebc0') in 0.000698 seconds
+Start importing Assets/Scripts using Guid(004310e752b7441c1b91615bc66f0fcd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'e5d21a0def6f3555e0566afd593b381e') in 0.004144 seconds
+Start importing Assets/Resources using Guid(829a9710b525a3f1e951bd5de1e03c55) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '7d9705761bee0bfc02bae9ca60ed3203') in 0.000627 seconds
+Start importing Assets/Scripts/Editor using Guid(c3820ca8344754df88a21f2a7588b8dc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '11235ef5d84f2199f37cc75fe4cef653') in 0.000669 seconds
+Start importing Assets/Resources/Shaders using Guid(76ddf39919cea5451a4702955a23ed41) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '88a32b9bb89436cda1a059aa4347a0df') in 0.000642 seconds
+Start importing Assets/Scripts/Core using Guid(6c8762ba4d3a9594f96e18c457a39971) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'e2ed70e880bfc9a11259fd9e964781c2') in 0.000637 seconds
+Start importing Assets/Scripts/Game using Guid(fc269626c5234107f8a455f0a5bfa662) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '15a4eb06af3ed757e5222d66a55ba626') in 0.000630 seconds
+Start importing Assets/Scripts/Core/Catalog using Guid(80091ef8325c22b068b60d84bbab4469) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '938667c54dfe87e52f6154e755552b82') in 0.000663 seconds
+Start importing Assets/Scripts/Core/Final using Guid(801ad79eba1d305bd8632a1768607c0e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '1cbd449bb85f226f6ba6e41b8967272a') in 0.000666 seconds
+Start importing Assets/Scripts/Core/Save using Guid(01a7c26419f26c4bea929a5433baa189) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '90df1bb6575387db0e6fcafef3ef2143') in 0.000669 seconds
+Start importing Assets/Scripts/Core/Gates using Guid(65bf957a3ff57b47185c4f56734d812f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '5b64754b68f89ecfaad0bc09f5e02f1e') in 0.000660 seconds
+Start importing Assets/Scripts/Game/Final using Guid(1725fecad532b3ce18a17bfebb1e3915) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '20a5d792b2342c664a5b8f981f1cf606') in 0.000654 seconds
+Start importing Assets/Scripts/Game/Run using Guid(273315080569adcd0812dbda84b0f729) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '7bdca0c94bd9d57f097ac2c94a0a8a1a') in 0.000671 seconds
+Start importing Assets/Scripts/Game/World using Guid(d7afa0f050eedbb2f960c58a67da86f2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '6877772a95f338e536fade39b35f11eb') in 0.000665 seconds
+Start importing Assets/Scripts/Game/Characters using Guid(a941901e70d8b9162995a65754a378c1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '8688cdce746e9a51bec4460198dab152') in 0.000672 seconds
+Start importing Assets/Scripts/Core/Math using Guid(8acf501ad0be8795ead2bfa9cb432930) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'df85719978c8aa4e8258882c4164fc2a') in 0.000661 seconds
+Start importing Assets/Scripts/Core/Run using Guid(cbf4b5f94f415219c9e87a344afebee6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '139a208f0b48390e9b1b35ce30ebdc72') in 0.000665 seconds
+Start importing Assets/Scripts/Game/UI using Guid(db68781e3129258cca56d3f3ce7089d5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'f1f17c0336cf0681251b2a9678096e53') in 0.000643 seconds
+Start importing Assets/Scripts/Game/Core using Guid(4df5a9c121044a641aac7794236df71a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '3f4e40adef4a1dd4d4091e088a8afda5') in 0.000658 seconds
+Start importing Assets/Scripts/Core/Economy using Guid(5e3ec1faca547862f8e174fb8c7b8783) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'da9928626608a94ce43af74727c4ef01') in 0.000661 seconds
+Start importing Assets/Scripts/Game/Render using Guid(5f2d1161472431a0abb660fbaa710606) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'b99f6e2a94360bd365e26ebe1f067d1d') in 0.000684 seconds
+Start importing Assets/Scripts/Game/Player using Guid(ef86657136d1da86d91efeea805835b8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '91bb02558dc71032fbe256b6700b611d') in 0.000625 seconds
+Start importing Assets/Scripts/Game/World/Jokes using Guid(2b485339a386819b0a6a777152389d5d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '5c5b9adf2c26506508c6e22db0436075') in 0.000684 seconds
+Start importing Assets/Scripts/Game/World/Branches using Guid(4f369e77ac660e3b794e2cbf485eba19) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'f1844a3022cdf4b6ac8a770706484c62') in 0.000693 seconds
+Start importing Assets/Scripts/Game/Characters/Rig.cs using Guid(00a6e764e2265de4b8b535b98c49f522) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '3bd3ec0597960a1d097dbeeefe11d877') in 0.001192 seconds
+Start importing Assets/Scripts/Game/Player/CameraRig.cs using Guid(40d16ef2e9b50af2eb2b49ef12318f9e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'a94c738893da88dfe5a2f2520e629236') in 0.000993 seconds
+Start importing Assets/Scripts/Game/Render/MeshKit.cs using Guid(01f8acb834f39e3938806488a846bef1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '398c009e403971d1154755766b3dbc73') in 0.000974 seconds
+Start importing Assets/Scripts/Editor/BuildAndroid.cs using Guid(218d1864deb50b09990883bb9de606a2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '9eec005f2ca6b378dc4ed7fd9ea813c9') in 0.000932 seconds
+Start importing Assets/Scripts/Game/Core/Registry.cs using Guid(615ba86699cfd34caa78f0e24c830c71) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'e04b77de7c28c64208a8c71f65ee8da1') in 0.000993 seconds
+Start importing Assets/Scripts/Game/Run/RunDirector.cs using Guid(1240625c74a0666b389ad2d3c87bf97a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '1e57b26efec50d7474f2525ae5b41124') in 0.000985 seconds
+Start importing Assets/Scripts/Game/Final/CannonStage.cs using Guid(22d49378357bd22b584dd15e42f6d4b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'c7fce340f128136fdcf64c739b5ece8d') in 0.000999 seconds
+Start importing Assets/Scripts/Game/Player/Hero.cs using Guid(72d39e6ffc4f8bbd488a6e082e2cea9a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'c9d67e65605e3a7117cad0922a2a6312') in 0.000969 seconds
+Start importing Assets/Scripts/Game/World/Jokes/Jokes.cs using Guid(82db5ad793924464e94f0109e18a9249) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '74ada717c25d5b1654a80679d876013f') in 0.001019 seconds
+Start importing Assets/Scripts/Game/Render/Mats.cs using Guid(927ee78f0ba1ee86ca1ff34e60772848) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '04c884b680394e428dcc64a09f730478') in 0.000967 seconds
+Start importing Assets/Scripts/Game/Core/Sfx.cs using Guid(f2d11d42814f32f0182114d55b7015b4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '9bf99fb3cc315c14ecb122b4df0e6c85') in 0.000967 seconds
+Start importing Assets/Scripts/Game/Characters/ProcAnimator.cs using Guid(1362095a243b935cc938f49a0c96bf26) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '52ecd7314db2f2ad70ab128c6e18fb56') in 0.000981 seconds
+Start importing Assets/Scripts/Game/GameRoot.cs using Guid(23760566483d819be958ea2b068ead2f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '9af473966414253b27caba68e1dc7b05') in 0.000935 seconds
+Start importing Assets/Scripts/Game/Core/GestureInput.cs using Guid(63955df6e00251b0f83c2ccf3a45353a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'ce7ef337648fd3c817939571ada24451') in 0.000984 seconds
+Start importing Assets/Scripts/Game/World/Jokes/JokeBase.cs using Guid(83d96fae4e165d098b79d3a313bf4e32) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'cbe10c36f9015ddc9c8b3b3c1695d00c') in 0.001019 seconds
+Start importing Assets/Scripts/Game/World/Branches/KioskScene.cs using Guid(142529c928f7f08b8967ae5220a912c3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'bf5f0eafbc64efa996b6b8fe40d81efb') in 0.001001 seconds
+Start importing Assets/Scripts/Game/AutoTest.cs using Guid(24a9c3f0b2fcb6edb95edcb73117c0a0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '83e0b2495622e09fbadc3ccd4b6768d2') in 0.000949 seconds
+Start importing Assets/Scripts/Game/World/WorldBuilder.cs using Guid(e4b0534c01fff53a1ad5af4b8fa7a4d6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'f754edf0ca86bbaaa54a9fea0ba88091') in 0.000992 seconds
+Start importing Assets/Scripts/Core/Catalog/JokeCatalog.cs using Guid(15a54a4cd7d04c97b96e65522cb0cb1e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '5dcc1bb826706d915331b626c38e6c9d') in 0.000977 seconds
+Start importing Assets/Scripts/Game/Run/TrailManager.cs using Guid(258ad625a64afd4d38e6ee4850a879ed) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'c68cb22fabe45a880de1327c527c97fb') in 0.000980 seconds
+Start importing Assets/Scripts/Game/Render/TextKit.cs using Guid(b59dfd01a42354571b233886dfa2aae6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'd89d484dff483466c133782ad6766334') in 0.000973 seconds
+Start importing Assets/Scripts/Game/Render/TexKit.cs using Guid(86ad680cc16ff4a1685e7f2a66a0c76e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '97385e9ce4ceacd1a70241dd7df31e21') in 0.000976 seconds
+Start importing Assets/Scripts/Core/Gates/GateComposer.cs using Guid(96203fa930e957451858a6797f247e3a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '262f9d34c58b84788072b8207d553d54') in 0.000952 seconds
+Start importing Assets/Scripts/Core/Run/JokeDirector.cs using Guid(a6b688b2b5853b29fb3fb1de7b7bcbcd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'b918e5dd3f8db40a5f57d13a31064ecc') in 0.000966 seconds
+Start importing Assets/Scripts/Core/Rng.cs using Guid(e62e4ecab90e479a498709154c827241) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '50e5fcb82078705489c161705913fa47') in 0.000949 seconds
+Start importing Assets/Scripts/Core/Run/LayoutPlanner.cs using Guid(1744704ba23ae7cb19f3cce80b024f7b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'eee16d2ea0db256faf02cd54983ec7ef') in 0.000984 seconds
+Start importing Assets/Scripts/Core/Catalog/SkinCatalog.cs using Guid(673bc270b09fade55beaa2cc92e49cdc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '1224610f4929c96d98c6f7415bba75d4') in 0.000966 seconds
+Start importing Assets/Scripts/Core/Final/Mountain.cs using Guid(77e86b4e3c5939f42a6d7ef2ee61cc7f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '50dbb54f338e614157c0bb83548b11c6') in 0.000978 seconds
+Start importing Assets/Scripts/Game/World/Branches/BusStopScene.cs using Guid(682c16da6d7370d1dbe8d01fdd2d44f3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'ffe8ef9b031b3d55248363ac97b2de09') in 0.000998 seconds
+Start importing Assets/Scripts/Game/Characters/BlobShadow.cs using Guid(b805385b9800dc80b8a684f25f8283a0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '337f32d826080ea96e5a9cc6abcb8edf') in 0.000975 seconds
+Start importing Assets/Scripts/Game/UI/MenuStage.cs using Guid(c80d7f08b88096cdfa60da80137c7959) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'c6227c101c465983b4d32fa37daafd43') in 0.000978 seconds
+Start importing Assets/Scripts/Game/Core/Speech.cs using Guid(59355c7e148f657f0bb24d2a03cfb716) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'eb63601c1a5af5a1d008485019002864') in 0.000973 seconds
+Start importing Assets/Scripts/Game/World/Branches/PvzScene.cs using Guid(d97cf22353d5f11f8bda1378696c0f7b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '9e951dea05a03662efa4e7d6f66e0909') in 0.001004 seconds
+Start importing Assets/Scripts/Core/Catalog/CharacterCatalog.cs using Guid(ba916a511edc0b80aad11f3cd46f3d07) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'e8062ed3c21cb1f8bb27e12b1d7d264f') in 0.000984 seconds
+Start importing Assets/Scripts/Game/World/BranchScene.cs using Guid(da1567947114f0051a0144e802b45386) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'a47a1c03eeb2b4acbe405d7f6a6e0cbe') in 0.000988 seconds
+Start importing Assets/Scripts/Core/Catalog/GateThemes.cs using Guid(db2dd955a22cccbd4ba89909437671f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'e060047f30a3432bcd562598664df43a') in 0.000987 seconds
+Start importing Assets/Scripts/Game/UI/UiRoot.cs using Guid(fb61adbaf1e736f32af9b9f5fa57e147) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '677dd626e2c149bfcf85d2b533f456d9') in 0.000956 seconds
+Start importing Assets/Scripts/Game/World/Branches/YardScene.cs using Guid(4c27fef0de11fe169b606aee49d7b7d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '47c4df836697accd2215c8d9a3932e5f') in 0.001008 seconds
+Start importing Assets/Scripts/Game/World/Branches/SportsScene.cs using Guid(8cc9ebf48dcc80824bd7d24e150ec04b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '520bef9fc4e3cbcf6e9f61a7e4780c2c') in 0.001010 seconds
+Start importing Assets/Scripts/Game/Run/GateView.cs using Guid(6d07cbb97ed1cd39dbd9b27db99e46db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'e988e7d45ad98ec3b2a044ac86f323df') in 0.000980 seconds
+Start importing Assets/Scripts/Core/Math/V3.cs using Guid(ad86cfd8bead24310b115905a48f032c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '46c7a1fd7d23ee6efddfe0bbfde134b3') in 0.000974 seconds
+Start importing Assets/Scripts/Core/Save/SaveData.cs using Guid(adeb3cdb454bcf83cbc06143e7a78197) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '9ede270f0bd88876a525675348907e19') in 0.000982 seconds
+Start importing Assets/Scripts/Game/World/Branches/RoofScene.cs using Guid(adcefabff60f250f0bdd60af05073fbc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '0c59c9aa53c122666cfb3d861ba9f708') in 0.001031 seconds
+Start importing Assets/Scripts/Core/Economy/WasteShop.cs using Guid(edfc19df3c75c9eb294074cf5b261ea9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'a7153fa882c9a2bb2a4d7ab144230311') in 0.001012 seconds
+Start importing Assets/Scripts/Core/Save/SaveService.cs using Guid(9ee2d89d89f7e040982ebf082e3ba8a3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '4c95c1b8adecc2735ab667db5204117b') in 0.000982 seconds
+Start importing Assets/Scripts/Core/Economy/Economy.cs using Guid(9e873307669f58c6f9525bbe6d90e861) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'a66d7bff1e38d0f0863d9e31c9553a1a') in 0.000954 seconds
+Start importing Assets/Scripts/Game/Characters/RigBuilder.cs using Guid(9e4d4c79d2015e279b69f637805b84da) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '29c04feb8fcd9c5aef70ac3dd9e02dd8') in 0.000970 seconds
+Start importing Assets/Scripts/Core/Run/RunState.cs using Guid(3fede59310d407079a6cdaf9c848a498) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '9f30e8030abd5178e26f242988b8012b') in 0.000972 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Native extension for LinuxStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.282 seconds
+Domain Reload Profiling: 465ms
+	BeginReloadAssembly (115ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (4ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (29ms)
+	RebuildCommonClasses (27ms)
+	RebuildNativeTypeToScriptingClass (6ms)
+	initialDomainReloadingComplete (24ms)
+	LoadAllAssembliesAndSetupDomain (10ms)
+		LoadAssemblies (58ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (8ms)
+			TypeCache.Refresh (5ms)
+				TypeCache.ScanAssembly (2ms)
+			ScanForSourceGeneratedMonoScriptInfo (1ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (282ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (195ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (30ms)
+			SetLoadedEditorAssemblies (6ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (29ms)
+			ProcessInitializeOnLoadAttributes (109ms)
+			ProcessInitializeOnLoadMethodAttributes (14ms)
+			AfterProcessingInitializeOnLoad (7ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (4ms)
+Start importing Assets/Resources/Shaders/MamaLit.shader using Guid(75a36686da871c20f9566b00a0b680da) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+Launched and connected shader compiler UnityShaderCompiler after 0.01 seconds
+ -> (artifact id: '06cb670a94699e65f69bf5932f7287bb') in 0.039555 seconds
+Start importing Assets/Resources/Shaders/MamaFlat.shader using Guid(4787cd45ebe77d62bae7891cd1f59c1b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'c8c00440d07f9a126c4e052aacb27bec') in 0.003104 seconds
+Start importing Assets/Resources/Shaders/MamaText.shader using Guid(e7845e4ff5248edf0ac57ce49ce3970a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '2bd05fbfaa57d14a159e2013c397c925') in 0.002658 seconds
+Start importing Assets/Resources/Shaders/MamaFlatAlpha.shader using Guid(88e816604722edb928873b99e5de9726) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '8732f6ab50bdc5bb286f0080a8645633') in 0.002565 seconds
+Start importing Assets/Resources/Shaders/MamaBlob.shader using Guid(cb10d63742550d0f3a4b90aadd0f7af4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '8ba89786f23846450681940d42565a15') in 0.002604 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b1e7be4eac6aaa29a81cde5731548f3b): Total: 3.831 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=78 (actual=78, local cache=0, cache server=0)
+		Asset DB Process Time: managed=4 ms, native=295 ms
+		Asset DB Callback time: managed=40 ms, native=154 ms
+		Scripting: domain reloads=1, domain reload time=481 ms, compile time=2845 ms, other=11 ms
+		Project Asset Count: scripts=134, non-scripts=30
+		Asset File Changes: new=0, changed=78, moved=0, deleted=2
+		Scan Filter Count: 1
+	InvokeBeforeRefreshCallbacks: 136.831ms
+	ApplyChangesToAssetFolders: 0.062ms
+	Scan: 76.882ms
+	OnSourceAssetsModified: 4.961ms
+	UnregisterDeletedAssets: 0.007ms
+	GetAllGuidsForCategorization: 0.030ms
+	CategorizeAssets: 1.668ms
+	ImportOutOfDateAssets: 437.283ms (-2570.891ms without children)
+		ImportManagerImport: 153.176ms (15.339ms without children)
+			ImportInProcess: 137.638ms
+			UpdateCategorizedAssets: 0.199ms
+		CompileScripts: 2844.961ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.842ms
+		ReloadImportedAssets: 8.918ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.071ms
+		InitializingProgressBar: 0.005ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.199ms
+	PostProcessAllAssets: 75.196ms
+	Hotreload: 1.178ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.011ms
+	UnloadStreamsBegin: 0.332ms
+	PersistCurrentRevisions: 0.055ms
+	UnloadStreamsEnd: 0.002ms
+	GenerateScriptTypeHashes: 0.002ms
+	Untracked: 3096.950ms
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 0.141ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+UpdateMenuTitleForLanguage: 10
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-MamalygaUnity
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 14 unused Assets / (369.7 KB). Loaded Objects now: 581.
+Memory consumption went from 69.1 MB to 68.7 MB.
+Total: 4.121394 ms (FindLiveObjects: 0.052498 ms CreateObjectMapping: 0.004537 ms MarkObjects: 3.839554 ms  DeleteObjects: 0.224154 ms)
+
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 581.
+Memory consumption went from 68.7 MB to 68.7 MB.
+Total: 2.716242 ms (FindLiveObjects: 0.030055 ms CreateObjectMapping: 0.003755 ms MarkObjects: 2.678926 ms  DeleteObjects: 0.002985 ms)
+
+Start importing Assets/Scenes using Guid(ab6cb076c7aea181ea9b0f69cdb277aa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '6a8d95de8968fc7c6162e78771be523e') in 0.000975 seconds
+Start importing Assets/Scenes/Main.unity using Guid(5b4e401dc85dc1ae285318ce598e6fa7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '56f156c2e73a4ca0c3dc841c82690b7d') in 0.000590 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=311cb2caab089ae8c9facc3af249e7a5): Total: 0.005 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '553383e2184f0196705a380199823060') in 0.002257 seconds
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: 'd63a3184038151110702ede84649cb11') in 0.000785 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=78109ec2d75424c1d81ebd80fb9f7648): Total: 0.005 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Мамалыга: сцена и настройки готовы. Нажмите Play в сцене Assets/Scenes/Main.unity
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Mamalyga.EditorTools.BuildAndroid:Setup () (at Assets/Scripts/Editor/BuildAndroid.cs:41)
+Mamalyga.EditorTools.BuildAndroid:BuildLinuxAutotest () (at Assets/Scripts/Editor/BuildAndroid.cs:48)
+
+(Filename: Assets/Scripts/Editor/BuildAndroid.cs Line: 41)
+
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '2dfa8bcf3a65034352e46892f7880ed0') in 0.001620 seconds
+Start importing ProjectSettings/UnityConnectSettings.asset using Guid(0000000000000000a100000000000000) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+ -> (artifact id: '7fa144b1a243911758944baf90717efe') in 0.000751 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b3663dd91e23e37f3b4c020b03c2c970): Total: 0.004 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 2.0342ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/2400b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: /project/MamalygaUnity
+ExitCode: 0 Duration: 0s84ms
+*** Tundra build success (0.06 seconds), 0 items updated, 3 evaluated
+Total cache size 0
+Total cache size after purge 0
+Asset Pipeline Refresh (id=8ab584a1b97de5f578df0a9147302375): Total: 0.008 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
+BuildPlayer: start building target 24
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.5122ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/2400b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: /project/MamalygaUnity
+ExitCode: 0 Duration: 0s497ms
+[49/54      0s] Csc Library/Bee/artifacts/2400b0aP.dag/Assembly-CSharp.dll (+2 others)
+[50/54      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
+[52/54      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
+*** Tundra build success (0.48 seconds), 3 items updated, 54 evaluated
+Total cache size 0
+Total cache size after purge 0
+Rebuilding Data files because ProjectSettings/ProjectSettings.asset is dirty (hash)
+Asset Pipeline Refresh (id=2b0975f5d7982f1639022ca272f5e593): Total: 0.004 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Opening scene 'Assets/Scenes/Main.unity'
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/Main.unity'
+	Deserialize:            0.637 ms
+	Integration:            4.144 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       3.388 ms
+	Total Operation Time:   8.169 ms
+Unloading 29 unused Assets / (0.8 MB). Loaded Objects now: 588.
+Memory consumption went from 71.7 MB to 70.9 MB.
+Total: 4.948168 ms (FindLiveObjects: 0.061872 ms CreateObjectMapping: 0.005839 ms MarkObjects: 4.308536 ms  DeleteObjects: 0.571320 ms)
+
+Created GICache directory at /root/.cache/unity3d/GiCache. Took: 0.014s, timestamps: [14.007 - 14.021]
+gi::BakeBackendSwitch: switching bake backend from 3 to 1.
+GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEditor.BuildPipeline:BuildPlayerInternal (string[],string,string,UnityEditor.BuildTargetGroup,UnityEditor.BuildTarget,int,UnityEditor.BuildOptions,string[]) (at /home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs:510)
+UnityEditor.BuildPipeline:BuildPlayer (string[],string,string,UnityEditor.BuildTargetGroup,UnityEditor.BuildTarget,int,UnityEditor.BuildOptions,string[]) (at /home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs:375)
+UnityEditor.BuildPipeline:BuildPlayer (UnityEditor.BuildPlayerOptions) (at /home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs:339)
+Mamalyga.EditorTools.BuildAndroid:BuildLinuxAutotest () (at Assets/Scripts/Editor/BuildAndroid.cs:55)
+
+[/home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs line 510]
+
+
+
+Mono dependencies included in the build
+Dependency assembly - System.Data.DataSetExtensions.dll
+Dependency assembly - netstandard.dll
+Dependency assembly - System.EnterpriseServices.dll
+Dependency assembly - System.Xml.dll
+Dependency assembly - System.Numerics.dll
+Dependency assembly - System.Drawing.dll
+Dependency assembly - Mono.Security.dll
+Dependency assembly - System.Configuration.dll
+Dependency assembly - System.ComponentModel.Composition.dll
+Dependency assembly - Assembly-CSharp.dll
+Dependency assembly - System.Net.Http.dll
+Dependency assembly - System.Runtime.Serialization.dll
+Dependency assembly - System.Security.dll
+Dependency assembly - mscorlib.dll
+Dependency assembly - System.Data.dll
+Dependency assembly - System.IO.Compression.FileSystem.dll
+Dependency assembly - System.IO.Compression.dll
+Dependency assembly - System.ServiceModel.Internals.dll
+Dependency assembly - System.dll
+Dependency assembly - System.Core.dll
+Dependency assembly - System.Xml.Linq.dll
+Dependency assembly - System.Transactions.dll
+
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 24 unused Assets / (0.8 MB). Loaded Objects now: 595.
+Memory consumption went from 72.4 MB to 71.6 MB.
+Total: 4.112279 ms (FindLiveObjects: 0.033960 ms CreateObjectMapping: 0.004176 ms MarkObjects: 3.655459 ms  DeleteObjects: 0.417912 ms)
+
+[EnlightenBakeManager] m_Clear = false;
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 595.
+Memory consumption went from 71.6 MB to 71.6 MB.
+Total: 3.371097 ms (FindLiveObjects: 0.027191 ms CreateObjectMapping: 0.003455 ms MarkObjects: 3.336755 ms  DeleteObjects: 0.003295 ms)
+
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 175 unused Assets / (129.0 MB). Loaded Objects now: 595.
+Memory consumption went from 201.6 MB to 72.6 MB.
+Total: 14.164068 ms (FindLiveObjects: 0.036735 ms CreateObjectMapping: 0.007181 ms MarkObjects: 3.671684 ms  DeleteObjects: 10.447887 ms)
+
+Compiling shader "Unlit/Color" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.01 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Unlit/Color in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Mamalyga/Flat" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Mamalyga/Flat in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Mamalyga/Lit" pass "" (vp)
+    Full variant space:         664
+    After settings filtering:   664
+    After built-in stripping:   16
+    After scriptable stripping: 16
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 16 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Mamalyga/Lit" pass "" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Mamalyga/Lit in 0.00s
+    glcore (total internal programs: 10, unique: 10)
+    vulkan (total internal programs: 10, unique: 10)
+Compiling shader "Mamalyga/FlatAlpha" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Mamalyga/FlatAlpha in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Mamalyga/Blob" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Mamalyga/Blob in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Mamalyga/Text3D" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Mamalyga/Text3D in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Skybox/Procedural" pass "" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Skybox/Procedural in 0.00s
+    glcore (total internal programs: 3, unique: 3)
+    vulkan (total internal programs: 3, unique: 3)
+Compiling shader "Legacy Shaders/VertexLit" pass "" (vp)
+    Full variant space:         24
+    After settings filtering:   24
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/VertexLit" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/VertexLit" pass "ShadowCaster" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/VertexLit in 0.00s
+    glcore (total internal programs: 6, unique: 6)
+    vulkan (total internal programs: 6, unique: 6)
+Compiling shader "Legacy Shaders/Diffuse" pass "FORWARD" (vp)
+    Full variant space:         1328
+    After settings filtering:   1328
+    After built-in stripping:   16
+    After scriptable stripping: 16
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 16 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/Diffuse" pass "FORWARD" (vp)
+    Full variant space:         40
+    After settings filtering:   40
+    After built-in stripping:   10
+    After scriptable stripping: 10
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 10 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/Diffuse" pass "DEFERRED" (vp)
+    Full variant space:         152
+    After settings filtering:   152
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/Diffuse in 0.00s
+    glcore (total internal programs: 17, unique: 17)
+    vulkan (total internal programs: 17, unique: 17)
+Compiling shader "Hidden/Internal-StencilWrite" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-StencilWrite in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DepthNormalsTexture in 0.00s
+    glcore (total internal programs: 10, unique: 10)
+    vulkan (total internal programs: 10, unique: 10)
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ScreenSpaceShadows in 0.00s
+    glcore (total internal programs: 16, unique: 16)
+    vulkan (total internal programs: 16, unique: 16)
+Compiling shader "Hidden/Internal-CombineDepthNormals" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CombineDepthNormals in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopy in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyDepth" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyDepth in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/ConvertTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/ConvertTexture in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DeferredShading" pass "" (vp)
+    Full variant space:         188
+    After settings filtering:   188
+    After built-in stripping:   52
+    After scriptable stripping: 52
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 52 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DeferredShading" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredShading in 0.00s
+    glcore (total internal programs: 27, unique: 27)
+    vulkan (total internal programs: 27, unique: 27)
+Compiling shader "Hidden/Internal-DeferredReflections" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DeferredReflections" pass "" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredReflections in 0.00s
+    glcore (total internal programs: 3, unique: 3)
+    vulkan (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-MotionVectors" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-MotionVectors" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-MotionVectors" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-MotionVectors in 0.00s
+    glcore (total internal programs: 3, unique: 3)
+    vulkan (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-Flare" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Flare in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-Halo" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Halo in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyWithDepth" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyWithDepth in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitToDepth" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitToDepth_MSAA" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth_MSAA in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyHDRTonemap" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyHDRTonemap in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DebugPattern" pass "Target Color and DepthStencil" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DebugPattern" pass "Target only Color" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DebugPattern" pass "Target only DepthStencil" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DebugPattern in 0.00s
+    glcore (total internal programs: 3, unique: 3)
+    vulkan (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-GUITextureClip" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITextureClip" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClip in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureClipText" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITextureClipText" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClipText in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITexture in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureBlit" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITextureBlit" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureBlit in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRect" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUIRoundedRect" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRect in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRectWithColorPerBorder" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUIRoundedRectWithColorPerBorder" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRectWithColorPerBorder in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-UIRDefault" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-UIRDefault" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRDefault in 0.00s
+    glcore (total internal programs: 2, unique: 2)
+    vulkan (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/Internal-UIRAtlasBlitCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRAtlasBlitCopy in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-UIRDefaultWorld" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-UIRDefaultWorld" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRDefaultWorld in 0.00s
+    glcore (total internal programs: 2, unique: 2)
+    vulkan (total internal programs: 2, unique: 2)
+Compiling shader "Sprites/Default" pass "" (vp)
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Default in 0.00s
+    glcore (total internal programs: 4, unique: 4)
+    vulkan (total internal programs: 4, unique: 4)
+Compiling shader "Sprites/Mask" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Mask in 0.00s
+    glcore (total internal programs: 4, unique: 4)
+    vulkan (total internal programs: 4, unique: 4)
+Compiling shader "UI/Default" pass "Default" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/Default in 0.00s
+    glcore (total internal programs: 4, unique: 4)
+    vulkan (total internal programs: 4, unique: 4)
+Compiling shader "UI/DefaultETC1" pass "Default" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/DefaultETC1 in 0.00s
+    glcore (total internal programs: 4, unique: 4)
+    vulkan (total internal programs: 4, unique: 4)
+Compiling shader "Hidden/CubeBlur" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/CubeBlur" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlur in 0.00s
+    glcore (total internal programs: 2, unique: 2)
+    vulkan (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/CubeCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/CubeCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeCopy in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/CubeBlend" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/CubeBlend" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlend in 0.00s
+    glcore (total internal programs: 2, unique: 1)
+    vulkan (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/VR/BlitTexArraySlice" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitTexArraySlice in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ODSWorldTexture in 0.00s
+    glcore (total internal programs: 10, unique: 9)
+    vulkan (total internal programs: 10, unique: 9)
+Compiling shader "Hidden/Internal-CubemapToEquirect" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CubemapToEquirect in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/VR/BlitFromTex2DToTexArraySlice" pass "" (vp)
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VR/BlitFromTex2DToTexArraySlice" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitFromTex2DToTexArraySlice in 0.00s
+    glcore (total internal programs: 2, unique: 2)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/VideoComposite" pass "Default" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoComposite in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/VideoDecode" pass "YCbCr_To_RGB1" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "YCbCrA_To_RGBAFull" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "YCbCrA_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_RGBA_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_RGBASplit_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_NV12_To_RGB1" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_NV12_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 4 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_P010_To_RGB1" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoDecode in 0.00s
+    glcore (total internal programs: 15, unique: 15)
+    vulkan (total internal programs: 15, unique: 15)
+Compiling shader "Hidden/TextCore/Distance Field SSD" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 2 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/TextCore/Distance Field SSD in 0.00s
+    glcore (total internal programs: 1, unique: 1)
+    vulkan (total internal programs: 1, unique: 1)
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.3820ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --dagfile="Library/Bee/Playere840f8a5.dag" --profile="Library/Bee/backend1.traceevents" Player
+WorkingDir: /project/MamalygaUnity
+DisplayProgressbar: Incremental Player Build
+[  3/129    0s] AddBootConfigGUID Library/Bee/artifacts/LinuxPlayerBuildProgram/boot.config
+[  4/129    0s] CopyFiles Builds/linux/Mamalyga_Data/app.info
+[  5/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.SubstanceModule.dll
+[  6/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.0/machine.config
+[  7/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.StreamingModule.dll
+[  8/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.SpriteShapeModule.dll
+[  9/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser
+[ 10/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.0/web.config
+[ 11/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.5/machine.config
+[ 12/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx
+[ 13/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.5/settings.map
+[ 14/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/mconfig/config.xml
+[ 15/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.5/web.config
+[ 16/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/x86_64/libMonoPosixHelper.so
+[ 17/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/config
+[ 18/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Transactions.dll
+[ 19/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/Mono.Security.dll
+[ 20/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityTestProtocolModule.dll
+[ 21/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/x86_64/libmono-native.so
+[ 22/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/browscap.ini
+[ 23/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser
+[ 24/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/2.0/settings.map
+[ 25/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+[ 26/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/2.0/web.config
+[ 27/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/2.0/machine.config
+[ 28/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx
+[ 29/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Resources/unity default resources
+[ 30/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/config
+[ 31/129    0s] CopyFiles Builds/linux/Mamalyga.x86_64
+[ 32/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser
+[ 33/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.dll
+[ 34/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/netstandard.dll
+[ 35/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Security.dll
+[ 36/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx
+[ 37/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Numerics.dll
+[ 38/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Net.Http.dll
+[ 39/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.IO.Compression.dll
+[ 40/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.IO.Compression.FileSystem.dll
+[ 41/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.EnterpriseServices.dll
+[ 42/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Drawing.dll
+[ 43/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Runtime.Serialization.dll
+[ 44/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Data.DataSetExtensions.dll
+[ 45/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/mscorlib.dll
+[ 46/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Data.dll
+[ 47/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Configuration.dll
+[ 48/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.ComponentModel.Composition.dll
+[ 49/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Resources/UnityPlayer.png
+[ 50/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/Assembly-CSharp.dll
+[ 51/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.dll
+[ 52/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.XRModule.dll
+[ 53/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.WindModule.dll
+[ 54/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.VirtualTexturingModule.dll
+[ 55/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.VideoModule.dll
+[ 56/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.VehiclesModule.dll
+[ 57/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.VRModule.dll
+[ 58/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.VFXModule.dll
+[ 59/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Core.dll
+[ 60/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll
+[ 61/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll
+[ 62/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll
+[ 63/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityWebRequestModule.dll
+[ 64/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll
+[ 65/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll
+[ 66/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TLSModule.dll
+[ 67/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityCurlModule.dll
+[ 68/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityConnectModule.dll
+[ 69/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityAnalyticsModule.dll
+[ 70/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll
+[ 71/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UmbraModule.dll
+[ 72/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UIModule.dll
+[ 73/129    0s] CopyFiles Builds/linux/UnityPlayer.so
+[ 74/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TilemapModule.dll
+[ 75/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TextRenderingModule.dll
+[ 76/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll
+[ 77/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll
+[ 78/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TerrainPhysicsModule.dll
+[ 79/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Xml.Linq.dll
+[ 80/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.ServiceModel.Internals.dll
+[ 81/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ClusterRendererModule.dll
+[ 82/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.LocalizationModule.dll
+[ 83/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ParticleSystemModule.dll
+[ 84/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.PerformanceReportingModule.dll
+[ 85/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.Physics2DModule.dll
+[ 86/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.UIElementsModule.dll
+[ 87/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ProfilerModule.dll
+[ 88/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.PropertiesModule.dll
+[ 89/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.SubsystemsModule.dll
+[ 90/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ScreenCaptureModule.dll
+[ 91/129    0s] CopyFiles Builds/linux/Mamalyga_Data/MonoBleedingEdge/etc/mono/4.0/settings.map
+[ 92/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.SpriteMaskModule.dll
+[ 93/129    0s] CopyFiles Builds/linux/Mamalyga_Data/boot.config
+[ 94/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.TerrainModule.dll
+[ 95/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ClusterInputModule.dll
+[ 96/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ClothModule.dll
+[ 97/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Resources/unity_builtin_extra
+[ 98/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.InputLegacyModule.dll
+[ 99/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ImageConversionModule.dll
+[100/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.IMGUIModule.dll
+[101/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.HotReloadModule.dll
+[102/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.GridModule.dll
+[103/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.GameCenterModule.dll
+[104/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.GIModule.dll
+[105/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.DirectorModule.dll
+[106/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.DSPGraphModule.dll
+[107/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.CrashReportingModule.dll
+[108/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/System.Xml.dll
+[109/129    0s] CopyFiles Builds/linux/Mamalyga_Data/ScriptingAssemblies.json
+[110/129    0s] CopyFiles Builds/linux/Mamalyga_Data/RuntimeInitializeOnLoads.json
+[111/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.JSONSerializeModule.dll
+[112/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.InputModule.dll
+[113/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.AudioModule.dll
+[114/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.AssetBundleModule.dll
+[115/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.PhysicsModule.dll
+[116/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.AnimationModule.dll
+[117/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.AccessibilityModule.dll
+[118/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.AndroidJNIModule.dll
+[119/129    0s] CopyFiles Builds/linux/Mamalyga_Data/sharedassets0.assets
+[120/129    0s] CopyFiles Builds/linux/Mamalyga_Data/resources.assets
+[121/129    0s] CopyFiles Builds/linux/Mamalyga_Data/level0
+[122/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.SharedInternalsModule.dll
+[123/129    0s] CopyFiles Builds/linux/Mamalyga_Data/globalgamemanagers.assets
+[124/129    0s] CopyFiles Builds/linux/Mamalyga_Data/globalgamemanagers
+[125/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.AIModule.dll
+[126/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.ContentLoadModule.dll
+[127/129    0s] CopyFiles Builds/linux/Mamalyga_Data/Managed/UnityEngine.CoreModule.dll
+[128/129    0s] CopyFiles Builds/linux/Mamalyga_Data/globalgamemanagers.assets.resS
+*** Tundra build success (0.35 seconds), 126 items updated, 129 evaluated
+Total cache size 0
+Total cache size after purge 0
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+
+-------------------------------------------------------------------------------
+Build Report
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               2.7 mb	 97.8% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                52.6 kb	 1.9% 
+Other Assets           1.2 kb	 0.0% 
+Levels                 0.0 kb	 0.0% 
+Scripts                4.0 kb	 0.1% 
+Included DLLs          0.0 kb	 0.0% 
+File headers           2.2 kb	 0.1% 
+Total User Assets      2.7 mb	 100.0% 
+Complete build size    64.8 mb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 2.7 mb	 4.1% Built-in Texture2D: Splash Screen Unity Logo
+ 17.7 kb	 0.0% Resources/unity_builtin_extra
+ 15.0 kb	 0.0% Assets/Resources/Shaders/MamaLit.shader
+ 6.2 kb	 0.0% Assets/Resources/Shaders/MamaText.shader
+ 5.1 kb	 0.0% Assets/Resources/Shaders/MamaFlat.shader
+ 4.8 kb	 0.0% Assets/Resources/Shaders/MamaBlob.shader
+ 4.3 kb	 0.0% Assets/Resources/Shaders/MamaFlatAlpha.shader
+ 0.4 kb	 0.0% Built-in Sprite: 
+ 0.1 kb	 0.0% Assets/Scripts/Core/Run/LayoutPlanner.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Catalog/CharacterCatalog.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/WorldBuilder.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Branches/YardScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Branches/SportsScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Branches/RoofScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Branches/KioskScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Branches/BusStopScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/BranchScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/UI/MenuStage.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Run/TrailManager.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Run/RunDirector.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Player/CameraRig.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Final/CannonStage.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Core/GestureInput.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Characters/RigBuilder.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Characters/ProcAnimator.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Characters/BlobShadow.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Save/SaveService.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Run/JokeDirector.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Gates/GateComposer.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Economy/WasteShop.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Catalog/SkinCatalog.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Catalog/JokeCatalog.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Catalog/GateThemes.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Jokes/Jokes.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Core/Registry.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Jokes/JokeBase.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/World/Branches/PvzScene.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/UI/UiRoot.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Run/GateView.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Render/TextKit.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Render/TexKit.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Render/MeshKit.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/GameRoot.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Core/Speech.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/AutoTest.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Save/SaveData.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Run/RunState.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Final/Mountain.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Economy/Economy.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Render/Mats.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Player/Hero.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Core/Sfx.cs
+ 0.1 kb	 0.0% Assets/Scripts/Game/Characters/Rig.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Rng.cs
+ 0.1 kb	 0.0% Assets/Scripts/Core/Math/V3.cs
+-------------------------------------------------------------------------------
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 26 unused Assets / (0.8 MB). Loaded Objects now: 601.
+Memory consumption went from 73.0 MB to 72.2 MB.
+Total: 8.477976 ms (FindLiveObjects: 0.070815 ms CreateObjectMapping: 0.005729 ms MarkObjects: 7.146925 ms  DeleteObjects: 1.253556 ms)
+
+Build Finished, Result: Success.
+ExitCode: 0 Duration: 0s468ms
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1797627562136,"processId":85,"steps":[{"description":"Preprocess Player","duration":6},{"description":"Prepare For Build","duration":0},{"description":"ProducePlayerScriptAssemblies","duration":891},{"description":"Verify Build setup","duration":9},{"description":"Prepare assets for target platform","duration":4},{"description":"Prepare splash screen","duration":0},{"description":"Building scenes","duration":54},{"description":"Build scripts DLLs","duration":299},{"description":"Build GlobalGameManagers file","duration":116},{"description":"Writing asset files","duration":88},{"description":"Building Resources/unity_builtin_extra","duration":43},{"description":"Write data build dirty tracking information","duration":6},{"description":"Postprocess built player","duration":515}],"duration":2031}
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            0.758 ms
+	Integration:            8.148 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.045 ms
+	Total Operation Time:   8.953 ms
+Unloading 0 unused Assets / (0.5 KB). Loaded Objects now: 594.
+Memory consumption went from 71.9 MB to 71.9 MB.
+Total: 5.662882 ms (FindLiveObjects: 0.066309 ms CreateObjectMapping: 0.014471 ms MarkObjects: 5.576624 ms  DeleteObjects: 0.004837 ms)
+
+Сборка Linux: Succeeded
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Mamalyga.EditorTools.BuildAndroid:BuildLinuxAutotest () (at Assets/Scripts/Editor/BuildAndroid.cs:59)
+
+(Filename: Assets/Scripts/Editor/BuildAndroid.cs Line: 59)
+
+[PhysX] Initialized MultithreadedTaskDispatcher with 4 workers.
+[Licensing::IpcConnector] License Client channel disconnected successfully.
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 42
+[Performance] Application.InitializeProject                                                                                  :        1 samples, Peak.  11.7 s (1.0x), Avg.  11.7 s, Total. 11.73 s (60.6%)
+[Performance] Application.PackageManager.StartServer                                                                         :        1 samples, Peak.  1.44 ms (1.0x), Avg.  1.44 ms, Total. 1.437 ms (0.0%)
+[Performance] Application.AcquireProjectLock                                                                                 :        1 samples, Peak.   567 us (1.0x), Avg.   567 us, Total. 567.0 us (0.0%)
+[Performance] Application.InitializeEngineNoGraphics                                                                         :        1 samples, Peak.   138 ms (1.0x), Avg.   138 ms, Total. 137.6 ms (0.7%)
+[Performance] Application.PackageManager.Initialize                                                                          :        1 samples, Peak.  90.3 ms (1.0x), Avg.  90.3 ms, Total. 90.29 ms (0.5%)
+[Performance] Connecting to Package Manager                                                                                  :       10 samples, Peak.  30.2 us (7.5x), Avg.  4.01 us, Total. 40.07 us (0.0%)
+[Performance] PackageManager::Api::RunRequestSynchronously                                                                   :       17 samples, Peak.  4.38 us (1.6x), Avg.  2.71 us, Total. 46.14 us (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                          :        1 samples, Peak.  20.4 ms (1.0x), Avg.  20.4 ms, Total. 20.37 ms (0.1%)
+[Performance] Application.GI.Initialize                                                                                      :        1 samples, Peak.  3.13 ms (1.0x), Avg.  3.13 ms, Total. 3.127 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                  :        1 samples, Peak.  2.64 ms (1.0x), Avg.  2.64 ms, Total. 2.637 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                 :        1 samples, Peak.  6.79 s (1.0x), Avg.  6.79 s, Total. 6.789 s (35.1%)
+[Performance] RestoreManagedReferences                                                                                       :        2 samples, Peak.  42.0 ms (2.0x), Avg.  21.0 ms, Total. 42.03 ms (0.2%)
+[Performance] Package.AsyncRequest                                                                                           :      122 samples, Peak.   236 us (37.8x), Avg.  6.25 us, Total. 762.7 us (0.0%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                              :        2 samples, Peak.  7.61 ms (1.8x), Avg.  4.27 ms, Total. 8.534 ms (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                             :        2 samples, Peak.  27.0 ms (1.2x), Avg.  23.1 ms, Total. 46.27 ms (0.2%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                       :        2 samples, Peak.   289 us (1.1x), Avg.   274 us, Total. 547.5 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                   :        2 samples, Peak.  3.38 ms (1.3x), Avg.  2.51 ms, Total. 5.021 ms (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                 :        2 samples, Peak.   578 us (1.6x), Avg.   355 us, Total. 709.3 us (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                 :        2 samples, Peak.  10.5 us (1.0x), Avg.  10.2 us, Total. 20.44 us (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                  :        2 samples, Peak.  57.6 us (1.1x), Avg.  50.7 us, Total. 101.3 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                 :        2 samples, Peak.   158 us (1.2x), Avg.   137 us, Total. 273.3 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                         :        2 samples, Peak.   747 us (1.1x), Avg.   671 us, Total. 1.343 ms (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                     :        2 samples, Peak.   929 us (1.2x), Avg.   746 us, Total. 1.492 ms (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                               :        2 samples, Peak.  12.4 us (1.0x), Avg.  11.9 us, Total. 23.73 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                               :        2 samples, Peak.   550 ns (1.4x), Avg.   380 ns, Total. 760.0 ns (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                  :        2 samples, Peak.  47.4 us (1.1x), Avg.  41.7 us, Total. 83.33 us (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                 :        2 samples, Peak.  22.7 ms (1.9x), Avg.  12.1 ms, Total. 24.17 ms (0.1%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                          :        2 samples, Peak.  63.2 us (1.1x), Avg.  55.5 us, Total. 111.0 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                    :        2 samples, Peak.  4.42 us (1.0x), Avg.  4.25 us, Total. 8.502 us (0.0%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                             :        2 samples, Peak.  14.2 us (1.1x), Avg.  12.7 us, Total. 25.36 us (0.0%)
+[Performance] InitializeOnLoad EditMode                                                                                      :        2 samples, Peak.   466 us (1.2x), Avg.   382 us, Total. 764.4 us (0.0%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                           :        2 samples, Peak.  66.9 us (1.1x), Avg.  60.8 us, Total. 121.5 us (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                   :        2 samples, Peak.  60.2 us (1.2x), Avg.  51.4 us, Total. 102.8 us (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                 :        2 samples, Peak.   132 us (1.1x), Avg.   121 us, Total. 241.7 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                            :        2 samples, Peak.   131 us (1.1x), Avg.   124 us, Total. 248.4 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                 :        2 samples, Peak.   630 us (1.1x), Avg.   573 us, Total. 1.147 ms (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                  :        2 samples, Peak.  2.71 ms (1.1x), Avg.  2.53 ms, Total. 5.067 ms (0.0%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                            :        2 samples, Peak.   775 us (1.1x), Avg.   678 us, Total. 1.356 ms (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                    :        2 samples, Peak.   570 us (1.0x), Avg.   553 us, Total. 1.105 ms (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                    :        2 samples, Peak.  99.2 us (1.2x), Avg.  81.0 us, Total. 162.0 us (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                      :        2 samples, Peak.   219 us (1.1x), Avg.   191 us, Total. 381.9 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                     :        2 samples, Peak.   507 us (1.0x), Avg.   492 us, Total. 983.7 us (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                           :        2 samples, Peak.  72.2 ms (1.2x), Avg.  61.9 ms, Total. 123.8 ms (0.6%)
+[Performance] InitializeOnLoad PurchasingService                                                                             :        2 samples, Peak.  7.54 ms (1.1x), Avg.  6.57 ms, Total. 13.15 ms (0.1%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                              :        2 samples, Peak.   111 us (1.1x), Avg.   104 us, Total. 208.9 us (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                   :        2 samples, Peak.  2.28 ms (1.4x), Avg.  1.58 ms, Total. 3.164 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsService                                                                              :        2 samples, Peak.   195 us (1.1x), Avg.   173 us, Total. 346.8 us (0.0%)
+[Performance] InitializeOnLoad BuildService                                                                                  :        2 samples, Peak.   172 us (1.2x), Avg.   148 us, Total. 296.6 us (0.0%)
+[Performance] InitializeOnLoad AdsService                                                                                    :        2 samples, Peak.   508 us (1.2x), Avg.   415 us, Total. 829.2 us (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                    :        2 samples, Peak.   193 us (1.2x), Avg.   161 us, Total. 321.5 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                  :        2 samples, Peak.   237 us (1.2x), Avg.   200 us, Total. 400.3 us (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                            :        2 samples, Peak.  1.64 us (1.6x), Avg.  1.02 us, Total. 2.033 us (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                  :        2 samples, Peak.   126 us (1.1x), Avg.   120 us, Total. 239.2 us (0.0%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                 :        2 samples, Peak.  3.04 ms (1.1x), Avg.  2.68 ms, Total. 5.353 ms (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                :        2 samples, Peak.  21.3 ms (1.3x), Avg.  16.6 ms, Total. 33.13 ms (0.2%)
+[Performance] VersionControl.Task.Wait                                                                                       :        1 samples, Peak.  6.87 us (1.0x), Avg.  6.87 us, Total. 6.870 us (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                     :        2 samples, Peak.  30.3 us (1.1x), Avg.  27.1 us, Total. 54.29 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                           :        2 samples, Peak.  24.5 us (1.6x), Avg.  15.2 us, Total. 30.37 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                  :        2 samples, Peak.   818 us (1.7x), Avg.   476 us, Total. 951.5 us (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                        :        2 samples, Peak.   230 us (1.1x), Avg.   210 us, Total. 420.9 us (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                               :        2 samples, Peak.  1.37 ms (1.1x), Avg.  1.21 ms, Total. 2.429 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                     :        2 samples, Peak.  1.31 ms (1.1x), Avg.  1.24 ms, Total. 2.476 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                         :        2 samples, Peak.  4.59 ms (1.7x), Avg.  2.71 ms, Total. 5.428 ms (0.0%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                           :        2 samples, Peak.  30.7 ms (1.6x), Avg.  18.6 ms, Total. 37.23 ms (0.2%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                         :        2 samples, Peak.  3.43 ms (1.5x), Avg.  2.23 ms, Total. 4.457 ms (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                             :        2 samples, Peak.   165 us (1.1x), Avg.   147 us, Total. 294.8 us (0.0%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                      :        2 samples, Peak.   146 us (1.1x), Avg.   131 us, Total. 261.4 us (0.0%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                       :        2 samples, Peak.   224 us (1.1x), Avg.   212 us, Total. 424.0 us (0.0%)
+[Performance] InitializeOnLoad SceneViewMotion.RegisterShortcutContexts                                                      :        2 samples, Peak.   136 us (1.0x), Avg.   134 us, Total. 268.7 us (0.0%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                             :        2 samples, Peak.  7.79 ms (1.8x), Avg.  4.24 ms, Total. 8.479 ms (0.0%)
+[Performance] InitializeOnLoad RectSelection.RegisterShortcutContext                                                         :        2 samples, Peak.   199 us (1.1x), Avg.   183 us, Total. 367.0 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                              :        2 samples, Peak.   205 us (1.3x), Avg.   160 us, Total. 319.8 us (0.0%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                     :        2 samples, Peak.   128 us (1.9x), Avg.  69.2 us, Total. 138.5 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload   :        2 samples, Peak.  3.11 ms (1.8x), Avg.  1.71 ms, Total. 3.426 ms (0.0%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                    :        2 samples, Peak.   291 us (1.0x), Avg.   286 us, Total. 572.7 us (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                    :        1 samples, Peak.  11.7 ms (1.0x), Avg.  11.7 ms, Total. 11.65 ms (0.1%)
+[Performance] Application.InitialRefresh                                                                                     :        1 samples, Peak.  3.83 s (1.0x), Avg.  3.83 s, Total. 3.832 s (19.8%)
+[Performance] BuilderAssetModificationProcessor.OnWillCreateAsset                                                            :       79 samples, Peak.  1.00 ms (39.7x), Avg.  25.2 us, Total. 1.990 ms (0.0%)
+[Performance] ShaderImporter.SourceAssetModified                                                                             :        5 samples, Peak.  1.41 ms (3.0x), Avg.   464 us, Total. 2.322 ms (0.0%)
+[Performance] UpgradeShaderAsset                                                                                             :       10 samples, Peak.   577 us (2.5x), Avg.   230 us, Total. 2.303 ms (0.0%)
+[Performance] ShaderIncludeImporter.SourceAssetModified                                                                      :        5 samples, Peak.  3.99 us (1.9x), Avg.  2.15 us, Total. 10.76 us (0.0%)
+[Performance] Compiling Scripts                                                                                              :        1 samples, Peak.  2.84 s (1.0x), Avg.  2.84 s, Total. 2.845 s (14.7%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload :        1 samples, Peak.   443 us (1.0x), Avg.   443 us, Total. 443.4 us (0.0%)
+[Performance] PresetManagerPostProcessor.OnPreprocessAsset                                                                   :       84 samples, Peak.  1.09 ms (45.5x), Avg.  24.0 us, Total. 2.016 ms (0.0%)
+[Performance] CancelSplashScreenOnAssetChange.OnPreprocessAsset                                                              :       84 samples, Peak.   106 us (31.7x), Avg.  3.33 us, Total. 279.5 us (0.0%)
+[Performance] InitializeOnLoad SysrootPackage.IssueWarningIfLinuxIL2CPPNotPresent                                            :        1 samples, Peak.   101 us (1.0x), Avg.   101 us, Total. 101.4 us (0.0%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                          :        1 samples, Peak.   235 us (1.0x), Avg.   235 us, Total. 235.4 us (0.0%)
+[Performance] ShaderImporter.Import                                                                                          :        5 samples, Peak.  29.5 ms (4.2x), Avg.  6.94 ms, Total. 34.69 ms (0.2%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                             :        9 samples, Peak.  1.01 ms (8.6x), Avg.   118 us, Total. 1.058 ms (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                  :        9 samples, Peak.   735 us (8.8x), Avg.  83.6 us, Total. 752.7 us (0.0%)
+[Performance] EditorApplication.projectChanged: UnityEditor.Audio.MixerEffectDefinitionReloader.OnProjectChanged             :        3 samples, Peak.   382 us (1.2x), Avg.   331 us, Total. 991.6 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                     :       12 samples, Peak.  5.16 ms (6.5x), Avg.   789 us, Total. 9.472 ms (0.0%)
+[Performance] BuilderAssetPostprocessor.OnPostprocessAllAssets                                                               :        8 samples, Peak.  3.38 ms (4.0x), Avg.   848 us, Total. 6.785 ms (0.0%)
+[Performance] ArtifactBrowserPostProcessor.OnPostprocessAllAssets                                                            :        8 samples, Peak.   520 us (3.9x), Avg.   133 us, Total. 1.062 ms (0.0%)
+[Performance] AssetEvents.OnPostprocessAllAssets                                                                             :       16 samples, Peak.   166 us (5.5x), Avg.  30.4 us, Total. 485.7 us (0.0%)
+[Performance] AudioMixerPostprocessor.OnPostprocessAllAssets                                                                 :        8 samples, Peak.   241 us (3.8x), Avg.  63.1 us, Total. 504.5 us (0.0%)
+[Performance] StyleCatalogPostProcessor.OnPostprocessAllAssets                                                               :        8 samples, Peak.  15.0 ms (4.0x), Avg.  3.77 ms, Total. 30.14 ms (0.2%)
+[Performance] BuildCatalog                                                                                                   :        1 samples, Peak.  14.1 ms (1.0x), Avg.  14.1 ms, Total. 14.06 ms (0.1%)
+[Performance] ModelImporterPostProcessor.OnPostprocessAllAssets                                                              :        8 samples, Peak.  1.03 ms (3.9x), Avg.   264 us, Total. 2.109 ms (0.0%)
+[Performance] RetainedModeAssetPostprocessor.OnPostprocessAllAssets                                                          :        8 samples, Peak.  1.83 ms (3.9x), Avg.   469 us, Total. 3.753 ms (0.0%)
+[Performance] AssetChangedListener.OnPostprocessAllAssets                                                                    :        8 samples, Peak.  2.06 ms (3.7x), Avg.   550 us, Total. 4.398 ms (0.0%)
+[Performance] SpeedTreePostProcessor.OnPostprocessAllAssets                                                                  :        8 samples, Peak.   390 us (3.8x), Avg.   104 us, Total. 830.9 us (0.0%)
+[Performance] TextAssetPostProcessor.OnPostprocessAllAssets                                                                  :        8 samples, Peak.   629 us (3.8x), Avg.   166 us, Total. 1.327 ms (0.0%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                  :        4 samples, Peak.  1.27 ms (4.0x), Avg.   321 us, Total. 1.286 ms (0.0%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                    :        1 samples, Peak.  11.7 ms (1.0x), Avg.  11.7 ms, Total. 11.69 ms (0.1%)
+[Performance] Application.SyncCurrentColorSpace                                                                              :        1 samples, Peak.   261 ns (1.0x), Avg.   261 ns, Total. 261.0 ns (0.0%)
+[Performance] Application.OnUsbDevicesChanged                                                                                :        1 samples, Peak.   154 us (1.0x), Avg.   154 us, Total. 154.4 us (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                           :        1 samples, Peak.   310 ns (1.0x), Avg.   310 ns, Total. 310.0 ns (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                         :        1 samples, Peak.   395 us (1.0x), Avg.   395 us, Total. 395.0 us (0.0%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                        :        1 samples, Peak.  48.0 us (1.0x), Avg.  48.0 us, Total. 47.97 us (0.0%)
+[Performance] Application.ExecuteStartups                                                                                    :        1 samples, Peak.  37.1 ms (1.0x), Avg.  37.1 ms, Total. 37.11 ms (0.2%)
+[Performance] Menu.RegisterMenuInterface                                                                                     :       26 samples, Peak.   491 ns (3.9x), Avg.   127 ns, Total. 3.295 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                         :        2 samples, Peak.  36.5 ms (1.9x), Avg.  18.8 ms, Total. 37.52 ms (0.2%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                        :       46 samples, Peak.  1.72 ms (28.3x), Avg.  60.6 us, Total. 2.786 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                          :        1 samples, Peak.  17.0 ms (1.0x), Avg.  17.0 ms, Total. 16.97 ms (0.1%)
+[Performance] Application.InitializeMenu                                                                                     :        1 samples, Peak.  47.4 ms (1.0x), Avg.  47.4 ms, Total. 47.43 ms (0.2%)
+[Performance] Menu.RebuildAll                                                                                                :        1 samples, Peak.  47.4 ms (1.0x), Avg.  47.4 ms, Total. 47.42 ms (0.2%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                             :        1 samples, Peak.  46.9 ms (1.0x), Avg.  46.9 ms, Total. 46.86 ms (0.2%)
+[Performance] Menu.FilterMenuItem                                                                                            :      434 samples, Peak.  15.9 ms (429.8x), Avg.  37.1 us, Total. 16.09 ms (0.1%)
+[Performance] UpdateAllMenus                                                                                                 :        1 samples, Peak.   498 us (1.0x), Avg.   498 us, Total. 498.3 us (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing           :        6 samples, Peak.   221 us (5.5x), Avg.  40.0 us, Total. 239.9 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                        :        5 samples, Peak.  3.30 us (3.3x), Avg.  1.00 us, Total. 5.017 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated           :        4 samples, Peak.   254 us (3.9x), Avg.  64.4 us, Total. 257.6 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated     :        4 samples, Peak.   163 us (3.6x), Avg.  45.8 us, Total. 183.2 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated       :        4 samples, Peak.  56.1 us (3.8x), Avg.  14.9 us, Total. 59.79 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                       :        1 samples, Peak.   580 us (1.0x), Avg.   580 us, Total. 579.7 us (0.0%)
+[Performance] ProcessService.OnProjectLoaded                                                                                 :        1 samples, Peak.  46.3 us (1.0x), Avg.  46.3 us, Total. 46.33 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaving                   :        1 samples, Peak.   198 us (1.0x), Avg.   198 us, Total. 198.2 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaving             :        1 samples, Peak.  83.5 us (1.0x), Avg.  83.5 us, Total. 83.46 us (0.0%)
+[Performance] AssetDatabase.ImportAsset                                                                                      :        1 samples, Peak.  4.87 ms (1.0x), Avg.  4.87 ms, Total. 4.865 ms (0.0%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaved                     :        1 samples, Peak.  8.42 ms (1.0x), Avg.  8.42 ms, Total. 8.421 ms (0.0%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaved               :        1 samples, Peak.  94.2 us (1.0x), Avg.  94.2 us, Total. 94.23 us (0.0%)
+[Performance] Inspector.InitOrRebuild                                                                                        :        3 samples, Peak.   255 us (1.0x), Avg.   252 us, Total. 755.5 us (0.0%)
+[Performance] GenerateAssemblyTypeInfos                                                                                      :        2 samples, Peak.  6.13 ms (1.6x), Avg.  3.84 ms, Total. 7.678 ms (0.0%)
+[Performance] AssetDatabase.Refresh                                                                                          :        1 samples, Peak.  7.66 ms (1.0x), Avg.  7.66 ms, Total. 7.656 ms (0.0%)
+[Performance] EditorSceneManager.sceneOpened: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneOpened                   :        1 samples, Peak.   273 us (1.0x), Avg.   273 us, Total. 272.9 us (0.0%)
+[Performance] EditorSceneManager.sceneOpened: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneOpened             :        1 samples, Peak.   165 us (1.0x), Avg.   165 us, Total. 165.3 us (0.0%)
+[Performance] EditorSceneManager.sceneOpened: UnityEditor.SceneManagement.StageNavigationManager.OnSceneOpened               :        1 samples, Peak.  70.8 us (1.0x), Avg.  70.8 us, Total. 70.84 us (0.0%)
+[Performance] UnityBuildPostprocessor.OnProcessScene                                                                         :        1 samples, Peak.   550 us (1.0x), Avg.   550 us, Total. 549.7 us (0.0%)
+[Performance] Application.Shutdown.SaveDefaultWindowPreferences                                                              :        1 samples, Peak.  85.8 us (1.0x), Avg.  85.8 us, Total. 85.82 us (0.0%)
+[Performance] Application.Shutdown.SaveSceneManagerSetup                                                                     :        1 samples, Peak.   296 us (1.0x), Avg.   296 us, Total. 296.1 us (0.0%)
+[Performance] Application.Shutdown.CleanupAllContainerWindows                                                                :        1 samples, Peak.   521 ns (1.0x), Avg.   521 ns, Total. 521.0 ns (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                         :        1 samples, Peak.  1.94 ms (1.0x), Avg.  1.94 ms, Total. 1.943 ms (0.0%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                      :        1 samples, Peak.  35.6 us (1.0x), Avg.  35.6 us, Total. 35.55 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                   :        1 samples, Peak.   102 us (1.0x), Avg.   102 us, Total. 101.8 us (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                :        1 samples, Peak.   821 us (1.0x), Avg.   821 us, Total. 820.5 us (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                     :        1 samples, Peak.  2.63 us (1.0x), Avg.  2.63 us, Total. 2.634 us (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                        :        1 samples, Peak.  10.1 ms (1.0x), Avg.  10.1 ms, Total. 10.07 ms (0.1%)
+[Performance] Application.Shutdown.DestroyWorld                                                                              :        1 samples, Peak.   292 us (1.0x), Avg.   292 us, Total. 292.4 us (0.0%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                          :        1 samples, Peak.  2.88 ms (1.0x), Avg.  2.88 ms, Total. 2.878 ms (0.0%)
+[Performance] Application.Shutdown.Progress                                                                                  :        1 samples, Peak.  23.3 us (1.0x), Avg.  23.3 us, Total. 23.34 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                         :        1 samples, Peak.  1.75 ms (1.0x), Avg.  1.75 ms, Total. 1.750 ms (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                          :        1 samples, Peak.   181 us (1.0x), Avg.   181 us, Total. 181.0 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                :        1 samples, Peak.  7.05 us (1.0x), Avg.  7.05 us, Total. 7.051 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                            :        1 samples, Peak.  1.87 us (1.0x), Avg.  1.87 us, Total. 1.873 us (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                         :        1 samples, Peak.  11.6 us (1.0x), Avg.  11.6 us, Total. 11.61 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                             :        1 samples, Peak.  1.67 us (1.0x), Avg.  1.67 us, Total. 1.673 us (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                       :        1 samples, Peak.   641 us (1.0x), Avg.   641 us, Total. 641.0 us (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                           :        1 samples, Peak.   184 us (1.0x), Avg.   184 us, Total. 183.8 us (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                             :        1 samples, Peak.  5.01 us (1.0x), Avg.  5.01 us, Total. 5.008 us (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                             :        1 samples, Peak.  42.4 ms (1.0x), Avg.  42.4 ms, Total. 42.43 ms (0.2%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                      :        1 samples, Peak.  1.07 ms (1.0x), Avg.  1.07 ms, Total. 1.070 ms (0.0%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                  :        1 samples, Peak.  3.82 s (1.0x), Avg.  3.82 s, Total. 3.820 s (19.7%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                          :        1 samples, Peak.   192 us (1.0x), Avg.   192 us, Total. 191.8 us (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                  :        1 samples, Peak.   696 us (1.0x), Avg.   696 us, Total. 695.6 us (0.0%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                   :        1 samples, Peak.   147 us (1.0x), Avg.   147 us, Total. 146.6 us (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                               :        1 samples, Peak.  44.7 ms (1.0x), Avg.  44.7 ms, Total. 44.71 ms (0.2%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                      :        1 samples, Peak.  10.6 us (1.0x), Avg.  10.6 us, Total. 10.59 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                  :        1 samples, Peak.  2.11 us (1.0x), Avg.  2.11 us, Total. 2.113 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                   :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                  :        1 samples, Peak.   296 us (1.0x), Avg.   296 us, Total. 295.5 us (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                  :        1 samples, Peak.  54.7 us (1.0x), Avg.  54.7 us, Total. 54.74 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                        :        1 samples, Peak.   340 ns (1.0x), Avg.   340 ns, Total. 340.0 ns (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                   :        1 samples, Peak.   591 ns (1.0x), Avg.   591 ns, Total. 591.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                            :        1 samples, Peak.  49.8 us (1.0x), Avg.  49.8 us, Total. 49.79 us (0.0%)
+[Package Manager] Server::Kill -- Server was shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+Memory Statistics:
+[ALLOC_TEMP_TLS] TLS Allocator
+  StackAllocators : 
+    [ALLOC_TEMP_CurlRequest]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_MAIN]
+      Initial Block Size 16.0 MB
+      Current Block Size 16.0 MB
+      Peak Allocated Bytes 9.4 MB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 8]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 10]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 410 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 6]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 410 B
+      Overflow Count 0
+    [ALLOC_TEMP_AUDIO_ALSA Mixer]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 1]
+      Initial Block Size 32.0 KB
+      Current Block Size 152.0 KB
+      Peak Allocated Bytes 111.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 11]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 398 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 3]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_BatchDeleteObjects]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_AUDIO_FMOD stream thread]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_CoreBusinessMetricsCache]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 8.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_REST Message Handler]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_AssetDatabase.IOService]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_BakingJobs.Worker 2]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 2]
+      Initial Block Size 32.0 KB
+      Current Block Size 216.0 KB
+      Peak Allocated Bytes 214.2 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 7]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 15]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 1]
+      Initial Block Size 256.0 KB
+      Current Block Size 1.0 MB
+      Peak Allocated Bytes 1.0 MB
+      Overflow Count 0
+    [ALLOC_TEMP_BakingJobs.Worker 0]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_BakingJobs.Worker 3]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.PreloadManager]
+      Initial Block Size 32.0 MB
+      Current Block Size 32.0 MB
+      Peak Allocated Bytes 2.0 MB
+      Overflow Count 0
+    [ALLOC_TEMP_EditorTaskManager]
+      Initial Block Size 64.0 KB
+      Current Block Size 68.0 KB
+      Peak Allocated Bytes 64.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Profiler.Dispatcher]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 12]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_HTTP REST Server]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 66 B
+      Overflow Count 0
+    [ALLOC_TEMP_AssetGarbageCollectorHelper] x 3
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 5]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 13]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 398 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 2]
+      Initial Block Size 256.0 KB
+      Current Block Size 1.0 MB
+      Peak Allocated Bytes 1.0 MB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 0]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 4]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 0]
+      Initial Block Size 256.0 KB
+      Current Block Size 1.0 MB
+      Peak Allocated Bytes 1.0 MB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 9]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 410 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 14]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 400 B
+      Overflow Count 0
+    [ALLOC_TEMP_EnlightenWorker] x 2
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_BakingJobs.Worker 1]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 196 B
+      Overflow Count 0
+    [ALLOC_TEMP_CloudJob.Worker 0]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 3.4 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.AsyncRead]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 128 B
+      Overflow Count 0
+[ALLOC_MEMORYPROFILER]
+  Requested Block Size 1.0 MB
+  Peak Block count 1
+  Peak Allocated memory 11.1 KB
+  Peak Large allocation bytes 0 B
+[ALLOC_DEFAULT] Dual Thread Allocator
+  Peak main deferred allocation count 24
+    [ALLOC_BUCKET]
+      Large Block size 32.0 MB
+      Used Block count 1
+      Peak Allocated bytes 5.2 MB
+    [ALLOC_DEFAULT_MAIN]
+      Requested Block Size 16.0 MB
+      Peak Block count 6
+      Peak Allocated memory 157.1 MB
+      Peak Large allocation bytes 72.2 MB
+    [ALLOC_DEFAULT_THREAD]
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 4.2 MB
+      Peak Large allocation bytes 0 B
+[ALLOC_TEMP_JOB_1_FRAME]
+  Initial Block Size 2.0 MB
+  Used Block Count 0
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_2_FRAMES]
+  Initial Block Size 2.0 MB
+  Used Block Count 0
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_4_FRAMES (JobTemp)]
+  Initial Block Size 2.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_ASYNC (Background)]
+  Initial Block Size 1.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_GFX] Dual Thread Allocator
+  Peak main deferred allocation count 2
+    [ALLOC_BUCKET]
+      Large Block size 32.0 MB
+      Used Block count 1
+      Peak Allocated bytes 5.2 MB
+    [ALLOC_GFX_MAIN]
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 8.6 MB
+      Peak Large allocation bytes 0 B
+    [ALLOC_GFX_THREAD]
+      Requested Block Size 16.0 MB
+      Peak Block count 0
+      Peak Allocated memory 0 B
+      Peak Large allocation bytes 0 B
+[ALLOC_CACHEOBJECTS] Dual Thread Allocator
+  Peak main deferred allocation count 513
+    [ALLOC_BUCKET]
+      Large Block size 32.0 MB
+      Used Block count 1
+      Peak Allocated bytes 5.2 MB
+    [ALLOC_CACHEOBJECTS_MAIN]
+      Requested Block Size 4.0 MB
+      Peak Block count 3
+      Peak Allocated memory 20.7 MB
+      Peak Large allocation bytes 10.7 MB
+    [ALLOC_CACHEOBJECTS_THREAD]
+      Requested Block Size 4.0 MB
+      Peak Block count 1
+      Peak Allocated memory 33.2 KB
+      Peak Large allocation bytes 0 B
+[ALLOC_TYPETREE] Dual Thread Allocator
+  Peak main deferred allocation count 497
+    [ALLOC_BUCKET]
+      Large Block size 32.0 MB
+      Used Block count 1
+      Peak Allocated bytes 5.2 MB
+    [ALLOC_TYPETREE_MAIN]
+      Requested Block Size 2.0 MB
+      Peak Block count 2
+      Peak Allocated memory 2.7 MB
+      Peak Large allocation bytes 0 B
+    [ALLOC_TYPETREE_THREAD]
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 21.8 KB
+      Peak Large allocation bytes 0 B
+[ALLOC_PROFILER]
+  Requested Block Size 16.0 MB
+  Peak Block count 1
+  Peak Allocated memory 431.1 KB
+  Peak Large allocation bytes 0 B
+    [ALLOC_PROFILER_BUCKET]
+      Large Block size 32.0 MB
+      Used Block count 1
+      Peak Allocated bytes 4.1 KB
+[ALLOC_PROFILER_EDITOR]
+  Requested Block Size 1.0 MB
+  Peak Block count 0
+  Peak Allocated memory 0 B
+  Peak Large allocation bytes 0 B
+    [ALLOC_PROFILER_BUCKET]
+      Large Block size 32.0 MB
+      Used Block count 1
+      Peak Allocated bytes 4.1 KB
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797627566124,"processId":85,"allocatedMemory":6708536,"memoryLabels":[{"Default":20071},{"Permanent":16296},{"Thread":1083236},{"Manager":19845},{"VertexData":12},{"Geometry":280},{"Texture":176},{"Shader":71161},{"Material":24},{"GfxDevice":36328},{"Animation":360},{"Audio":3976},{"FontEngine":336},{"Physics":513},{"Serialization":732},{"Input":26808},{"JobScheduler":33008},{"Mono":40},{"ScriptingNativeRuntime":191920},{"BaseObject":1627860},{"Resource":1064},{"Renderer":2352},{"Transform":48},{"File":3717},{"WebCam":40},{"Culling":40},{"Terrain":1025},{"Wind":24},{"String":32535},{"DynamicArray":54201},{"HashMap":62363},{"Utility":2659526},{"Curl":1112},{"PoolAlloc":1496},{"AI":72},{"TypeTree":4549},{"ScriptManager":640},{"RuntimeInitializeOnLoadManager":80},{"SpriteAtlas":128},{"GI":3632},{"Director":7928},{"CloudService":6392},{"WebRequest":720},{"VR":45769},{"SceneManager":600},{"Video":72},{"LazyScriptCache":40},{"NativeArray":12},{"Camera":25},{"Secure":6553},{"SerializationCache":1576},{"APIUpdating":11856},{"Subsystems":392},{"VirtualTexturing":57560},{"StaticSafetyDebugInfo":327680},{"EditorGui":56},{"EditorUtility":9991},{"VersionControl":4},{"Undo":736},{"AssetDatabase":190877},{"RestService":1518},{"EditorGi":376},{"License":3584},{"UnityConnect":25496},{"Collab":641},{"Upm":31479},{"DrivenProperties":96},{"LocalIPC":212},{"ProfilerEditor":10951},{"CoreBusinessMetrics":3638},{"AssetReference":40},{"IPCStream":40}]}

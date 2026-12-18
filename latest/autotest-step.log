@@ -16,11 +16,11 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 + ls -la MamalygaUnity/Builds/linux
 + head
 total 32160
-drwxrwxrwx 3 root   root       4096 Dec 18 19:51 .
-drwxrwxrwx 3 root   root       4096 Dec 18 19:51 ..
--rwxrwxrwx 1 packer packer    14720 Dec 18 19:51 Mamalyga.x86_64
-drwxrwxrwx 5 root   root       4096 Dec 18 19:51 Mamalyga_Data
--rwxrwxrwx 1 packer packer 32900136 Dec 18 19:51 UnityPlayer.so
+drwxrwxrwx 3 root   root       4096 Dec 18 20:59 .
+drwxrwxrwx 3 root   root       4096 Dec 18 20:59 ..
+-rwxrwxrwx 1 packer packer    14720 Dec 18 20:59 Mamalyga.x86_64
+drwxrwxrwx 5 root   root       4096 Dec 18 20:59 Mamalyga_Data
+-rwxrwxrwx 1 packer packer 32900136 Dec 18 20:59 UnityPlayer.so
 ++ id -u
 ++ id -g
 + sudo chown -R 1001:1001 MamalygaUnity/Builds
@@ -46,9 +46,9 @@ Extended renderer info (GLX_MESA_query_renderer):
     Max GLES[23] profile version: 3.2
 Memory info (GL_ATI_meminfo):
     VBO free memory - total: 31 MB, largest block: 31 MB
-    VBO free aux. memory - total: 14904 MB, largest block: 14904 MB
+    VBO free aux. memory - total: 14897 MB, largest block: 14897 MB
     Texture free memory - total: 31 MB, largest block: 31 MB
-    Texture free aux. memory - total: 14904 MB, largest block: 14904 MB
+    Texture free aux. memory - total: 14897 MB, largest block: 14897 MB
 + timeout 3000 xvfb-run -a -s '-screen 0 640x1360x24' MamalygaUnity/Builds/linux/Mamalyga.x86_64 -screen-fullscreen 0 -screen-width 582 -screen-height 1280 -force-glcore -autotest -autotestOut /home/runner/work/mamalyga-unity/mamalyga-unity/logs/autotest -logFile /home/runner/work/mamalyga-unity/mamalyga-unity/logs/autotest/player.log
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-bucket-allocator-granularity=16"
@@ -85,8 +85,8 @@ PlayerPrefs - Creating folder: /home/runner/.config/unity3d/unknown/unknown
 Unable to load player prefs
 + echo 'player exit code 3'
 player exit code 3
-+ ls logs/autotest
 + head -80
++ ls logs/autotest
 00_menu.png
 01_skins.png
 02_shop.png
@@ -96,9 +96,7 @@ player exit code 3
 13_pvz_visible_from_track.png
 14_drop.png
 15_landed.png
-15b_topdown_landed.png
 16_inside.png
-16b_topdown_pvz.png
 17_scanner.png
 18_scanned.png
 19_wrong_box.png
@@ -120,9 +118,9 @@ report.md
 + cat logs/autotest/report.md
 # Автопрогон «Мамалыги»
 
-Экран 582×1280, Unity 2022.3.50f1, 2026-12-18 19:54:13Z
+Экран 582×1280, Unity 2022.3.50f1, 2026-12-18 21:01:36Z
 
-PASS 14 · FAIL 8
+PASS 21 · FAIL 1
 
 - SHOT 00_menu · камера: menu
 - SHOT 01_skins · камера: menu
@@ -135,32 +133,30 @@ PASS 14 · FAIL 8
 - FAIL таймаут ожидания (5 с) на InvokeMoveNext
 - SHOT 14_drop · камера: street · seed 12345 · d=76 · состояние Move
 - SHOT 15_landed · камера: street · seed 12345 · d=76 · состояние Move
-- SHOT 15b_topdown_landed · камера: street · seed 12345 · d=76 · состояние Move
-- INFO Walk: осталось 0.65 м, позиция (10.8, 0.0, 82.2), состояние Dance, onTrack False, скорость 0.6, за 1.8 с
-- INFO Walk: осталось 2.64 м, позиция (10.8, 0.0, 82.2), состояние Move, onTrack False, скорость 0.0, за 6.0 с
-- SHOT 16_inside · камера: street · seed 12345 · d=82 · состояние Move
-- SHOT 16b_topdown_pvz · камера: street · seed 12345 · d=82 · состояние Move
-- FAIL герой внутри ПВЗ, камера — интерьерная
+- INFO Walk · в координатах ПВЗ x=-5.0 z=-0.3: осталось 0.38 м, позиция (11.0, 0.0, 82.5), состояние Move, onTrack False, скорость 3.7, за 1.8 с
+- INFO Walk · в координатах ПВЗ x=-2.6 z=0.0: осталось 0.06 м, позиция (13.4, 0.0, 82.7), состояние Move, onTrack False, скорость 3.7, за 0.5 с
+- SHOT 16_inside · камера: interior · seed 12345 · d=83 · состояние Move
+- PASS герой внутри ПВЗ, камера — интерьерная
 - PASS компания осталась снаружи
-- FAIL сканер взят
-- SHOT 17_scanner · камера: street · seed 12345 · d=82 · состояние Move
-- FAIL код считан, номер 0021
-- SHOT 18_scanned · камера: street · seed 12345 · d=82 · состояние Move
-- FAIL взята неверная коробка 4517
+- PASS сканер взят
+- SHOT 17_scanner · камера: interior · seed 12345 · d=84 · состояние Move
+- PASS код считан, номер 0021
+- SHOT 18_scanned · камера: interior · seed 12345 · d=83 · состояние Move
+- PASS взята неверная коробка 4517
 - PASS неверная коробка не принята
-- SHOT 19_wrong_box · камера: street · seed 12345 · d=82 · состояние Move
-- FAIL коробка заменена одним действием
-- FAIL выдано, +8 один раз (0)
-- SHOT 20_delivered · камера: street · seed 12345 · d=82 · состояние Move
-- FAIL повторная выдача не дублирует награду
-- INFO Walk: осталось 0.65 м, позиция (10.8, 0.0, 82.2), состояние Move, onTrack False, скорость 0.0, за 0.0 с
-- SHOT 21_outside_followers_waited · камера: street · seed 12345 · d=82 · состояние Move
+- SHOT 19_wrong_box · камера: interior · seed 12345 · d=82 · состояние Move
+- PASS коробка заменена одним действием
+- PASS выдано, +8 один раз (8)
+- SHOT 20_delivered · камера: interior · seed 12345 · d=82 · состояние Move
+- PASS повторная выдача не дублирует награду
+- INFO Walk · в координатах ПВЗ x=2.0 z=0.0: осталось 6.79 м, позиция (18.0, 0.0, 82.7), состояние Move, onTrack False, скорость 0.0, за 10.0 с
+- SHOT 21_outside_followers_waited · камера: interior · seed 12345 · d=83 · состояние Move
 - PASS состав сохранён после выхода
 - PASS 15 уникальных спутников
 - SHOT 30_trail15_run · камера: track · seed 777 · d=27 · состояние Move
 - SHOT 31_trail15_run_b · камера: track · seed 777 · d=30 · состояние Move
 - PASS герой виден с 15 спутниками (перекрыт в 0 из 30 проверок)
-- INFO кадр (CI, программный рендер — не телефон): медиана 77.4 мс, p95 96.5 мс, память 50 МБ, GC(0) 86
+- INFO кадр (CI, программный рендер — не телефон): медиана 64.2 мс, p95 71.5 мс, память 50 МБ, GC(0) 87
 - PASS свайп вниз — остановка
 - PASS второй свайп вниз — разворот
 - SHOT 32_turned_around · камера: track · seed 777 · d=30 · состояние Move
@@ -187,7 +183,9 @@ PASS 14 · FAIL 8
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
+- Герой: Move → Cannon
 - Выстрел: угол 38°, сила 97%
+- Герой: Cannon → Flight
 - Итог: 84 × 5 = 420
 + tail -60 logs/autotest/player.log
   Overflow Count (full) 0
@@ -203,13 +201,13 @@ PASS 14 · FAIL 8
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_GFX_MAIN]
-      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 2153 frames, [1.0 MB-2.0 MB]: 2 frames, [2.0 MB-4.0 MB]: 2 frames
+      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 2156 frames, [1.0 MB-2.0 MB]: 1 frames, [2.0 MB-4.0 MB]: 3 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
-      Peak Allocated memory 2.4 MB
+      Peak Allocated memory 2.5 MB
       Peak Large allocation bytes 0 B
     [ALLOC_GFX_THREAD]
-      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 2151 frames, [2.0 MB-4.0 MB]: 2 frames
+      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 2155 frames, [2.0 MB-4.0 MB]: 1 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
       Peak Allocated memory 2.4 MB
@@ -221,13 +219,13 @@ PASS 14 · FAIL 8
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_CACHEOBJECTS_MAIN]
-      Peak usage frame count: [0.5 MB-1.0 MB]: 2185 frames
+      Peak usage frame count: [0.5 MB-1.0 MB]: 2188 frames
       Requested Block Size 4.0 MB
       Peak Block count 1
       Peak Allocated memory 0.8 MB
       Peak Large allocation bytes 0 B
     [ALLOC_CACHEOBJECTS_THREAD]
-      Peak usage frame count: [32.0 KB-64.0 KB]: 2184 frames, [128.0 KB-256.0 KB]: 1 frames
+      Peak usage frame count: [32.0 KB-64.0 KB]: 2187 frames, [128.0 KB-256.0 KB]: 1 frames
       Requested Block Size 4.0 MB
       Peak Block count 1
       Peak Allocated memory 134.5 KB
@@ -239,13 +237,13 @@ PASS 14 · FAIL 8
       Used Block count 1
       Peak Allocated bytes 2.5 MB
     [ALLOC_TYPETREE_MAIN]
-      Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 2154 frames
+      Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 2157 frames
       Requested Block Size 2.0 MB
       Peak Block count 1
       Peak Allocated memory 1.2 KB
       Peak Large allocation bytes 0 B
     [ALLOC_TYPETREE_THREAD]
-      Peak usage frame count: [0-1.0 KB]: 2185 frames
+      Peak usage frame count: [0-1.0 KB]: 2188 frames
       Requested Block Size 2.0 MB
       Peak Block count 0
       Peak Allocated memory 0 B
