@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    public enum Pose { Idle, Walk, Run, Jump, Air, Lie, GetUp, Hang, PullUp, Climb, Dance, Drink, Throw, Stagger, Tuck, Open, Scan, Carry, Sit, Wave, Land, Pump, CoverEars, EyesShut, Phone, Knit, TurnAway, Shrug }
+    public enum Pose { Idle, Walk, Run, Jump, Air, Lie, GetUp, Hang, PullUp, Climb, Dance, Drink, Throw, Stagger, Tuck, Open, Scan, Carry, Sit, Wave, Land, Pump, CoverEars, EyesShut, Phone, Knit, TurnAway, Shrug, HugL, HugR }
 
     /// <summary>Процедурные «стандартные» анимации на общем скелете. Углы — в градусах, «вперёд» положительно.</summary>
     public sealed class ProcAnimator : MonoBehaviour
@@ -70,6 +70,8 @@ namespace Mamalyga.Game
                 case Pose.Phone: o.lsx = 120; o.le = 150; o.lsz = 25; o.rsx = 100; o.re = 140; o.rsz = -10; o.headZ = 10; o.lh = 30 * s; o.rh = -30 * s; o.lk = 30; o.rk = 30; break;
                 case Pose.Knit: o.lsx = o.rsx = 50; o.le = o.re = 70 + Mathf.Sin(_t * 9) * 12; o.lsz = o.rsz = -12; o.head = 18; break;
                 case Pose.TurnAway: o.lsx = o.rsx = 15; o.le = o.re = 10; o.head = 0; break;
+                case Pose.HugL: o.rsz = 105; o.re = 70; o.rsx = 20; o.lsz = 25; o.le = 60; o.lh = 4; o.rh = -4; o.spineZ = -6; break; // правая рука на плече соседа справа
+                case Pose.HugR: o.lsz = 105; o.le = 70; o.lsx = 20; o.rsz = 25; o.re = 60; o.lh = -4; o.rh = 4; o.spineZ = 6; break;
                 case Pose.Shrug: o.lsz = o.rsz = 30; o.le = o.re = 90; o.lsx = o.rsx = 30; o.hipsY = 0.03f; o.headZ = 8; break;
             }
             return o;

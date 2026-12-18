@@ -60,7 +60,14 @@ namespace Mamalyga.Game
                 case HeroState.Move: TickMove(g, dt); break;
                 case HeroState.Approach: TickApproach(g, dt); break;
                 case HeroState.Hang: TickHang(g); break;
-                case HeroState.PullUp: if (rig.anim.PoseTime > 0.7f) { state = HeroState.Hang; rig.anim.Set(Pose.Hang); } break;
+                case HeroState.PullUp:
+                    {
+                        // кисти остаются на кромке, корпус поднимается, пока голова не покажется над краем
+                        float lift = Mathf.Sin(Mathf.Clamp01(rig.anim.PoseTime / 0.7f) * Mathf.PI);
+                        rig.model.localPosition = Vector3.up * 0.62f * lift;
+                        if (rig.anim.PoseTime > 0.7f) { rig.model.localPosition = Vector3.zero; state = HeroState.Hang; rig.anim.Set(Pose.Hang); }
+                    }
+                    break;
                 case HeroState.Climb:
                     {
                         float t = Mathf.Clamp01(rig.anim.PoseTime / 0.6f);

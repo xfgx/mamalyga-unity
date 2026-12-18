@@ -7,7 +7,7 @@ namespace Mamalyga.Game
     /// Рядом — пьяный забор, который держится за трезвого человека.</summary>
     public sealed class KioskScene : BranchScene
     {
-        Rig _f1, _f2, _sober; GameObject _bottle, _fence; bool _fenceGone, _saidDrunk; Vector3 _fenceTarget; float _fenceT;
+        Rig _f1, _f2, _sober; Transform _pair; GameObject _bottle, _fence; bool _fenceGone, _saidDrunk; Vector3 _fenceTarget; float _fenceT;
 
         protected override void Build()
         {
@@ -29,8 +29,11 @@ namespace Mamalyga.Game
             MeshKit.Part(_bottle.transform, Shape.Cyl6, 0x4A8A50u, new Vector3(0, 0.2f, 0), new Vector3(0.04f, 0.12f, 0.04f));
             Act(_bottle, BottleTap, h => h.carried == null || h.carriedKind == "bottle", 1.6f, 0.1f);
             // приятели в обнимку
-            _f1 = Npc(Look.Plain(Mats.Hex(0x8A4FD0u)), Pt(-0.2f, 0.16f, 2.6f), FaceTrack, Pose.Stagger);
-            _f2 = Npc(Look.Plain(Mats.Hex(0xD8C030u)), Pt(0.4f, 0.16f, 2.2f), FaceTrack, Pose.Stagger);
+            // двое приятелей обнялись за плечи и качаются вместе (кадры 18–21)
+            _pair = new GameObject("FriendsPair").transform; _pair.SetParent(transform, false); _pair.SetPositionAndRotation(Pt(0.1f, 0.16f, 2.5f), FaceTrack);
+            _f1 = Npc(Look.Plain(Mats.Hex(0x8A4FD0u)), Pt(0.1f, 0.16f, 2.5f), FaceTrack, Pose.HugL); _f1.transform.SetParent(_pair, true); _f1.transform.localPosition = new Vector3(-0.33f, 0, 0);
+            _f2 = Npc(Look.Plain(Mats.Hex(0xD8C030u)), Pt(0.1f, 0.16f, 2.5f), FaceTrack, Pose.HugR); _f2.transform.SetParent(_pair, true); _f2.transform.localPosition = new Vector3(0.33f, 0, 0);
+            _f1.speaker = "Приятель"; _f2.speaker = "Второй приятель";
             Act(_f1.gameObject, h => Speech.Say(_f1.transform, h.drunk > 0 ? "Ты напился в игре." : "Вот отдыхаю после работы.", 2.2f), null, 2f, 1.6f);
             // пьяный забор держится за трезвого человека
             _fence = new GameObject("DrunkFence"); _fence.transform.SetParent(transform, false); _fence.transform.SetPositionAndRotation(Pt(-2.6f, 0.16f, -4.5f), Along * Quaternion.Euler(0, 0, 12));
@@ -68,6 +71,7 @@ namespace Mamalyga.Game
         void Update()
         {
             if (dir == null) return;
+            if (_pair) _pair.localRotation = FaceTrack * Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 1.6f) * 7f);
             if (_fenceGone && _fence)
             {
                 _fenceT += Time.deltaTime;
