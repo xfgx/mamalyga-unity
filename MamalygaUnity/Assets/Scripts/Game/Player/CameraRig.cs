@@ -16,7 +16,8 @@ namespace Mamalyga.Game
         static readonly RaycastHit[] Hits = new RaycastHit[16];
         static readonly float[] StreetOffsets = { 0f, 40f, -40f, 80f, -80f, 120f, -120f };
         /// <summary>Декор без коллайдера (кроны, плафоны): если оказался между камерой и героем — рисуется только тенью.</summary>
-        public static readonly System.Collections.Generic.List<(Renderer r, float radius)> SoftOccluders = new System.Collections.Generic.List<(Renderer, float)>();
+        public static readonly System.Collections.Generic.List<(Renderer r, float radius, UnityEngine.Rendering.ShadowCastingMode orig)> SoftOccluders = new System.Collections.Generic.List<(Renderer, float, UnityEngine.Rendering.ShadowCastingMode)>();
+        public static void AddSoftOccluder(Renderer r, float radius) { if (r) SoftOccluders.Add((r, radius, r.shadowCastingMode)); }
 
         public static CameraRig Create()
         {
@@ -137,11 +138,11 @@ namespace Mamalyga.Game
             var seg = hero - cam; float len = seg.magnitude; if (len < 1e-3f) return; seg /= len;
             for (int i = SoftOccluders.Count - 1; i >= 0; i--)
             {
-                var (r, rad) = SoftOccluders[i];
+                var (r, rad, orig) = SoftOccluders[i];
                 if (!r) { SoftOccluders.RemoveAt(i); continue; }
                 var c = r.bounds.center; float t = Mathf.Clamp(Vector3.Dot(c - cam, seg), 0, len);
                 bool blocks = (c - (cam + seg * t)).sqrMagnitude < (rad + 0.35f) * (rad + 0.35f) && t < len - 0.3f;
-                r.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
+                r.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : orig;
             }
         }
 

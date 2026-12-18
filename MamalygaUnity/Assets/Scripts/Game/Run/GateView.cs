@@ -38,6 +38,8 @@ namespace Mamalyga.Game
             var title = TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 1.42f, -0.06f), 0.56f, Color.white, ink);
             TextKit.FitWidth(title.GetComponent<TextMesh>(), PanelHalf * 2 - 0.3f);
             TextKit.Outlined(root.transform, "+" + panel.Members.Count, new Vector3(0, 2.02f, -0.06f), 0.42f, Color.white, ink);
+            // после разворота камера может оказаться в панели — панель и подписи тогда не рисуются
+            foreach (var rr in root.GetComponentsInChildren<Renderer>()) CameraRig.AddSoftOccluder(rr, PanelHalf);
             return root;
         }
         static string Wrap(string s)

@@ -125,7 +125,7 @@ namespace Mamalyga.Game
                 MeshKit.Part(root, Shape.CylS, trunk, tp + Vector3.up * 0.9f, new Vector3(0.22f, 1.8f, 0.22f));
                 float crown = rng.Range(1.7f, 2.2f);
                 var cr = MeshKit.Part(root, Shape.SphereS, leaf, tp + Vector3.up * 2.4f, Vector3.one * crown);
-                CameraRig.SoftOccluders.Add((cr.GetComponent<Renderer>(), crown * 0.5f));
+                CameraRig.AddSoftOccluder(cr.GetComponent<Renderer>(), crown * 0.5f);
                 var col = new GameObject("TreeCol"); col.transform.SetParent(root, false); col.transform.position = tp + Vector3.up; var cap = col.AddComponent<CapsuleCollider>(); cap.radius = 0.25f; cap.height = 2f;
             }
             for (float z = -10f; z <= 10f; z += 10f)
@@ -133,7 +133,7 @@ namespace Mamalyga.Game
                 var lp = P(-6.2f, 0, z);
                 MeshKit.Part(root, Shape.CylS, metal, lp + Vector3.up * 1.7f, new Vector3(0.1f, 3.4f, 0.1f));
                 var globe = MeshKit.Part(root, Shape.SphereS, Mats.Get(Mats.Hex(0xFFF6D8), 0.2f, 0.6f), lp + Vector3.up * 3.45f, new Vector3(0.36f, 0.24f, 0.36f));
-                CameraRig.SoftOccluders.Add((globe.GetComponent<Renderer>(), 0.2f));
+                CameraRig.AddSoftOccluder(globe.GetComponent<Renderer>(), 0.2f);
             }
             var bench = MeshKit.Solid(root, Shape.Box, Matte(0xC8D6E6), P(-6.6f, 0.45f, 5.2f), new Vector3(0.5f, 0.1f, 1.8f), sw.transform.rotation, "Bench");
         }
