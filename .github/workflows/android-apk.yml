@@ -1,5 +1,5 @@
-# Сборка APK «Мамалыги» в GitHub Actions (Unity через game-ci).
-# Секреты: UNITY_LICENSE — ВСЁ содержимое файла Unity_lic.ulf (НЕ UnityEntitlementLicense.xml), UNITY_EMAIL, UNITY_PASSWORD.
+# Сборка APK «Мамалыги» и автопрогон с кадрами в GitHub Actions (Unity через game-ci).
+# Секреты: UNITY_LICENSE — ВСЁ содержимое файла Unity_lic.ulf, UNITY_EMAIL, UNITY_PASSWORD.
 name: Android APK (Unity)
 
 on:
@@ -41,28 +41,19 @@ jobs:
           if [ -z "$UE" ] || [ -z "$UP" ] || [ -z "$UL" ]; then
             echo "::error::Нужны секреты UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD. См. README."; exit 1
           fi
-          if printf '%s' "$UL" | grep -q "DeveloperData"; then
-            echo "UNITY_LICENSE похож на файл Unity_lic.ulf — ок."
-          else
-            echo "::error::UNITY_LICENSE — не файл Unity_lic.ulf (в нём нет DeveloperData). Похоже, загружен UnityEntitlementLicense.xml или его часть. Нужен Unity_lic.ulf целиком — см. README, раздел «Где взять Unity_lic.ulf»."
-            exit 1
+          if ! printf '%s' "$UL" | grep -q "DeveloperData"; then
+            echo "::error::UNITY_LICENSE — не файл Unity_lic.ulf. См. README."; exit 1
           fi
-
-      - name: Освободить место на диске (образ Unity+Android большой)
-        uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@v1.3.1
         with:
           tool-cache: false
           android: false
-
       - uses: actions/checkout@v4
-
-      - name: Кэш Library
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: MamalygaUnity/Library
           key: Library-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
           restore-keys: Library-Android-
-
       - name: Сборка Unity → Android
         uses: game-ci/unity-builder@v4
         env:
@@ -73,18 +64,70 @@ jobs:
           projectPath: MamalygaUnity
           targetPlatform: Android
           buildMethod: Mamalyga.EditorTools.BuildAndroid.Build
-
-      - name: APK как артефакт
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: mamalyga-apk
           path: MamalygaUnity/Builds/mamalyga.apk
           if-no-files-found: error
-
-      - name: APK в релиз (удобно скачать на телефон)
+      - name: APK в релиз
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           name: Мамалыга — сборка ${{ github.run_number }}
-          body: Автосборка из ${{ github.sha }}. Установка — разрешить «Установку из неизвестных источников».
+          body: Автосборка из ${{ github.sha }}. Кадры автопрогона — ветка ci-results.
           files: MamalygaUnity/Builds/mamalyga.apk
+
+  autotest:
+    name: Автопрогон сценариев с кадрами (Linux-плеер, 582×1280)
+    needs: build
+    if: always() && needs.core-tests.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: MamalygaUnity/Library
+          key: Library-Linux-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
+          restore-keys: Library-Linux-
+      - name: Сборка Unity → Linux
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: MamalygaUnity
+          targetPlatform: StandaloneLinux64
+          buildMethod: Mamalyga.EditorTools.BuildAndroid.BuildLinuxAutotest
+      - name: Прогон сценариев под xvfb (программный OpenGL)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libglu1-mesa > /dev/null
+          mkdir -p out
+          sudo chmod -R a+rwx MamalygaUnity/Builds || true
+          chmod +x MamalygaUnity/Builds/linux/Mamalyga.x86_64
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 2400 xvfb-run -a -s "-screen 0 640x1360x24" MamalygaUnity/Builds/linux/Mamalyga.x86_64 \
+            -screen-fullscreen 0 -screen-width 582 -screen-height 1280 -force-glcore \
+            -autotest -autotestOut "$PWD/out" -logFile "$PWD/out/player.log" || echo "player exit code $?"
+          ls -la out | head -60
+          grep -E "Exception|Error|error CS" out/player.log | head -40 || true
+          cat out/report.md || true
+      - name: Кадры и отчёт → ветка ci-results
+        if: always()
+        run: |
+          git config user.name "mamalyga-ci"; git config user.email "ci@users.noreply.github.com"
+          RUN=${{ github.run_number }}; SHA=${{ github.sha }}
+          mkdir -p /tmp/res && cp -r out /tmp/res/run || true
+          git fetch origin ci-results || true
+          if git rev-parse --verify origin/ci-results >/dev/null 2>&1; then git checkout -B ci-results origin/ci-results; else git checkout --orphan ci-results; git rm -rf . -q || true; fi
+          rm -rf latest && mkdir -p latest "runs/$RUN"
+          cp -r /tmp/res/run/. latest/ || true; cp -r /tmp/res/run/. "runs/$RUN/" || true
+          echo "$SHA" > latest/COMMIT
+          git add latest "runs/$RUN"
+          git commit -q -m "Автопрогон #$RUN для $SHA" || echo "нечего коммитить"
+          git push -q origin ci-results
