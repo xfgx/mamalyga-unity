@@ -27,20 +27,16 @@ Tests/UnityTypeCheck/          проверка компиляции Unity-ск�
 
 Workflow `.github/workflows/android-apk.yml` запускается при каждом push в `main` (или вручную: Actions → *Android APK (Unity)* → *Run workflow*). Сначала гоняет тесты ядра, потом собирает APK через game-ci и кладёт его в артефакт и в релиз `apk-N`.
 
-Один раз добавьте в репозиторий три секрета (Settings → Secrets and variables → Actions → *New repository secret*):
+Один раз добавьте в репозиторий два секрета (Settings → Secrets and variables → Actions → *New repository secret*):
 
 | Секрет | Что положить |
 |---|---|
-| `UNITY_EMAIL` | e-mail аккаунта Unity |
+| `UNITY_EMAIL` | e-mail аккаунта Unity (с активированной бесплатной Personal) |
 | `UNITY_PASSWORD` | пароль аккаунта Unity |
-| `UNITY_LICENSE` | **всё содержимое** файла лицензии `Unity_lic.ulf` |
 
-Где взять `Unity_lic.ulf` для бесплатной Personal: установите Unity Hub, войдите в аккаунт, *Preferences → Licenses → Add → Get a free personal license*. После этого файл лежит тут:
-- Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
-- macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
-- Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+Файл лицензии не нужен: новая Personal-лицензия («entitlement», файл `UnityEntitlementLicense.xml`) активируется входом в аккаунт прямо в контейнере сборки, после сборки лицензия возвращается. Секрет `UNITY_LICENSE` можно удалить — с XML новой лицензии game-ci падает с ошибкой `Code 20110 … serial invalid`. Если у аккаунта включена двухфакторная аутентификация, вход из CI не пройдёт — отключите 2FA для этого аккаунта или заведите отдельный аккаунт для сборок.
 
-Секреты видны только Actions этого репозитория; в логи они не попадают.
+Логи Unity (`activate.log`, `build.log`) после каждого запуска лежат в артефакте `unity-logs`.
 
 ## Как запустить
 

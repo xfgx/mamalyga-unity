@@ -1,5 +1,5 @@
-# Сборка APK «Мамалыги» в облаке GitHub Actions (Unity через game-ci).
-# Нужны секреты репозитория: UNITY_LICENSE (содержимое файла .ulf), UNITY_EMAIL, UNITY_PASSWORD.
+# Сборка APK «Мамалыги» в GitHub Actions.
+# Unity Personal (новая «entitlement»-лицензия) активируется входом по UNITY_EMAIL/UNITY_PASSWORD — файл лицензии и серийник не нужны.
 name: Android APK (Unity)
 
 on:
@@ -9,6 +9,13 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: apk-build
+  cancel-in-progress: true
+
+env:
+  UNITY_IMAGE: unityci/editor:ubuntu-2022.3.50f1-android-3
 
 jobs:
   core-tests:
@@ -26,16 +33,15 @@ jobs:
     name: Сборка APK
     needs: core-tests
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Проверка секретов Unity
         env:
-          UL: ${{ secrets.UNITY_LICENSE }}
           UE: ${{ secrets.UNITY_EMAIL }}
           UP: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -z "$UL" ] || [ -z "$UE" ] || [ -z "$UP" ]; then
-            echo "::error::Добавьте секреты UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (Settings → Secrets and variables → Actions). См. README."
+          if [ -z "$UE" ] || [ -z "$UP" ]; then
+            echo "::error::Добавьте секреты UNITY_EMAIL и UNITY_PASSWORD (Settings → Secrets and variables → Actions)."
             exit 1
           fi
 
@@ -54,16 +60,44 @@ jobs:
           key: Library-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
           restore-keys: Library-Android-
 
-      - name: Сборка Unity → Android
-        uses: game-ci/unity-builder@v4
+      - name: Скачать образ Unity
+        run: docker pull "$UNITY_IMAGE"
+
+      - name: Активация лицензии, сборка, возврат лицензии
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          mkdir -p logs
+          docker run --rm -v "$PWD:/project" -w /project -e UNITY_EMAIL -e UNITY_PASSWORD "$UNITY_IMAGE" bash -c '
+            mkdir -p /root/.cache/unity3d /root/.local/share/unity3d
+            echo "== Активация (вход в аккаунт Unity) =="
+            unity-editor -batchmode -nographics -quit -logFile /project/logs/activate.log \
+              -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD"
+            echo "активация: код $?"
+            grep -E "Licens|entitlement|Error" /project/logs/activate.log | grep -v -i password | tail -n 15 || true
+            echo "== Сборка APK =="
+            unity-editor -batchmode -nographics -quit -logFile /project/logs/build.log \
+              -projectPath /project/MamalygaUnity -buildTarget Android \
+              -executeMethod Mamalyga.EditorTools.BuildAndroid.Build
+            code=$?
+            echo "сборка: код $code"
+            echo "== Возврат лицензии =="
+            unity-editor -batchmode -nographics -quit -logFile /project/logs/return.log -returnlicense \
+              -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" || true
+            exit $code
+          ' || status=$?
+          echo "---- Ошибки компиляции / сборки (если есть) ----"
+          grep -E "error CS|Error building|BuildFailedException|Сборка:|Scripts have compiler errors|No valid Unity Editor license" logs/build.log | head -n 60 || true
+          ls -la MamalygaUnity/Builds 2>/dev/null || true
+          exit ${status:-0}
+
+      - name: Логи Unity
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          projectPath: MamalygaUnity
-          targetPlatform: Android
-          buildMethod: Mamalyga.EditorTools.BuildAndroid.Build
+          name: unity-logs
+          path: logs/
 
       - name: APK как артефакт
         uses: actions/upload-artifact@v4
