@@ -130,3 +130,18 @@ Workflow сам проверяет формат и, если загружен н
 1. Управление: ведение пальцем на трассе, свайп вниз (стоп/разворот), джойстик на улице и в ПВЗ, тап по предметам.
 2. ПВЗ целиком и выход к компании; киоск; пушка → сальто → вершина.
 3. Плавность при шлейфе 12–15 персонажей.
+
+## Сторонние ассеты
+
+В git не хранятся: `ci/fetch-assets.sh` скачивает их из первоисточников в `MamalygaUnity/Assets/Resources/TP` (в CI — с кэшем). Без них игра собирается и работает с процедурной графикой.
+
+| Что | Откуда | Лицензия | Где в игре |
+|---|---|---|---|
+| Low Poly Hypercasual (Hornbill Games) | hornbillgames.itch.io/lowpoly-hypercasual | бесплатно, с указанием авторства; модели нельзя перепродавать и перезаливать | плитки дороги, рамы ворот, пушка, дома у трассы, фонари, деревья |
+| Customizable Stickman (thcyrax) | thcyrax.itch.io/customizable-stickman-hypercasual (Blender-архив, бесплатный) | CC BY 4.0 | герой и скины (цвет, шапки, очки), все Mixamo-анимации |
+| 100 Avatars R2 (Polygonal Mind) | github.com/PolygonalMind/100Avatars (те же модели, что в наборе poly.pizza) | CC BY 4.0 (poly.pizza: CC0) | 65 персонажей каталога и массовка |
+| Stylized Convenience Store (Skozy) | skozyart.itch.io | бесплатно для игр, авторство по желанию | стойки, сканер, терминал, холодильники, бутылки |
+| Warehouse Essentials (Akash Jikadra) | akashjikadra.itch.io | CC0 | посылки, стеллажи склада |
+| PanelkaPack (Kureca) | kureca.itch.io/panelka-pack | CC0 | фасады панелек |
+
+Не подключены: Ultimate Buildings и Modular Streets (Quaternius) — Google Drive отвечает «Quota exceeded»; Greyscale Cartoon Textures пока не подключён. Унитипакет стикмена платный ($2), поэтому берётся бесплатный Blender-архив: `ci/assets.py` в Blender переименовывает кости Auto-Rig Pro в имена Mixamo, чтобы Unity собрал Humanoid.

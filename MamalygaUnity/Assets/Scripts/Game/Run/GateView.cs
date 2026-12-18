@@ -21,6 +21,7 @@ namespace Mamalyga.Game
             gv.leftCenter = p - rt * off + Vector3.up; gv.rightCenter = p + rt * off + Vector3.up;
             var post = MeshKit.Part(go.transform, Shape.CylS, Mats.Get(Mats.Hex(0x1C8FC9), 0.4f, 0.2f), new Vector3(0, 1.4f, 0), new Vector3(0.16f, 2.8f, 0.16f));
             var col = post.AddComponent<CapsuleCollider>(); col.radius = 0.5f; col.height = 1f;
+            if (AssetLib.Has("Props/hb/gate_frame_single")) post.GetComponent<Renderer>().enabled = false; // у рам свои стойки
             CameraRig.AddSoftOccluder(post.GetComponent<Renderer>(), 0.3f);
             return gv;
         }
@@ -28,17 +29,24 @@ namespace Mamalyga.Game
         static GameObject Panel(Transform t, Vector3 pos, GatePanel panel)
         {
             var root = new GameObject("Panel"); root.transform.SetParent(t, false); root.transform.localPosition = pos;
-            MeshKit.Part(root.transform, Shape.Box, Mats.Get(new Color(0.22f, 0.78f, 0.95f, 0.55f)), new Vector3(0, 1.45f, 0), new Vector3(PanelHalf * 2 - 0.04f, 1.5f, 0.05f));
-            var frame = Mats.Get(Mats.Hex(0x1C8FC9), 0.4f, 0.2f);
-            MeshKit.Part(root.transform, Shape.Box, frame, new Vector3(0, 2.22f, 0), new Vector3(PanelHalf * 2, 0.06f, 0.07f));
-            MeshKit.Part(root.transform, Shape.Box, frame, new Vector3(0, 0.68f, 0), new Vector3(PanelHalf * 2, 0.06f, 0.07f));
-            float edge = pos.x < 0 ? -PanelHalf : PanelHalf;
-            MeshKit.Part(root.transform, Shape.CylS, frame, new Vector3(edge, 1.4f, 0), new Vector3(0.1f, 2.8f, 0.1f));
+            // рама ворот Hornbill (hc_crowd gate_frame_single) по ширине панели; без ассетов — процедурная панель
+            var fm = AssetLib.Spawn("Props/hb/gate_frame_single", root.transform, root.transform.position, root.transform.rotation, 1f, true, "Frame");
+            float tz = -0.06f;
+            if (fm != null) { AssetLib.FitScale(fm, PanelHalf * 2, false); tz = -0.3f; }
+            else
+            {
+                MeshKit.Part(root.transform, Shape.Box, Mats.Get(new Color(0.22f, 0.78f, 0.95f, 0.55f)), new Vector3(0, 1.45f, 0), new Vector3(PanelHalf * 2 - 0.04f, 1.5f, 0.05f));
+                var frame = Mats.Get(Mats.Hex(0x1C8FC9), 0.4f, 0.2f);
+                MeshKit.Part(root.transform, Shape.Box, frame, new Vector3(0, 2.22f, 0), new Vector3(PanelHalf * 2, 0.06f, 0.07f));
+                MeshKit.Part(root.transform, Shape.Box, frame, new Vector3(0, 0.68f, 0), new Vector3(PanelHalf * 2, 0.06f, 0.07f));
+                float edge = pos.x < 0 ? -PanelHalf : PanelHalf;
+                MeshKit.Part(root.transform, Shape.CylS, frame, new Vector3(edge, 1.4f, 0), new Vector3(0.1f, 2.8f, 0.1f));
+            }
             var ink = new Color(0.05f, 0.45f, 0.72f, 1f);
             // тема — крупно, число — компактно сбоку
-            var title = TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 1.42f, -0.06f), 0.56f, Color.white, ink);
+            var title = TextKit.Outlined(root.transform, Wrap(panel.Title), new Vector3(0, 1.42f, tz), 0.56f, Color.white, ink);
             TextKit.FitWidth(title.GetComponent<TextMesh>(), PanelHalf * 2 - 0.3f);
-            TextKit.Outlined(root.transform, "+" + panel.Members.Count, new Vector3(0, 2.02f, -0.06f), 0.42f, Color.white, ink);
+            TextKit.Outlined(root.transform, "+" + panel.Members.Count, new Vector3(0, 2.02f, tz), 0.42f, Color.white, ink);
             // после разворота камера может оказаться в панели — панель и подписи тогда не рисуются
             foreach (var rr in root.GetComponentsInChildren<Renderer>()) CameraRig.AddSoftOccluder(rr, PanelHalf);
             return root;

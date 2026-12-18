@@ -47,10 +47,19 @@ jobs:
           tool-cache: false
           android: false
       - uses: actions/checkout@v4
+      - name: Кэш сторонних ассетов
+        id: tp
+        uses: actions/cache@v4
+        with:
+          path: MamalygaUnity/Assets/Resources/TP
+          key: tp1-${{ hashFiles('ci/fetch-assets.sh', 'ci/assets.py', 'ci/itch_fetch.py', 'ci/avatars.txt') }}
+      - name: Сторонние ассеты (Hornbill, Stickman, 100 Avatars, Skozy, Warehouse, PanelkaPack) из первоисточников
+        if: steps.tp.outputs.cache-hit != 'true'
+        run: bash ci/fetch-assets.sh
       - uses: actions/cache@v4
         with:
           path: MamalygaUnity/Library
-          key: Lib2-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
+          key: Lib3-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
       - name: Сборка Unity → Android
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -87,10 +96,19 @@ jobs:
           tool-cache: false
           android: true
       - uses: actions/checkout@v4
+      - name: Кэш сторонних ассетов
+        id: tp
+        uses: actions/cache@v4
+        with:
+          path: MamalygaUnity/Assets/Resources/TP
+          key: tp1-${{ hashFiles('ci/fetch-assets.sh', 'ci/assets.py', 'ci/itch_fetch.py', 'ci/avatars.txt') }}
+      - name: Сторонние ассеты (Hornbill, Stickman, 100 Avatars, Skozy, Warehouse, PanelkaPack) из первоисточников
+        if: steps.tp.outputs.cache-hit != 'true'
+        run: bash ci/fetch-assets.sh
       - uses: actions/cache@v4
         with:
           path: MamalygaUnity/Library
-          key: Lib2-Linux-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
+          key: Lib3-Linux-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
       - name: Сборка Unity → Linux
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

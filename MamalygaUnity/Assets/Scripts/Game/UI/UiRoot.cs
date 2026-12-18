@@ -217,6 +217,8 @@ namespace Mamalyga.Game
             y += 30;
             GUI.Label(Row(ref y, 520, 6),
                 "Управление:\n• бег — сам; ведение пальцем — направление\n• свайп вниз — тормоз; ещё раз — разворот\n• свайп вверх — прыжок; тап — бежать дальше\n• тап по предмету — действие\n• удержание на герое — танец\n• в висе: тап — подтянуться, вверх — вылезти, вниз — отпустить", _small);
+            GUI.Label(Row(ref y, 300, 6),
+                "Авторы ассетов:\n3D models: Asset Studio by Hornbill Games (hornbillgames.com/asset-studio)\nCustomizable Stickman — @thcyrax (CC BY 4.0)\n100 Avatars R2 — Polygonal Mind (CC BY 4.0)\nStylized Convenience Store — Skozy · Warehouse Essentials — Akash Jikadra (CC0) · PanelkaPack — Kureca (CC0)", _small);
         }
 
         void Profile()

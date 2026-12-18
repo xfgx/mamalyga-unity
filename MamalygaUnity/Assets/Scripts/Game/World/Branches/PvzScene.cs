@@ -54,19 +54,51 @@ namespace Mamalyga.Game
             // свет под потолком
             for (int i = 0; i < 3; i++) for (int k = -1; k <= 1; k += 2) Part(Shape.Box, 0xFFFFFFu, Pt(-2f + i * 2.8f, H - 0.06f, k * 2.2f), new Vector3(1.6f, 0.06f, 0.4f));
 
-            // стойка с монитором и подставкой для сканера
-            Solid(Shape.Box, 0xDCE8F5u, Pt(1.2f, 0.55f, -0.8f), new Vector3(0.8f, 1.1f, 5.6f));
-            Part(Shape.Box, 0xF7FAFDu, Pt(1.2f, 1.115f, -0.8f), new Vector3(0.9f, 0.03f, 5.7f));
-            Part(Shape.Box, 0x2A2E38u, Pt(1.45f, 1.45f, -1.7f), new Vector3(0.08f, 0.48f, 0.7f)); Part(Shape.Box, 0x7FB9EAu, Pt(1.40f, 1.45f, -1.7f), new Vector3(0.02f, 0.4f, 0.62f));
-            Part(Shape.Box, 0x2A2E38u, Pt(1.5f, 1.17f, -1.7f), new Vector3(0.2f, 0.08f, 0.3f));
+            // стойка с монитором и подставкой для сканера: кассовые стойки и терминал Skozy (если скачаны) поверх невидимого коллайдера
+            var counter = Solid(Shape.Box, 0xDCE8F5u, Pt(1.2f, 0.55f, -0.8f), new Vector3(0.8f, 1.1f, 5.6f));
+            bool props = AssetLib.Has("Props/cvs/SM_CVS_CheckoutCounter_01");
+            if (props)
+            {
+                counter.GetComponent<Renderer>().enabled = false;
+                foreach (float z in new[] { -2.6f, -0.6f, 1.4f })
+                {
+                    var c = AssetLib.Spawn("Props/cvs/SM_CVS_CheckoutCounter_01", transform, Pt(1.2f, 0, z), Quaternion.LookRotation(-Ro), 1f, true, "Counter");
+                    AssetLib.FitScale(c, 2.0f, false);
+                    var cb = AssetLib.WorldBounds(c); c.transform.localScale *= 1.12f / Mathf.Max(0.3f, cb.size.y); // верх стойки — на высоте 1.12 м, как у коллайдера
+                }
+                AssetLib.Spawn("Props/cvs/SM_CVS_POSTerminal_01", transform, Pt(1.4f, 1.12f, -1.7f), Quaternion.LookRotation(Ro), 1.2f, true, "Terminal");
+                AssetLib.Spawn("Props/cvs/SM_CVS_GondolaShelving_01", transform, Pt(-1.6f, 0, 4.2f), Quaternion.LookRotation(-F), 1f, true, "Gondola");
+                AssetLib.Spawn("Props/cvs/SM_CVS_UprightCooler_01", transform, Pt(0.6f, 0, -4.4f), Quaternion.LookRotation(F), 1f, true, "Cooler");
+                AssetLib.Spawn("Props/wh/Hand_Trolley", transform, Pt(3.6f, 0, 3.6f), Quaternion.LookRotation(-Ro), 1f, true, "Trolley");
+                AssetLib.Spawn("Props/wh/Pallet", transform, Pt(3.0f, 0, 4.2f), Along, 1f, true, "Pallet");
+            }
+            else
+            {
+                Part(Shape.Box, 0xF7FAFDu, Pt(1.2f, 1.115f, -0.8f), new Vector3(0.9f, 0.03f, 5.7f));
+                Part(Shape.Box, 0x2A2E38u, Pt(1.45f, 1.45f, -1.7f), new Vector3(0.08f, 0.48f, 0.7f)); Part(Shape.Box, 0x7FB9EAu, Pt(1.40f, 1.45f, -1.7f), new Vector3(0.02f, 0.4f, 0.62f));
+                Part(Shape.Box, 0x2A2E38u, Pt(1.5f, 1.17f, -1.7f), new Vector3(0.2f, 0.08f, 0.3f));
+            }
             _scannerHome = Pt(1.25f, 1.2f, 0.8f);
             Part(Shape.Box, 0x3A3F4Au, Pt(1.25f, 1.14f, 0.8f), new Vector3(0.18f, 0.04f, 0.3f));
             StaffZone.All.Add(new StaffZone { center = Pt(3.1f, 1f, -0.5f), half = new Vector3(1.8f, 2f, 4.4f), rot = Along });
 
             // секционный стеллаж: 2 ряда × 3 ячейки, крупные номера
-            Solid(Shape.Box, 0xC9D8EAu, Pt(4.55f, 1.3f, -1.0f), new Vector3(0.5f, 2.6f, 6.2f));
-            for (int i = 0; i <= 3; i++) Part(Shape.Box, 0xB2C4DAu, Pt(4.2f, 1.2f, -4.1f + i * 2.05f), new Vector3(0.6f, 2.4f, 0.06f));
-            for (int r = 0; r < 3; r++) Part(Shape.Box, 0xB2C4DAu, Pt(4.2f, 0.25f + r * 1.0f, -1.05f), new Vector3(0.6f, 0.05f, 6.2f));
+            var rack = Solid(Shape.Box, 0xC9D8EAu, Pt(4.55f, 1.3f, -1.0f), new Vector3(0.5f, 2.6f, 6.2f));
+            bool shelves = AssetLib.Has("Props/wh/Storage_Shelf");
+            if (shelves)
+            {
+                rack.GetComponent<Renderer>().enabled = false;
+                for (int i = 0; i < 3; i++)
+                {
+                    var sh = AssetLib.Spawn("Props/wh/Storage_Shelf", transform, Pt(4.35f, 0, -3.05f + i * 2.05f), Quaternion.LookRotation(-Ro), 1f, true, "Shelf");
+                    AssetLib.FitScale(sh, 2.0f, false);
+                }
+            }
+            else
+            {
+                for (int i = 0; i <= 3; i++) Part(Shape.Box, 0xB2C4DAu, Pt(4.2f, 1.2f, -4.1f + i * 2.05f), new Vector3(0.6f, 2.4f, 0.06f));
+                for (int r = 0; r < 3; r++) Part(Shape.Box, 0xB2C4DAu, Pt(4.2f, 0.25f + r * 1.0f, -1.05f), new Vector3(0.6f, 0.05f, 6.2f));
+            }
             string[] nums = { "4517", "0021", "7310", "1984", "3366", "5050" };
             orderId = nums[dir.rng.Range(0, nums.Length)];
             var card = Mats.Textured("cardboard", TexKit.Cardboard, Color.white, 0, 1f);
@@ -77,6 +109,7 @@ namespace Mamalyga.Game
                 var box = MeshKit.Mesh(transform, MeshKit.Get(Shape.Box), card, Vector3.zero, new Vector3(0.5f, 0.5f, 0.7f), default, "Parcel");
                 box.transform.SetPositionAndRotation(p, Along);
                 var par = box.AddComponent<Parcel>(); par.orderId = nums[i]; par.cell = i; par.home = p; par.homeRot = Along; _parcels.Add(par);
+                FitModelInto(box, "Props/wh/" + (i % 3 == 1 ? "Box_Tall" : "Box_Medium"));
                 var plate = Part(Shape.Box, 0xFFFFFFu, Pt(3.88f, 0.55f + rowI * 1.0f + 0.36f, -3.05f + colI * 2.05f), new Vector3(0.02f, 0.2f, 0.62f));
                 var num = TextKit.Make(transform, nums[i], Vector3.zero, 0.2f, new Color(0.08f, 0.1f, 0.16f)); num.transform.SetPositionAndRotation(Pt(3.86f, 0.55f + rowI * 1.0f + 0.36f, -3.05f + colI * 2.05f), FaceTrack);
                 var cellPoint = Pt(3.4f, 0, -3.05f + colI * 2.05f);
@@ -86,21 +119,25 @@ namespace Mamalyga.Game
 
             // сканер
             _scanner = new GameObject("Scanner"); _scanner.transform.SetParent(transform, false); _scanner.transform.SetPositionAndRotation(_scannerHome, Along);
-            MeshKit.Part(_scanner.transform, Shape.Box, 0x202024u, Vector3.zero, new Vector3(0.1f, 0.12f, 0.26f));
-            MeshKit.Part(_scanner.transform, Shape.Box, 0x202024u, new Vector3(0, -0.08f, -0.08f), new Vector3(0.07f, 0.14f, 0.07f));
-            MeshKit.Part(_scanner.transform, Shape.Box, 0xFF3030u, new Vector3(0, 0, 0.131f), new Vector3(0.08f, 0.04f, 0.01f));
+            var scm = AssetLib.Spawn("Props/cvs/SM_CVS_BarcodeScanner_01", _scanner.transform, _scannerHome - Vector3.up * 0.07f, Along, 1.5f, true, "ScannerModel");
+            if (scm == null)
+            {
+                MeshKit.Part(_scanner.transform, Shape.Box, 0x202024u, Vector3.zero, new Vector3(0.1f, 0.12f, 0.26f));
+                MeshKit.Part(_scanner.transform, Shape.Box, 0x202024u, new Vector3(0, -0.08f, -0.08f), new Vector3(0.07f, 0.14f, 0.07f));
+                MeshKit.Part(_scanner.transform, Shape.Box, 0xFF3030u, new Vector3(0, 0, 0.131f), new Vector3(0.08f, 0.04f, 0.01f));
+            }
             var sc = Act(_scanner, h => { if (h.carried != null && h.carried != _scanner) dir.DropCarried(h); h.Carry(_scanner, "scanner"); Sfx.Blip(0.5f); if (step == Step.TakeScanner) step = Step.ScanCode; }, h => h.carriedKind != "scanner", 1.3f, 0.1f);
             sc.standPoint = () => Pt(2.15f, 0, 0.6f); sc.pathFn = Route; sc.verb = "Взять сканер";
 
             // покупатель (красный, как в видео) с телефоном
-            _customer = Npc(Look.Plain(Mats.Hex(0xC62F2F)), Pt(-1.6f, 0, -0.6f), Quaternion.LookRotation(Ro), Pose.Idle); _customer.speaker = "Покупатель";
+            _customer = Npc(Look.Avatar("134_CoolKetchup", Mats.Hex(0xC62F2F)), Pt(-1.6f, 0, -0.6f), Quaternion.LookRotation(Ro), Pose.Idle); _customer.speaker = "Покупатель";
             var phone = RigBuilder.Hold(_customer, Shape.Box, new Color(0.1f, 0.1f, 0.12f), new Vector3(0, -0.04f, 0.08f), new Vector3(0.11f, 0.2f, 0.02f));
             _phoneScreen = MeshKit.Mesh(phone.transform, MeshKit.Get(Shape.Quad), Mats.Textured("barcode", TexKit.Barcode, Color.white * 1.6f, 0, 1f), new Vector3(0, 0, 0.6f), new Vector3(0.85f, 1, 0.9f), new Vector3(-90, 0, 0), "Screen");
             _scanLine = MeshKit.Part(phone.transform, Shape.Box, 0xFF2020u, new Vector3(0, 0, 0.8f), new Vector3(1.0f, 0.06f, 0.2f)); _scanLine.SetActive(false);
             var cu = Act(_customer.gameObject, CustomerTap, null, 1.0f, 1.45f); cu.standPoint = () => StaffPoint; cu.pathFn = Route; cu.verb = "Покупатель";
 
             // покупатель со штрихкодом на лбу — смешной, не сбрасывает заказ
-            _forehead = Npc(Look.Plain(Mats.Hex(0x4AA060)), Pt(-1.4f, 0, -2.6f), Quaternion.LookRotation(Ro), Pose.Idle); _forehead.speaker = "Покупатель со штрихкодом";
+            _forehead = Npc(Look.Avatar("185_TastySandwich", Mats.Hex(0x4AA060)), Pt(-1.4f, 0, -2.6f), Quaternion.LookRotation(Ro), Pose.Idle); _forehead.speaker = "Покупатель со штрихкодом";
             MeshKit.Mesh(_forehead.head, MeshKit.Get(Shape.Quad), Mats.Textured("barcode", TexKit.Barcode, Color.white * 1.6f, 0, 1f), new Vector3(0, 0.38f, 0.255f), new Vector3(0.28f, 1, 0.12f), new Vector3(-90, 0, 0), "Forehead");
             var fh = Act(_forehead.gameObject, h =>
             {
@@ -115,6 +152,21 @@ namespace Mamalyga.Game
                 _interior.waitSpots.Add(Pt(w.x, 0, w.z));
             Interior.All.Add(_interior);
             Active = this;
+        }
+
+        /// <summary>Модель коробки со склада (Warehouse Essentials) внутри процедурной коробки-посылки: занимает её габарит,
+        /// а сама процедурная коробка становится невидимой (логика, тапы и номера остаются на ней).</summary>
+        static void FitModelInto(GameObject box, string path)
+        {
+            var m = AssetLib.Spawn(path, box.transform, box.transform.position, box.transform.rotation, 1f, false, "BoxModel");
+            if (m == null) return;
+            var r0 = box.transform.rotation; box.transform.rotation = Quaternion.identity;
+            var b = AssetLib.WorldBounds(m); var want = box.transform.lossyScale;
+            var ls = m.transform.localScale;
+            m.transform.localScale = new Vector3(ls.x * want.x / Mathf.Max(1e-3f, b.size.x), ls.y * want.y / Mathf.Max(1e-3f, b.size.y), ls.z * want.z / Mathf.Max(1e-3f, b.size.z));
+            b = AssetLib.WorldBounds(m); m.transform.position += box.transform.position - b.center;
+            box.transform.rotation = r0;
+            box.GetComponent<Renderer>().enabled = false;
         }
 
         /// <summary>Маршрут по проходам: улица → дверь → торец стойки → рабочая зона (и обратно).</summary>

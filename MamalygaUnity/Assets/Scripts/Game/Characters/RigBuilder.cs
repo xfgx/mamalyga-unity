@@ -28,11 +28,14 @@ namespace Mamalyga.Game
             rig.kneeL = Node("knL", rig.hipL, new Vector3(0, -0.45f, 0));
             rig.kneeR = Node("knR", rig.hipR, new Vector3(0, -0.45f, 0));
 
-            Limbs(rig, look);
-            Body(rig, look);
-            Head(rig, look);
+            // модель из сторонних ассетов (стикмен / 100 Avatars), если они скачаны; иначе — процедурное тело
+            bool special = look.head == HeadKind.None && look.body == BodyKind.Tiny; // «одни ноги» в шутках остаются процедурными
+            string path = special ? null : CharModel.PathFor(look);
+            bool asset = path != null && AssetLib.Has(path);
+            if (!asset) { Limbs(rig, look); Body(rig, look); Head(rig, look); }
             Prop(rig, look);
             rig.anim = root.AddComponent<ProcAnimator>(); rig.anim.Init(rig);
+            if (asset && CharModel.Attach(rig, path, look) == null) { Limbs(rig, look); Body(rig, look); Head(rig, look); }
             root.AddComponent<BlobShadow>();
             return rig;
         }

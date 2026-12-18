@@ -12,6 +12,8 @@ namespace Mamalyga.Game
             public float lsx, lsz, le, rsx, rsz, re, lh, lk, rh, rk, spine, spineZ, head, headZ, hipsY;
         }
 
+        /// <summary>false — скелет ведёт модель из ассетов (CharModel), здесь остаются только позы и их время.</summary>
+        public bool drive = true;
         Rig _r; public Pose pose = Pose.Idle; public float speed01 = 1f; public float timeScale = 1f; public float danceShift;
         float _phase, _t, _poseTime; Pose _last; P _cur;
         public float PoseTime => _poseTime;
@@ -30,7 +32,7 @@ namespace Mamalyga.Game
             var target = Eval(pose);
             float k = 1f - Mathf.Exp(-dt * (pose == Pose.Run || pose == Pose.Walk ? 30f : 14f));
             _cur = Lerp(_cur, target, k);
-            Apply(_cur);
+            if (drive) Apply(_cur);
         }
 
         P Eval(Pose p)

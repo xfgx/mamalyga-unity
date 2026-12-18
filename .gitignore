@@ -1,0 +1,9 @@
+# Сторонние ассеты скачиваются ci/fetch-assets.sh из первоисточников (лицензия Hornbill запрещает перезаливку моделей)
+MamalygaUnity/Assets/Resources/TP/
+MamalygaUnity/Assets/Resources/TP.meta
+MamalygaUnity/Library/
+MamalygaUnity/Temp/
+MamalygaUnity/Logs/
+MamalygaUnity/Builds/
+Tests/**/bin/
+Tests/**/obj/

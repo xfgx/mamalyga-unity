@@ -61,11 +61,16 @@ namespace Mamalyga.Game
 
             // пушка
             var cannon = new GameObject("Cannon").transform; cannon.SetParent(transform, false); cannon.SetPositionAndRotation(_base, rot);
-            MeshKit.Part(cannon, Shape.Cyl, 0x30343Cu, new Vector3(-0.8f, 0.5f, 0), new Vector3(1f, 0.25f, 1f), new Vector3(0, 0, 90));
-            MeshKit.Part(cannon, Shape.Cyl, 0x30343Cu, new Vector3(0.8f, 0.5f, 0), new Vector3(1f, 0.25f, 1f), new Vector3(0, 0, 90));
             _barrel = new GameObject("Barrel").transform; _barrel.SetParent(cannon, false); _barrel.localPosition = new Vector3(0, 1.0f, 0);
-            MeshKit.Part(_barrel, Shape.Cyl, 0x4A5060u, new Vector3(0, 0, 0.6f), new Vector3(0.9f, 2.4f, 0.9f), new Vector3(90, 0, 0));
-            MeshKit.Part(_barrel, Shape.Cyl, 0x2A2E38u, new Vector3(0, 0, 1.8f), new Vector3(1.0f, 0.2f, 1.0f), new Vector3(90, 0, 0));
+            // пушка Hornbill (hc_crowd crowd_cannon) наклоняется целиком вслед за прицелом; без ассетов — процедурный ствол на колёсах
+            var cm = AssetLib.Spawn("Props/hb/crowd_cannon", _barrel, _base, rot, 1.2f, true, "CrowdCannon");
+            if (cm == null)
+            {
+                MeshKit.Part(cannon, Shape.Cyl, 0x30343Cu, new Vector3(-0.8f, 0.5f, 0), new Vector3(1f, 0.25f, 1f), new Vector3(0, 0, 90));
+                MeshKit.Part(cannon, Shape.Cyl, 0x30343Cu, new Vector3(0.8f, 0.5f, 0), new Vector3(1f, 0.25f, 1f), new Vector3(0, 0, 90));
+                MeshKit.Part(_barrel, Shape.Cyl, 0x4A5060u, new Vector3(0, 0, 0.6f), new Vector3(0.9f, 2.4f, 0.9f), new Vector3(90, 0, 0));
+                MeshKit.Part(_barrel, Shape.Cyl, 0x2A2E38u, new Vector3(0, 0, 1.8f), new Vector3(1.0f, 0.2f, 1.0f), new Vector3(90, 0, 0));
+            }
             _counter = TextKit.Outlined(transform, "Собрано: 0", Vector3.zero, 0.5f, Color.white, Mats.Hex(Pal.PanelDark));
             _counter.transform.SetPositionAndRotation(W(-2.5f, 3.4f), rot);
             if (_d.rng.Chance(0.4f))
