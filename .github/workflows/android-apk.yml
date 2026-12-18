@@ -1,0 +1,81 @@
+# Сборка APK «Мамалыги» в облаке GitHub Actions (Unity через game-ci).
+# Нужны секреты репозитория: UNITY_LICENSE (содержимое файла .ulf), UNITY_EMAIL, UNITY_PASSWORD.
+name: Android APK (Unity)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  core-tests:
+    name: Тесты ядра (C#, .NET 8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Тесты логики (ворота, история, экономика, финал)
+        run: dotnet run -c Release --project Tests/CoreTests
+
+  build:
+    name: Сборка APK
+    needs: core-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Проверка секретов Unity
+        env:
+          UL: ${{ secrets.UNITY_LICENSE }}
+          UE: ${{ secrets.UNITY_EMAIL }}
+          UP: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UL" ] || [ -z "$UE" ] || [ -z "$UP" ]; then
+            echo "::error::Добавьте секреты UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (Settings → Secrets and variables → Actions). См. README."
+            exit 1
+          fi
+
+      - name: Освободить место на диске (образ Unity+Android большой)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: false
+
+      - uses: actions/checkout@v4
+
+      - name: Кэш Library
+        uses: actions/cache@v4
+        with:
+          path: MamalygaUnity/Library
+          key: Library-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - name: Сборка Unity → Android
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: MamalygaUnity
+          targetPlatform: Android
+          buildMethod: Mamalyga.EditorTools.BuildAndroid.Build
+
+      - name: APK как артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: mamalyga-apk
+          path: MamalygaUnity/Builds/mamalyga.apk
+          if-no-files-found: error
+
+      - name: APK в релиз (удобно скачать на телефон)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Мамалыга — сборка ${{ github.run_number }}
+          body: Автосборка из ${{ github.sha }}. Установка — разрешить «Установку из неизвестных источников».
+          files: MamalygaUnity/Builds/mamalyga.apk
