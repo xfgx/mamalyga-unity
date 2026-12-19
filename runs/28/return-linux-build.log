@@ -1,0 +1,31 @@
+Unity Editor version:    2022.3.50f1 (c3db7f8bf9b1)
+Branch:                  2022.3/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026
+Kernel version:          7.0.0-1021-aws
+Architecture:            x86_64
+Available memory:        15700 MB
+User danyelforkj@citpksvpn.org logged in successfully
+[UnityConnect::TryLogin] Request Succeeded.
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 1773)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T02:26:21.626529Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.15.5+a2f8afb
+  Session Id:              1325c8d77a8a4e6491eda0bc9e0b7a57
+  Correlation Id:          c1889a20b49aae8a8b3f551609f1c8cd
+  External correlation Id: 1868283849724797728
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.34s, validation: 0.05s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T02:26:21.672436Z"
+[Licensing::Module] Connected to LicensingClient (PId: 1773, launch time: 0.00, total connection time: 0.39s)
+[Licensing::Client] Successfully updated the access token
+[Licensing::Module] Successfully updated the access token UGSE81gqc-...
+[Licensing::Client] Successfully processed license management request
+[Licensing::Module] Successfully returned the entitlement license
+[Licensing::Client] Successfully queried for the EntitlementGroupsDetails
+[Licensing::Client] Successfully returned ULF license with serial number : "F4-PW94-HA2J-ACJ8-UPXS-XXXX"
