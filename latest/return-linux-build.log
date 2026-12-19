@@ -11,20 +11,20 @@ User danyelforkj@citpksvpn.org logged in successfully
 [UnityConnect::TryLogin] Request Succeeded.
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
-[Licensing::Module] Successfully launched the LicensingClient (PId: 1773)
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T02:26:21.626529Z"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 1778)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T02:42:59.186624Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.15.5+a2f8afb
-  Session Id:              1325c8d77a8a4e6491eda0bc9e0b7a57
-  Correlation Id:          c1889a20b49aae8a8b3f551609f1c8cd
-  External correlation Id: 1868283849724797728
+  Session Id:              99486b880b6f40ecbcbcc2fc71c5f2d8
+  Correlation Id:          a6a027f86390d77b296e529909b9c5e0
+  External correlation Id: 7019181744023432182
   Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.34s, validation: 0.05s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T02:26:21.672436Z"
-[Licensing::Module] Connected to LicensingClient (PId: 1773, launch time: 0.00, total connection time: 0.39s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.33s, validation: 0.04s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T02:42:59.22314Z"
+[Licensing::Module] Connected to LicensingClient (PId: 1778, launch time: 0.00, total connection time: 0.36s)
 [Licensing::Client] Successfully updated the access token
-[Licensing::Module] Successfully updated the access token UGSE81gqc-...
+[Licensing::Module] Successfully updated the access token XbHzekFfeo...
 [Licensing::Client] Successfully processed license management request
 [Licensing::Module] Successfully returned the entitlement license
 [Licensing::Client] Successfully queried for the EntitlementGroupsDetails

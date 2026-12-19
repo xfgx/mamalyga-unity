@@ -12,19 +12,19 @@ User danyelforkj@citpksvpn.org logged in successfully
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
 [Licensing::Module] Successfully launched the LicensingClient (PId: 30)
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T02:25:32.755416Z"
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T02:42:17.097991Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.15.5+a2f8afb
-  Session Id:              5ef046389aa64506a1b92bb9c4fc4aca
-  Correlation Id:          244a28f890721b76f9a6ece5b48cf2bf
-  External correlation Id: 7752872775335450110
+  Session Id:              6f5e98dc813c4e3d8013d77fffb2f22f
+  Correlation Id:          3c16fa714c4292f096b3ac0782684e9a
+  External correlation Id: 9200949979756773903
   Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.27s, validation: 0.04s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T02:25:32.799007Z"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.28s, validation: 0.03s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T02:42:17.13212Z"
 [Licensing::Module] Connected to LicensingClient (PId: 30, launch time: 0.00, total connection time: 0.31s)
 [Licensing::Client] Successfully updated the access token
-[Licensing::Module] Successfully updated the access token Nm48S5pTKL...
+[Licensing::Module] Successfully updated the access token KmkDWxHd1E...
 [Licensing::Client] Successfully processed license management request
 [Licensing::Module] Successfully activated the entitlement license
 [Licensing::Client] Successfully queried for the EntitlementGroupsDetails
