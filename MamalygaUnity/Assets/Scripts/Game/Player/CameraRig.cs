@@ -49,8 +49,9 @@ namespace Mamalyga.Game
                         // для портрета — ракурс три четверти сзади-сбоку: гора уходит вверх-вдаль и помещается по высоте экрана
                         var right = Vector3.Cross(Vector3.up, sideForward).normalized;
                         var focus = sideOrigin + sideForward * (sideSpan * 0.42f) + Vector3.up * (sideHeight * 0.32f);
-                        want = sideOrigin - sideForward * 11f + right * 10f + Vector3.up * 7f; // пушка внизу слева, гора — вверх-вдаль
-                        look = Vector3.Lerp(focus, tp + Vector3.up, tp.y > sideOrigin.y + 0.5f ? 0.35f : 0f);
+                        want = sideOrigin - sideForward * 12f + right * 6f + Vector3.up * 6.5f; // пушка внизу в кадре, гора — вверх-вдаль
+                        bool flying = tp.y > sideOrigin.y + 0.5f;
+                        look = flying ? Vector3.Lerp(focus, tp + Vector3.up, 0.35f) : Vector3.Lerp(focus, sideOrigin + Vector3.up, 0.22f);
                         smooth = 0.35f; protect = false; subMode = "side"; break;
                     }
                 case CamMode.Menu:
