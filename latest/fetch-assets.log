@@ -1,0 +1,10 @@
+download page /lowpoly-hypercasual/download/eyJpZCI6NTYxMDExMSwiZXhwaXJlcy…
+got /tmp/tp-dl/hb/lowpoly-hypercasual-hypercasual-part1.zip 130290395
+download page /customizable-stickman-hypercasual/download/eyJpZCI6MzE4NTYx…
+got /tmp/tp-dl/st/Stickman Customizable Blender.zip 59574386
+got /tmp/tp-dl/cvs/Skozy_Convenience_Store_Free_Sample_v1.0.zip 444579
+download page /warehouse-essentials-40-stylized-3d-props/download/eyJpZCI6…
+got /tmp/tp-dl/wh/WarehouseEssentials_v1.0_CC0.zip 25442024
+got /tmp/tp-dl/pk/PanelkaPack.zip 181408183
+/tmp/tp-dl/blender-3.6.15-linux-x64//blender: error while loading shared libraries: libXxf86vm.so.1: cannot open shared object file: No such file or directory
+ОШИБКА в строке 56 — частичные ассеты удалены
