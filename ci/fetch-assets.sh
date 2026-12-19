@@ -8,6 +8,7 @@ OUT=MamalygaUnity/Assets/Resources/TP
 DL=${TP_DL:-/tmp/tp-dl}
 mkdir -p "$DL"
 rm -rf "$OUT"; mkdir -p "$OUT"
+trap 'echo "ОШИБКА в строке $LINENO — частичные ассеты удалены"; rm -rf "$OUT"' ERR
 itch() { # user game dir
   if ! ls "$DL/$3"/*.zip >/dev/null 2>&1; then
     for i in 1 2 3 4; do python3 ci/itch_fetch.py "$1" "$2" "$DL/$3" "${@:4}" && break; echo "повтор itch $2 через $((i*20)) с"; sleep $((i*20)); done
