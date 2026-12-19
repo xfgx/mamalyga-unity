@@ -1,0 +1,28 @@
+download page /lowpoly-hypercasual/download/eyJpZCI6NTYxMDExMSwiZXhwaXJlcy…
+got /tmp/tp-dl/hb/lowpoly-hypercasual-hypercasual-part1.zip 130290395
+download page /customizable-stickman-hypercasual/download/eyJpZCI6MzE4NTYx…
+got /tmp/tp-dl/st/Stickman Customizable Blender.zip 59574386
+got /tmp/tp-dl/cvs/Skozy_Convenience_Store_Free_Sample_v1.0.zip 444579
+download page /warehouse-essentials-40-stylized-3d-props/download/eyJpZCI6…
+got /tmp/tp-dl/wh/WarehouseEssentials_v1.0_CC0.zip 25442024
+got /tmp/tp-dl/pk/PanelkaPack.zip 181408183
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+Failed to open dir (No such file or directory): /run/user/1001/gvfs/
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+renamed 52
+exported MamalygaUnity/Assets/Resources/TP/Hero/Stickman.fbx
+Ассеты: 238 файлов, 64M

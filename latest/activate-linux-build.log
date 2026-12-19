@@ -12,19 +12,19 @@ User danyelforkj@citpksvpn.org logged in successfully
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
 [Licensing::Module] Successfully launched the LicensingClient (PId: 30)
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T01:39:21.26114Z"
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-19T01:50:22.479571Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.15.5+a2f8afb
-  Session Id:              6574467355ee489fad886edcc513e941
-  Correlation Id:          79129e63f94e190f1c6ac145c72aeb71
-  External correlation Id: 7652830964436188188
+  Session Id:              04324569a9564adca55387c4164e2304
+  Correlation Id:          e49b569e99374cbec55e1ca3d470c989
+  External correlation Id: 6100242497383566545
   Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.38s, validation: 0.06s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T01:39:21.317413Z"
-[Licensing::Module] Connected to LicensingClient (PId: 30, launch time: 0.00, total connection time: 0.44s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.33s, validation: 0.05s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-19T01:50:22.52883Z"
+[Licensing::Module] Connected to LicensingClient (PId: 30, launch time: 0.00, total connection time: 0.38s)
 [Licensing::Client] Successfully updated the access token
-[Licensing::Module] Successfully updated the access token LWL2Gqrt5I...
+[Licensing::Module] Successfully updated the access token AsrJi2a8sU...
 [Licensing::Client] Successfully processed license management request
 [Licensing::Module] Successfully activated the entitlement license
 [Licensing::Client] Successfully queried for the EntitlementGroupsDetails

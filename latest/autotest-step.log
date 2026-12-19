@@ -16,11 +16,11 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 + ls -la MamalygaUnity/Builds/linux
 + head
 total 32160
-drwxrwxrwx 3 root   root       4096 Dec 19 01:39 .
-drwxrwxrwx 3 root   root       4096 Dec 19 01:39 ..
--rwxrwxrwx 1 packer packer    14720 Dec 19 01:39 Mamalyga.x86_64
-drwxrwxrwx 5 root   root       4096 Dec 19 01:39 Mamalyga_Data
--rwxrwxrwx 1 packer packer 32900136 Dec 19 01:39 UnityPlayer.so
+drwxrwxrwx 3 root   root       4096 Dec 19 01:51 .
+drwxrwxrwx 3 root   root       4096 Dec 19 01:50 ..
+-rwxrwxrwx 1 packer packer    14720 Dec 19 01:51 Mamalyga.x86_64
+drwxrwxrwx 5 root   root       4096 Dec 19 01:51 Mamalyga_Data
+-rwxrwxrwx 1 packer packer 32900136 Dec 19 01:51 UnityPlayer.so
 ++ id -u
 ++ id -g
 + sudo chown -R 1001:1001 MamalygaUnity/Builds
@@ -46,9 +46,9 @@ Extended renderer info (GLX_MESA_query_renderer):
     Max GLES[23] profile version: 3.2
 Memory info (GL_ATI_meminfo):
     VBO free memory - total: 31 MB, largest block: 31 MB
-    VBO free aux. memory - total: 14866 MB, largest block: 14866 MB
+    VBO free aux. memory - total: 14868 MB, largest block: 14868 MB
     Texture free memory - total: 31 MB, largest block: 31 MB
-    Texture free aux. memory - total: 14866 MB, largest block: 14866 MB
+    Texture free aux. memory - total: 14868 MB, largest block: 14868 MB
 + timeout 3000 xvfb-run -a -s '-screen 0 640x1360x24' MamalygaUnity/Builds/linux/Mamalyga.x86_64 -screen-fullscreen 0 -screen-width 582 -screen-height 1280 -force-glcore -autotest -autotestOut /home/runner/work/mamalyga-unity/mamalyga-unity/logs/autotest -logFile /home/runner/work/mamalyga-unity/mamalyga-unity/logs/autotest/player.log
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-bucket-allocator-granularity=16"
@@ -119,7 +119,7 @@ report.md
 + cat logs/autotest/report.md
 # Автопрогон «Мамалыги»
 
-Экран 582×1280, Unity 2022.3.50f1, 2026-12-19 01:42:09Z
+Экран 582×1280, Unity 2022.3.50f1, 2026-12-19 01:53:08Z
 
 PASS 27 · FAIL 0
 
@@ -128,7 +128,7 @@ PASS 27 · FAIL 0
 - SHOT 02_shop · камера: menu
 - SHOT 10_start · камера: track · seed 12345 · d=6 · состояние Move
 - SHOT 11_gate_choice · камера: track · seed 12345 · d=11 · состояние Move
-- PASS левая панель дала ровно обещанный состав: 3
+- PASS левая панель дала ровно обещанный состав: 2
 - SHOT 12_gate_joined · камера: track · seed 12345 · d=34 · состояние Move
 - SHOT 13_pvz_visible_from_track · камера: track · seed 12345 · d=74 · состояние Move
 - PASS сход с трассы к ПВЗ
@@ -167,7 +167,7 @@ PASS 27 · FAIL 0
 - SHOT 30_trail15_run · камера: track · seed 777 · d=27 · состояние Move
 - SHOT 31_trail15_run_b · камера: track · seed 777 · d=30 · состояние Move
 - PASS герой виден с 15 спутниками (перекрыт в 0 из 30 проверок)
-- INFO кадр (CI, программный рендер — не телефон): медиана 61.9 мс, p95 69.4 мс, память 50 МБ, GC(0) 94
+- INFO кадр (CI, программный рендер — не телефон): медиана 53.6 мс, p95 56.8 мс, память 86 МБ, GC(0) 79
 - PASS свайп вниз — остановка
 - PASS второй свайп вниз — разворот
 - SHOT 32_turned_around · камера: track · seed 777 · d=30 · состояние Move
@@ -189,52 +189,43 @@ PASS 27 · FAIL 0
 
 ## Журнал последнего раунда
 - Seed 99. Старт: receipt_straight, ветки: BusStop, Pvz, Kiosk, шуток: 15
-- Ворота: «+3 с брифинга» / «+1 из песочницы»
+- Ворота: «+2 из шаурмичной» / «+3 свидетели»
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
 - Прошёл мимо обеих панелей
 - Герой: Move → Cannon
-- Выстрел: угол 38°, сила 90%
+- Выстрел: угол 35°, сила 97%
 - Герой: Cannon → Flight
 - Итог: 84 × 5 = 420
 + tail -60 logs/autotest/player.log
-  Overflow Count (full) 0
-[ALLOC_TEMP_JOB_ASYNC (Background)]
-  Initial Block Size 1.0 MB
-  Used Block Count 1
-  Overflow Count (too large) 0
-  Overflow Count (full) 0
-[ALLOC_GFX] Dual Thread Allocator
-  Peak main deferred allocation count 2
-    [ALLOC_BUCKET]
-      Large Block size 4.0 MB
-      Used Block count 1
-      Peak Allocated bytes 2.5 MB
-    [ALLOC_GFX_MAIN]
-      Peak usage frame count: [64.0 KB-128.0 KB]: 28 frames, [128.0 KB-256.0 KB]: 2037 frames, [1.0 MB-2.0 MB]: 1 frames, [2.0 MB-4.0 MB]: 4 frames
-      Requested Block Size 16.0 MB
-      Peak Block count 1
-      Peak Allocated memory 2.5 MB
-      Peak Large allocation bytes 0 B
     [ALLOC_GFX_THREAD]
-      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [0.5 MB-1.0 MB]: 1 frames, [1.0 MB-2.0 MB]: 2037 frames, [2.0 MB-4.0 MB]: 1 frames
+      Peak usage frame count: [256.0 KB-0.5 MB]: 31 frames, [1.0 MB-2.0 MB]: 2034 frames, [4.0 MB-8.0 MB]: 3 frames, [8.0 MB-16.0 MB]: 2 frames
       Requested Block Size 16.0 MB
       Peak Block count 1
-      Peak Allocated memory 2.4 MB
+      Peak Allocated memory 8.7 MB
       Peak Large allocation bytes 0 B
 [ALLOC_CACHEOBJECTS] Dual Thread Allocator
-  Peak main deferred allocation count 9
+  Peak main deferred allocation count 12
     [ALLOC_BUCKET]
       Large Block size 4.0 MB
       Used Block count 1
-      Peak Allocated bytes 2.5 MB
+      Peak Allocated bytes 4.0 MB
+      Failed Allocations. Bucket layout:
+        16B: 28 Subsections = 28672 buckets. Failed count: 32304
+        32B: 14 Subsections = 7168 buckets. Failed count: 5601
+        48B: 26 Subsections = 8874 buckets. Failed count: 18363
+        64B: 101 Subsections = 25856 buckets. Failed count: 11371
+        80B: 15 Subsections = 3072 buckets. Failed count: 572
+        96B: 5 Subsections = 853 buckets. Failed count: 162
+        112B: 9 Subsections = 1316 buckets. Failed count: 660
+        128B: 58 Subsections = 7424 buckets. Failed count: 14153
     [ALLOC_CACHEOBJECTS_MAIN]
-      Peak usage frame count: [0.5 MB-1.0 MB]: 2070 frames
+      Peak usage frame count: [4.0 MB-8.0 MB]: 1007 frames, [8.0 MB-16.0 MB]: 1063 frames
       Requested Block Size 4.0 MB
-      Peak Block count 1
-      Peak Allocated memory 0.8 MB
+      Peak Block count 3
+      Peak Allocated memory 9.6 MB
       Peak Large allocation bytes 0 B
     [ALLOC_CACHEOBJECTS_THREAD]
       Peak usage frame count: [32.0 KB-64.0 KB]: 2069 frames, [128.0 KB-256.0 KB]: 1 frames
@@ -247,7 +238,16 @@ PASS 27 · FAIL 0
     [ALLOC_BUCKET]
       Large Block size 4.0 MB
       Used Block count 1
-      Peak Allocated bytes 2.5 MB
+      Peak Allocated bytes 4.0 MB
+      Failed Allocations. Bucket layout:
+        16B: 28 Subsections = 28672 buckets. Failed count: 32304
+        32B: 14 Subsections = 7168 buckets. Failed count: 5601
+        48B: 26 Subsections = 8874 buckets. Failed count: 18363
+        64B: 101 Subsections = 25856 buckets. Failed count: 11371
+        80B: 15 Subsections = 3072 buckets. Failed count: 572
+        96B: 5 Subsections = 853 buckets. Failed count: 162
+        112B: 9 Subsections = 1316 buckets. Failed count: 660
+        128B: 58 Subsections = 7424 buckets. Failed count: 14153
     [ALLOC_TYPETREE_MAIN]
       Peak usage frame count: [0-1.0 KB]: 31 frames, [1.0 KB-2.0 KB]: 2039 frames
       Requested Block Size 2.0 MB
