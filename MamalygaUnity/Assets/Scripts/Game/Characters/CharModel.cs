@@ -128,7 +128,8 @@ namespace Mamalyga.Game
                     if (n.StartsWith("Face_")) r.gameObject.SetActive(n == "Face_0" || n == "Face_00");
                     else if (n.StartsWith("Hat_")) r.gameObject.SetActive(hat > 0 && n == "Hat_" + hat.ToString("00"));
                     else if (n.StartsWith("Glasses_")) r.gameObject.SetActive(glasses > 0 && n == "Glasses_" + glasses.ToString("00"));
-                    if (n == "Body" && tex != null) { var m = r.material; m.mainTexture = tex; m.color = Color.white; }
+                    if (tex != null && (n == "Body" || n.StartsWith("Face_")))
+                        foreach (var m in r.materials) if (m.name.StartsWith("Stickman")) { m.mainTexture = tex; m.color = Color.white; }
                 }
                 return;
             }

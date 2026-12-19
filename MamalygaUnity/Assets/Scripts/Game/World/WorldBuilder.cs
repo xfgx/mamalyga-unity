@@ -38,8 +38,8 @@ namespace Mamalyga.Game
                 if (t == null) return;
                 if (_laneAxis < 0) _laneAxis = LaneAxis(t);
                 if (_laneAxis == 0) t.transform.rotation = rot * Quaternion.Euler(0, 90, 0);
-                float k = width / 12f; t.transform.localScale = new Vector3(t.transform.localScale.x * k, t.transform.localScale.y * k, t.transform.localScale.z * (seg / 12f));
-                if (_laneAxis == 0) t.transform.localScale = new Vector3(t.transform.localScale.x * (seg / 12f) / k, t.transform.localScale.y, t.transform.localScale.z * k / (seg / 12f));
+                float k = width / 12f, kl = seg / 12f;
+                t.transform.localScale = _laneAxis == 0 ? new Vector3(kl, k, k) : new Vector3(k, k, kl);
             }
         }
         /// <summary>По какой оси модели идёт асфальт: подсетка с материалом c_56607E длиннее вдоль дороги (12 м против 7.5 м).</summary>

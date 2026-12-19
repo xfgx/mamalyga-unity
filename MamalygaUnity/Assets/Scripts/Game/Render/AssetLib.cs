@@ -18,12 +18,15 @@ namespace Mamalyga.Game
         public static Texture2D Tex(string path) => Load<Texture2D>("TP/" + path);
         public static bool Has(string path) => Model(path) != null;
 
-        /// <summary>Ставит модель так, чтобы её габарит лёг в мир: низ на pos.y, центр по горизонтали в pos (если center).</summary>
+        /// <summary>Ставит модель в обёртку (pos, rot, scale): собственный поворот корня FBX (перевод осей Blender → Unity) сохраняется,
+        /// а неравномерный масштаб обёртки идёт по осям мира. center — низ габарита на pos.y, центр по горизонтали в pos.</summary>
         public static GameObject Spawn(string path, Transform parent, Vector3 pos, Quaternion rot, float scale = 1f, bool center = false, string name = null)
         {
             var p = Model(path); if (p == null) return null;
-            var g = Object.Instantiate(p, parent); g.name = name ?? p.name;
-            g.transform.SetPositionAndRotation(pos, rot); g.transform.localScale = p.transform.localScale * scale;
+            var g = new GameObject(name ?? p.name); g.transform.SetParent(parent, false);
+            g.transform.SetPositionAndRotation(pos, rot); g.transform.localScale = Vector3.one * scale;
+            var m = Object.Instantiate(p, g.transform, false); m.name = p.name;
+            m.transform.localPosition = p.transform.localPosition; m.transform.localRotation = p.transform.localRotation; m.transform.localScale = p.transform.localScale;
             foreach (var r in g.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("UCX_")) r.enabled = false;
             if (center)
             {
