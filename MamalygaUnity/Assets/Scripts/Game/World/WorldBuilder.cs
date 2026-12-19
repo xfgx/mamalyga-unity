@@ -176,8 +176,9 @@ namespace Mamalyga.Game
             for (float z = -10f; z <= 10f; z += 10f)
             {
                 var lp = P(-6.2f, 0, z);
-                var lamp = AssetLib.Spawn("Props/hb/street_lamp_runner", root, lp, Quaternion.LookRotation(-Ro), 0.7f, true, "Lamp");
-                if (lamp != null) { foreach (var lr in lamp.GetComponentsInChildren<Renderer>()) CameraRig.AddSoftOccluder(lr, 0.4f); continue; }
+                // фонарь Hornbill — за бордюром, чтобы не стоять на пути и не лезть в камеру
+                var lamp = AssetLib.Spawn("Props/hb/street_lamp_runner", root, P(-9.7f, 0, z), Quaternion.LookRotation(Ro), 0.6f, true, "Lamp");
+                if (lamp != null) { foreach (var lr in lamp.GetComponentsInChildren<Renderer>()) CameraRig.AddSoftOccluder(lr, 1.8f); continue; }
                 MeshKit.Part(root, Shape.CylS, metal, lp + Vector3.up * 1.7f, new Vector3(0.1f, 3.4f, 0.1f));
                 var globe = MeshKit.Part(root, Shape.SphereS, Mats.Get(Mats.Hex(0xFFF6D8), 0.2f, 0.6f), lp + Vector3.up * 3.45f, new Vector3(0.36f, 0.24f, 0.36f));
                 CameraRig.AddSoftOccluder(globe.GetComponent<Renderer>(), 0.2f);
