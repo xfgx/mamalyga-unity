@@ -59,6 +59,8 @@ jobs:
         run: |
           mkdir -p logs
           set -o pipefail
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libxrender1 libxext6 libegl1 > /dev/null || true
           bash ci/fetch-assets.sh 2>&1 | tee logs/fetch-assets.log
       - uses: actions/cache@v4
         with:
@@ -112,6 +114,8 @@ jobs:
         run: |
           mkdir -p logs
           set -o pipefail
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libxrender1 libxext6 libegl1 > /dev/null || true
           bash ci/fetch-assets.sh 2>&1 | tee logs/fetch-assets.log
       - uses: actions/cache@v4
         with:
