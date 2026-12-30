@@ -5,7 +5,7 @@ Shader "Mama/Ui"
     Properties { _Color ("Color", Color) = (1,1,1,1) }
     SubShader
     {
-        Tags { "RenderType"="Transparent" "Queue"="Transparent" "IgnoreProjector"="True" }
+        Tags { "RenderType"="Transparent" "Queue"="Transparent" "IgnoreProjector"="True" "DisableBatching"="True" } // склейка мелких сеток нормализует нормали, а в них размер панели: без запрета панели сжимаются в точку
         ZWrite Off ZTest Always Cull Off Blend SrcAlpha OneMinusSrcAlpha
         Pass
         {

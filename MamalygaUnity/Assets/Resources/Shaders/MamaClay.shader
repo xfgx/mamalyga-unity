@@ -19,7 +19,7 @@ Shader "Mama/Clay"
     ENDCG
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="Geometry" }
+        Tags { "RenderType"="Opaque" "Queue"="Geometry" "DisableBatching"="True" } // рисунок материала считается от исходной точки вершины, а в склеенной пачке её уже нет
         Pass
         {
             Tags { "LightMode"="ForwardBase" }
