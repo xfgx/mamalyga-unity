@@ -72,10 +72,15 @@ namespace Mamalyga.Game
             var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.localPosition = pos;
             if (mesh != null)
             {
-                g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
-                r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = true;
+                Slots.Seen(g, mesh); var more = Slots.Of(mesh); int k = 0; bool see = more != null && mat == ClaySee; if (more != null && mesh.vertexCount == 0) { mesh = more[0].mesh; mat = Slots.Mat(more[0].tex, see); shadows &= more[0].tex != Slots.Glass; k = 1; }
+                Show(g, mesh, mat, shadows); if (more != null) for (; k < more.Count; k++) { var c = new GameObject("art"); c.transform.SetParent(g.transform, false); Show(c, more[k].mesh, Slots.Mat(more[k].tex, see), shadows && more[k].tex != Slots.Glass); }
             }
             return g;
+        }
+        static void Show(GameObject g, Mesh mesh, Material mat, bool shadows)
+        {
+            g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
+            r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = true;
         }
         public static void Layer(GameObject g, int layer) { g.layer = layer; foreach (Transform t in g.transform) Layer(t.gameObject, layer); }
 
@@ -110,6 +115,9 @@ namespace Mamalyga.Game
         public int Raw(Vector3 p, Vector3 n, Color c) { V.Add(p); N.Add(n); C.Add(Dye(c)); U.Add(new Vector4(0, Glow, (int)_tx, _tile)); return V.Count - 1; }
         public MeshB At(Vector3 p, Quaternion r = default, float s = 1) { _p = p; _r = r.x == 0 && r.y == 0 && r.z == 0 && r.w == 0 ? Quaternion.identity : r; _s = s; return this; }
         public MeshB Reset() => At(Vector3.zero);
+        // готовые модели: на каждую картинку своя сетка с развёрткой, см. Slots
+        public Dictionary<int, MeshB> Own; public List<Vector2> W; public bool Any => T.Count > 0 || Own != null; public Vector3 Place(Vector3 p) => _p + _r * (p * _s); public Vector3 Turn(Vector3 n) => _r * n;
+        public MeshB Layer(int tex) { if (Own == null) Own = new Dictionary<int, MeshB>(); if (!Own.TryGetValue(tex, out var b)) Own[tex] = b = new MeshB { W = tex >= 0 ? new List<Vector2>() : null, Cuts = null }; return b; }
         int Add(Vector3 p, Vector3 n, Color c)
         {
             var w = _p + _r * (p * _s); V.Add(w); N.Add(_r * n); C.Add(Dye(c)); U.Add(new Vector4(Fix ? -1 : Bob > 0 ? Mathf.Max(0, w.y - BobBase) * Bob : 0, Glow, (int)_tx, _tile)); return V.Count - 1;
@@ -239,14 +247,14 @@ namespace Mamalyga.Game
         {
             int b = V.Count; V.Add(new Vector3(x0, y0, 0)); V.Add(new Vector3(x0, y1, 0)); V.Add(new Vector3(x1, y1, 0)); V.Add(new Vector3(x1, y0, 0)); U.Add(uv0); U.Add(new Vector2(uv0.x, uv1.y)); U.Add(uv1); U.Add(new Vector2(uv1.x, uv0.y)); for (int q = 0; q < 4; q++) { N.Add(Vector3.back); C.Add(c); } T.Add(b); T.Add(b + 1); T.Add(b + 2); T.Add(b); T.Add(b + 2); T.Add(b + 3); return this;
         }
-        public Mesh ToMesh(string name) { var m = new Mesh { name = name }; Fill(m); return m; }
+        public Mesh ToMesh(string name) { var m = new Mesh { name = name }; Fill(m); if (Own != null) Slots.Bind(m, Own, name); if (Slots.Recording && Cuts != null && Cuts.Count > 0) Slots.CutsOf[m.GetInstanceID()] = Cuts; return m; }
         public void Fill(Mesh m)
         {
 #if PREVIEW
             m.Cuts = Cuts;
 #endif
             m.Clear(); if (V.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            m.SetVertices(V); m.SetNormals(N); m.SetColors(C); m.SetUVs(0, U); m.SetTriangles(T, 0); m.RecalculateBounds();
+            m.SetVertices(V); m.SetNormals(N); m.SetColors(C); m.SetUVs(0, U); if (W != null) m.uv2 = W.ToArray(); m.SetTriangles(T, 0); m.RecalculateBounds();
         }
     }
 }

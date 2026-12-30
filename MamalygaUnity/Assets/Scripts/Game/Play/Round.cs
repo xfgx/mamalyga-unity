@@ -26,7 +26,7 @@ namespace Mamalyga.Game
                 {
                     case ItemKind.Gates: _gates.Add(new GateView(_root, it)); break; case ItemKind.Red: _reds.Add(new RedView(_root, it, St.Power, plan, R)); break; case ItemKind.Spinner: _spins.Add(new SpinnerView(_root, it)); break; case ItemKind.Hang: case ItemKind.Bridge: _gaps.Add(it); break;
                     case ItemKind.Coins: foreach (var p in CoinView.Lay(it, plan.Gravity)) AddCoin(p); break; case ItemKind.Cannon: Cannon = new Cannon(this, it.Z); break;
-                    case ItemKind.Exit: { var g = Gig.Make(this, it); Gigs.Add(g); if (g is PvzGig) Gigs.Add(new BeerGig(this, it, true)); break; }
+                    case ItemKind.Exit: { var g = Gig.Make(this, it); Gigs.Add(g); if (g is PvzGig) Gigs.Add(Gig.Make(this, it, true)); break; }
                     default: { var o = Obst.Make(this, it); if (o != null) _obs.Add(o); break; }
                 }
             foreach (var g in Gigs) if (!g.Beside) Trail(g);
@@ -36,8 +36,8 @@ namespace Mamalyga.Game
         /// <summary>Приглашение вместо стрелок: дорожка мамалыги плавно уходит с полосы на мостки и повисает дугой до самого двора.</summary>
         void Trail(Gig g) { var e = g.E; float s = e.Side; for (int i = 0; i < 6; i++) { float k = i / 5f; AddCoin(new Vector3(s * Mathf.Lerp(1.0f, Track.W + 0.45f, k * k * (3 - 2 * k)), 0, e.Z - 4.6f + i * 1.7f)); } var a = new Vector3(s * (Track.W + 0.45f), 0, e.Z + 4); var b = g.Landing; for (int i = 1; i <= 5; i++) { float t = i / 6.2f; var p = Vector3.Lerp(a, b, t); p.y = Mathf.Lerp(0, b.y, t) + 4 * 2.3f * t * (1 - t); AddCoin(p); } }
         public CoinView AddCoin(Vector3 p) { var c = new CoinView(_coinRoot, p, Plan.Law == Law.Gold ? 1.35f : 1); _coins.Add(c); return c; }
-        public void Dress(int skin) { var d = SkinCatalog.All[skin]; Hero.Dress(d); if (_hat) Object.Destroy(_hat); _hat = Hats.Make(Hero, d.Hat); }
-        public void Destroy() { Seq.Clear(); Hud.Destroy(); Adhd.Destroy(); Fx.Clear(); Clock.Reset(); Kit.Bend(0, 0, 0); Object.Destroy(_root.gameObject); }
+        public void Dress(int skin) { var d = SkinCatalog.All[skin]; Hero.Dress(d); if (_hat) Object.Destroy(_hat); _hat = Hats.Own(Hero, d.Hat, d.Id); }
+        public void Destroy() { Seq.Clear(); Hud.Destroy(); Adhd.Destroy(); Fx.Clear(); Clock.Reset(); Kit.Bend(0, 0, 0); Object.Destroy(_root.gameObject); Slots.Sweep(); }
 
         public string Music => Plan.Law == Law.Disco ? "dance" : Plan.District == District.Village || Plan.District == District.Market ? "music_village" : Plan.District == District.Night || Plan.District == District.Space ? "music_night" : "music";
         public void Begin() { State = Mode.Run; _yaw = 180; _relT = -1.8f; Hud.Show(true); Hud.Gest(Gesture.Hold, 0); Hero.Play(Clip.Run, 0.12f); Speed = 5; Hud.Say("start", 2); Hero.Punch(3); Sfx.Play("whoosh", 0.7f); Hud.Title(LevelGenerator.Name(Plan.District), LevelGenerator.Name(Plan.Law)); App.Give(Feat.Step); Sfx.Track(Music); if (_lads.Count > 0) App.Give(Feat.Crew); }
@@ -117,7 +117,7 @@ namespace Mamalyga.Game
         // ================================================================= пацаны рядом: каждый один раз заступится
         sealed class Lad { public Body B; public Vector3 P, V; public bool Off; public float T, Yaw; }
         LevelItem _hang; readonly List<Lad> _lads = new List<Lad>(); static readonly int[] LadBody = { 0xFFC9A3, 0xF0B48A, 0xFFD9BC }, LadShirt = { 0x35C977, 0xFFC62E, 0xF2F2F2 }, LadShorts = { 0x22315F, 0x22315F, 0x2F5BE8 }; public int Lads { get { int n = 0; foreach (var l in _lads) if (!l.Off) n++; return n; } }
-        public static Body MakeLad(Transform root, int i, float scale = 1) { var b = new Body(root, Palette.Hex(LadBody[i % 3]), 1); b.Wear(LadShirt[i % 3], LadShorts[i % 3]); Kit.Obj("face", b.HeadT, Face.Plain(2), Kit.Clay, Vector3.zero, false); Hats.Make(b, i % 3 == 0 ? Hat.Cap : i % 3 == 1 ? Hat.Bucket : Hat.Ushanka); b.Scale = scale; return b; }
+        public static Body MakeLad(Transform root, int i, float scale = 1) { var b = new Body(root, Palette.Hex(LadBody[i % 3]), 1); if (!b.Costume("lad" + (i % 3 + 1))) b.Wear(LadShirt[i % 3], LadShorts[i % 3]); Kit.Obj("face", b.HeadT, Face.Plain(2), Kit.Clay, Vector3.zero, false); Hats.Own(b, i % 3 == 0 ? Hat.Cap : i % 3 == 1 ? Hat.Bucket : Hat.Ushanka, "lad" + (i % 3 + 1)); b.Scale = scale; return b; }
         public void AddLad() { int n = Lads; if (n >= 4) return; var l = new Lad { B = MakeLad(_root, _lads.Count, 0.92f), P = new Vector3(X, 0, Z - 3) }; l.B.Play(Clip.Run, 0); _lads.Add(l); }
         void LadsTick(float dt)
         {

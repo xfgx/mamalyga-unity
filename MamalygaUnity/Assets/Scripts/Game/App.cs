@@ -28,8 +28,10 @@ namespace Mamalyga.Game
         void Language() { var l = Application.systemLanguage; Loc.En = Save.lang == "en" || Save.lang == "" && l != SystemLanguage.Russian && l != SystemLanguage.Ukrainian && l != SystemLanguage.Belarusian; }
 
         /// <summary>Один кадр. Порядок: время → ввод → интерфейс → игра → камера.</summary>
+        int _trash;
         public void Step(float raw)
         {
+            if (_trash > 0 && --_trash == 0) Resources.UnloadUnusedAssets(); // сетки прошлого уровня
             Clock.Tick(raw); Bot?.Tick(); Touch1.Tick(); if (Ui.Fit() && Round != null && Round.State == Mode.Ready && !_begun) BuildMenu(_tab);
             if (Phone.Over(Touch1.Start) && (Touch1.Held || Touch1.Up)) { Phone.Press(Touch1.Down, Touch1.Up); Touch1.Mute(); } else if ((Touch1.Down || Touch1.Up) && Ui.Press(Touch1.Pos, Touch1.Down, Touch1.Up, _pause ? _pause : _set)) Touch1.Eat(); Phone.Tick(); Player.Tick(); Ui.Tick(); Tween.Tick(); Sfx.Tick(); Cam.Lift = Round != null && Round.State == Mode.Ready ? 0 : 20 * (Phone.Rise + (Phone.Rise > 0 ? 60 : 0)) / Ui.H; Shader.SetGlobalFloat("_Beat", Sfx.Beat); Kit.SkyTick();
             if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); Bars(Round.Cine && !Round.Adhd.Showing); Cam.Sway = Round.State == Mode.Gig || Round.State == Mode.Hang ? 1 : Round.State == Mode.Roam ? 0.45f : 0.25f; } _box?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
@@ -41,7 +43,7 @@ namespace Mamalyga.Game
         /// <summary>Построить уровень; go — сразу бежать, без меню.</summary>
         public void NewRound(bool go = false)
         {
-            if (Menu != null) { Menu.Destroy(); Menu = null; } Round?.Destroy(); if (_result) { Ui.Destroy(_result); _result = null; } Tween.Clear(); _begun = false; Fade = 0; Clock.Reset(); Sfx.MusicRate = 1; Round = new Round(this, LevelGenerator.Make(Save.level, Save.seed + Save.level * 17)); if (go) { _tab = Tab.Home; Start_(); } else { Sfx.Track("music"); BuildMenu(_tab); }
+            if (Menu != null) { Menu.Destroy(); Menu = null; } Round?.Destroy(); if (_result) { Ui.Destroy(_result); _result = null; } Tween.Clear(); _begun = false; Fade = 0; Clock.Reset(); Sfx.MusicRate = 1; _trash = 2; Round = new Round(this, LevelGenerator.Make(Save.level, Save.seed + Save.level * 17)); if (go) { _tab = Tab.Home; Start_(); } else { Sfx.Track("music"); BuildMenu(_tab); }
         }
         public void Begin() { if (_begun || Round.State != Mode.Ready || Busy) return; if (Menu != null) { Menu.Close(); Menu = null; } Round.Dress(Save.skin); Start_(); }
         void Start_() { _begun = true; Save.runs++; Round.Begin(); }

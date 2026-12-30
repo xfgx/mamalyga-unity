@@ -42,7 +42,7 @@ MamalygaUnity/                  проект Unity (открывать эту п
   Assets/Plugins/Android/       манифест: разрешение на музыку телефона
 Tests/CoreTests/                тесты правил (.NET 8)
 Tests/UnityTypeCheck/           быстрая проверка типов по сборкам UnityEngine
-Tools/assets/                   генераторы героя, шрифта, звуков и сцены Blender (Python)
+Tools/assets/                   генераторы героя, шрифта, звуков и сцены Blender (Python); import_art.py вставляет готовые модели, скины и движения
 Tools/Preview/                  предпросмотр без Unity: та же игра, кадры рисует Chromium
 Docs/art/                       для художника: сцена Blender с героем и 19 скинами, их фото (skins/), промпт (PROMPT.txt), развёртка
 ```

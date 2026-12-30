@@ -19,7 +19,7 @@ namespace Mamalyga.Game
             if (_all) return; using (var r = new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Data/tex").bytes)))
             {
                 int n = r.ReadInt32(), s = r.ReadInt32(); _all = new Texture2DArray(s, s, n, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
-                for (int i = 0; i < n; i++) { var t = Picture(r.ReadBytes(r.ReadInt32()), false, true); _all.SetPixels32(t.GetPixels32(), i, 0); UnityEngine.Object.Destroy(t); } _all.Apply(true, true);
+                for (int i = 0; i < n; i++) { var b = r.ReadBytes(r.ReadInt32()); var own = Resources.Load<TextAsset>("Art/fabric_" + (i + 1)); /* перерисованный материал */ var t = Picture(own ? own.bytes : b, false, true); _all.SetPixels32(t.GetPixels32(), i, 0); UnityEngine.Object.Destroy(t); } _all.Apply(true, true);
             }
             Shader.SetGlobalTexture("_Tex", _all);
         }

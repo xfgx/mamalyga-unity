@@ -14,7 +14,7 @@ namespace Mamalyga.Game
 
         public Track(Transform root, LevelPlan plan)
         {
-            _root = root; _p = plan; _r = new Rng(plan.Seed * 7 + plan.Number); foreach (var i in plan.Items) if (i.Kind == ItemKind.Exit) Exits.Add(i);
+            _root = root; _p = plan; Slots.Tint = Q(0xFFFFFF); _r = new Rng(plan.Seed * 7 + plan.Number); foreach (var i in plan.Items) if (i.Kind == ItemKind.Exit) Exits.Add(i);
             Road(); for (float z = -70; z < plan.Length + 90; z += 40) Town(z);
         }
         static Color T(float t) => Kit.Tone(t);
@@ -64,9 +64,15 @@ namespace Mamalyga.Game
 for (float z = Mathf.Ceil(z0 / 6.6f) * 6.6f; z < z1 - 0.3f; z += 6.6f) { Bits.Bar(m, new Vector3(x + face * 0.06f, (y0 + y1) * 0.5f - 0.12f, z), new Vector3(0.24f, y1 - y0 - 0.2f, 0.66f), Bits.K(c, 0.92f)); Bits.Bar(m, new Vector3(x + face * 0.10f, y0 + 0.22f, z), new Vector3(0.36f, 0.44f, 0.86f), Bits.K(c, 0.72f)); }
             m.Mat(Tx.None);
         }
+        /// <summary>Дорога художника: куски по 12 м, слегка растянутые под длину; бордюр у съездов опущен.</summary>
+        bool Art(MeshB m, float z0, float z1)
+        {
+            string id = "road_" + D.ToString().ToLowerInvariant(); if (!Slots.Has(id)) return false; int n = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / 12)); float l = (z1 - z0) / n; for (int i = 0; i < n; i++) Slots.Put(m, id, new Vector3(0, 0, z0 + i * l), 0, new Vector3(1, 1, l / 12), 0, true);
+            void Low(MeshB b) { for (int i = 0; i < b.V.Count; i++) { var v = b.V[i]; if (v.y > -0.02f && Mathf.Abs(v.x) > W - 0.4f) foreach (var e in Exits) if (v.x * e.Side > 0 && v.z > e.Z - 0.05f && v.z < e.Z + e.Len + 0.05f) { v.y = -0.02f; b.V[i] = v; } } } Low(m); if (m.Own != null) foreach (var b in m.Own.Values) Low(b); return true;
+        }
         void Piece(float z0, float z1, bool capA, bool capB)
         {
-            var m = new MeshB(); Surface(m, z0, z1); m.Mat(Tx.None); m.Glow = 0; for (int s = -1; s <= 1; s += 2)
+            var m = new MeshB(); bool art = Art(m, z0, z1); if (!art) Surface(m, z0, z1); m.Mat(Tx.None); m.Glow = 0; for (int s = -1; s <= 1 && !art; s += 2)
             {
                 Bank(m, s * W, GY, 0, z0, z1, s); float e0 = z0; foreach (var e in Exits) if (e.Side == s && e.Z < z1 && e.Z + e.Len > e0) { Curb(m, s, e0, Mathf.Min(z1, e.Z)); e0 = e.Z + e.Len; } Curb(m, s, e0, z1);
             }

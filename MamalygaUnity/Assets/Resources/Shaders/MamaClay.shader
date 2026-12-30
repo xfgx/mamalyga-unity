@@ -2,7 +2,7 @@
 // Цвет вершины: a = 0 — тон палитры (r: 0 тёмный … 1 светлый), a = 1 — собственный цвет предмета.
 // uv.x — насколько вершина подпрыгивает в такт музыке (−1 — вершину не красит _Color), uv.y — самосвечение.
 // uv.z — слой фактуры из _Tex (0 — гладко), uv.w — повторов на метр (минус — рисунок поперёк). Развёртки нет: рисунок ложится по той грани, куда смотрит нормаль.
-// SKIN_ON — тело и одежда героя: uv2 — развёртка из Blender, _Ov — рисунок поверх цвета, _Det — слой ткани и частота.
+// SKIN_ON — тело и одежда героя: uv2 — развёртка из Blender, _Ov — рисунок поверх цвета, _Det — слой ткани и частота; для готовых моделей (Slots) _Det.z = 1 — картинка умножается на цвет вершины, _Det.w = 1 — прозрачное вырезается.
 Shader "Mama/Clay"
 {
     Properties { _Color ("Color", Color) = (1,1,1,1) _Gloss ("Gloss", Float) = 0.12 _Flash ("Flash", Float) = 0 _Ov ("Overlay", 2D) = "black" {} _Det ("Detail", Vector) = (0,1,0,0) }
@@ -27,7 +27,8 @@ Shader "Mama/Clay"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase nolightmap nodynlightmap novertexlight
-            #pragma multi_compile_local _ SEE_ON SKIN_ON
+            #pragma multi_compile_local _ SEE_ON
+            #pragma multi_compile_local _ SKIN_ON
             #pragma require 2darray
             UNITY_DECLARE_TEX2DARRAY(_Tex); sampler2D _Ov; float4 _Det;
             #ifdef SEE_ON
@@ -67,7 +68,7 @@ Shader "Mama/Clay"
                 fixed3 ramp = t < 0.5 ? lerp(_PalDark.rgb, _PalMid.rgb, t * 2) : lerp(_PalMid.rgb, _PalLight.rgb, t * 2 - 1);
                 fixed3 alb = i.vc.rgb;
                 #ifdef SKIN_ON
-                fixed4 ov = tex2D(_Ov, i.uv2); alb = lerp(alb, ov.rgb, ov.a);
+                fixed4 ov = tex2D(_Ov, i.uv2); if (_Det.w > 0) { clip(ov.a - 0.5); ov.a = 1; } alb = lerp(alb, ov.rgb * lerp(fixed3(1,1,1), i.vc.rgb, _Det.z), ov.a);
                 #endif
                 alb *= tex;
                 fixed3 own = alb * lerp(fixed3(0.50, 0.60, 0.86), fixed3(1.06, 1.06, 1.06), L);
@@ -89,9 +90,17 @@ Shader "Mama/Clay"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_shadowcaster
-            struct v2f { V2F_SHADOW_CASTER; };
-            v2f vert (appdata v) { v2f o; v.vertex.y += max(0, v.uv.x) * _Beat; Bend(v.vertex); TRANSFER_SHADOW_CASTER_NORMALOFFSET(o) return o; }
-            float4 frag (v2f i) : SV_Target { SHADOW_CASTER_FRAGMENT(i) }
+            #pragma multi_compile_local _ SKIN_ON
+            sampler2D _Ov; float4 _Det;
+            struct v2f { V2F_SHADOW_CASTER; float2 uv2 : TEXCOORD1; };
+            v2f vert (appdata v) { v2f o; v.vertex.y += max(0, v.uv.x) * _Beat; Bend(v.vertex); o.uv2 = v.uv2; TRANSFER_SHADOW_CASTER_NORMALOFFSET(o) return o; }
+            float4 frag (v2f i) : SV_Target
+            {
+                #ifdef SKIN_ON
+                if (_Det.w > 0) clip(tex2D(_Ov, i.uv2).a - 0.5);
+                #endif
+                SHADOW_CASTER_FRAGMENT(i)
+            }
             ENDCG
         }
     }

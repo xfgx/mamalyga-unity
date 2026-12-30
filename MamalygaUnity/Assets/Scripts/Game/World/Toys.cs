@@ -9,7 +9,8 @@ namespace Mamalyga.Game
     public static class Toys
     {
         static readonly Dictionary<string, Mesh> M = new Dictionary<string, Mesh>();
-        static Mesh Get(string k, Action<MeshB> f) { if (M.TryGetValue(k, out var m) && m) return m; var b = new MeshB(); f(b); return M[k] = b.ToMesh(k); }
+        static readonly Dictionary<string, string> Ids = new Dictionary<string, string> { { "pigeon", "pigeon" }, { "pigeonlite", "pigeon_lite" }, { "wing-1", "pigeon_wing_l" }, { "wing1", "pigeon_wing_r" }, { "baton", "baton" }, { "lootfish", "fish" }, { "lootboot", "boot" }, { "gunbase", "cannon_base" }, { "gunbarrel", "cannon_barrel" }, { "kickmark", "kick_mark" }, { "bigleg", "giant_leg" }, { "zone", "landing_zone" }, { "statue", "statue" }, { "ufo", "ufo" }, { "jumphouse", "jumping_house" }, { "gateposts", "gate_posts" } };
+        static Mesh Get(string k, Action<MeshB> f) { if (M.TryGetValue(k, out var m) && m) return m; if ((Ids.TryGetValue(k, out var id) || k.StartsWith("balloon", StringComparison.Ordinal) && (id = "balloon") != null) && Slots.Has(id)) return M[k] = Slots.Solo(id); var b = new MeshB(); f(b); return M[k] = b.ToMesh(k); }
         static readonly Color Steel = C(0x59646F), Dark = C(0x2B313A), Chrome = C(0xC9D1DA), White = C(0xF6F7F8), Yel = C(0xF4C12E), Red = C(0xCC2F38);
         static Vector2 V2(float x, float y) => new Vector2(x, y);
 

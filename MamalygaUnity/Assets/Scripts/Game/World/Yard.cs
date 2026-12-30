@@ -34,8 +34,8 @@ namespace Mamalyga.Game
         static Mesh Halo { get { if (_halo) return _halo; var m = new MeshB(); m.Glow = 1; m.Torus(Vector3.zero, 0.86f, 0.022f, Palette.Hex(0xFFE7A6), 34, 6); return _halo = m.ToMesh("halo"); } }
         void Tramp(float x, float z)
         {
-            var t = new Toy { Kind = K.Tramp, p = new Vector3(x, Track.GY, z), r = 1.35f }; t.tr = new GameObject("tramp").transform; t.tr.SetParent(_root, false); t.tr.localPosition = t.p; t.tr.localScale = Vector3.one * 1.3f; Kit.Obj("frame", t.tr, Pad.Frame, Kit.Clay); t.kids = new[] { Kit.Obj("net", t.tr, Pad.Net, Kit.Clay, new Vector3(0, 0.28f, 0)).transform, null };
-            t.kids[1] = Kit.Obj("halo", t.tr, Halo, Kit.Clay, new Vector3(0, 0.4f, 0), false).transform; _toys.Add(t);
+            var t = new Toy { Kind = K.Tramp, p = new Vector3(x, Track.GY, z), r = 1.35f }; t.tr = new GameObject("tramp").transform; t.tr.SetParent(_root, false); t.tr.localPosition = t.p; t.tr.localScale = Vector3.one * 1.3f; Slots.Begin("trampoline"); Kit.Obj("frame", t.tr, Pad.Frame, Kit.Clay); t.kids = new[] { Kit.Obj("net", t.tr, Pad.Net, Kit.Clay, new Vector3(0, 0.28f, 0)).transform, null };
+            Slots.End("trampoline", t.p); t.kids[1] = Kit.Obj("halo", t.tr, Halo, Kit.Clay, new Vector3(0, 0.4f, 0), false).transform; _toys.Add(t);
         }
 
         public void Tick()

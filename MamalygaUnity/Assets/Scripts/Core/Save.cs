@@ -47,7 +47,7 @@ namespace Mamalyga.Core
 
     public enum Hat { None, Crown, Cone, Chef, Cap, Corn, Antenna, Pigeon, Pot, Halo, Bucket, Party, Ushanka, Mama, Scarf, Box, Shades }
     /// <summary>Скин — цвет тела, одежда и вещь на голове. Цвет −1 — без этой вещи.</summary>
-    public sealed class SkinDef { public Tx Name, About, Back; public int Body, Shirt, Shorts, Shoes, Price; public Hat Hat; }
+    public sealed class SkinDef { public string Id; public Tx Name, About, Back; public int Body, Shirt, Shorts, Shoes, Price; public Hat Hat; }
     public static class SkinCatalog
     {
         static SkinDef S(string ru, string en, string aRu, string aEn, int price, int body, int shirt, int shorts, int shoes, Hat h, Tx back = default) => new SkinDef { Back = back, Name = new Tx(ru, en), About = new Tx(aRu, aEn), Price = price, Body = body, Shirt = shirt, Shorts = shorts, Shoes = shoes, Hat = h };
@@ -73,6 +73,8 @@ namespace Mamalyga.Core
             S("Казан", "Cauldron", "полный", "full", 4300, 0x4A5878, -1, 0x2B3354, 0xE09A2B, Hat.Pot),
             S("Царь", "The King", "донатил только мамалыгой", "paid in mamalyga only", 5500, 0x8E4DFF, 0xE0283C, 0xFFFFFF, 0xFFC62E, Hat.Crown, new Tx("№1", "№1")),
         };
+        /// <summary>Имена персонажей в наборе для художника, в том же порядке.</summary>
+        static readonly string[] Ids = "regular courier customer local pigeon mamalyga cone gardener chef corn winter grandma martian influencer parcel birthday saint cauldron king".Split(' '); static SkinCatalog() { for (int i = 0; i < All.Length; i++) All[i].Id = Ids[i]; }
     }
 
     /// <summary>Достижения: за всё подряд. Смысла столько же, сколько в жизни.</summary>

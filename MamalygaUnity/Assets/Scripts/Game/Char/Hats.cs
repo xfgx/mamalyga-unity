@@ -10,6 +10,8 @@ namespace Mamalyga.Game
         static GameObject Attach(Body b, MeshB m, string n) { var g = Kit.Obj(n, b.HeadT, m.ToMesh(n), Kit.Clay); return g; }
 
         public static bool ShowsHair(Hat h) => h == Hat.None || h == Hat.Halo || h == Hat.Shades || h == Hat.Pigeon || h == Hat.Antenna;
+        /// <summary>Своя шапка персонажа: у готового скина — его собственная, если она отдельной частью.</summary>
+        public static GameObject Own(Body b, Hat h, string id) { if (!b.Suited) return Make(b, h); var m = Slots.SkinHat(id); return m ? Kit.Obj("hat", b.HeadT, m, Kit.Clay, Vector3.zero) : null; }
         public static GameObject Glasses(Body b)
         {
             var m = new MeshB(); for (int s = -1; s <= 1; s += 2) { m.At(new Vector3(s * 0.115f, 0.30f, 0.262f), Quaternion.Euler(0, s * 22, 0)); m.Box(Vector3.zero, new Vector3(0.20f, 0.135f, 0.035f), 0.017f, Dark); m.Box(new Vector3(-0.04f, 0.03f, 0.019f), new Vector3(0.06f, 0.02f, 0.004f), 0, Palette.Hex(0x7FA6E8)); m.At(new Vector3(s * 0.262f, 0.315f, 0.115f), Quaternion.Euler(0, s * -20, 0)); m.Box(Vector3.zero, new Vector3(0.022f, 0.035f, 0.26f), 0.01f, Dark); }

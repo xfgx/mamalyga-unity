@@ -11,6 +11,7 @@ namespace Mamalyga.Game
         static Dictionary<string, Mesh> _m;
         public static Mesh Get(string name)
         {
+            if (Slots.Has(name)) return Slots.Solo(name);
             if (_m == null || !_m[name])
             {
                 _m = new Dictionary<string, Mesh>(); using (var r = new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Data/models").bytes)))
@@ -69,9 +70,9 @@ namespace Mamalyga.Game
         }
         static Mesh _coin, _gold, _whole;
         /// <summary>Монетка на дороге: маленькая мамалыга на тарелочке, один клин вынут.</summary>
-        public static Mesh Coin { get { if (_coin) return _coin; _n = 0; var m = new MeshB(); Plate(m, Vector3.zero, 0.56f, 14, 7); Loaf(m, new Vector3(0, 0.055f, 0), 0.43f, 0.30f, 6, 1, 0.07f, 2); return _coin = m.ToMesh("coin"); } }
+        public static Mesh Coin { get { if (_coin) return _coin; if (Slots.Has("mamalyga_coin")) return _coin = Slots.Solo("mamalyga_coin"); _n = 0; var m = new MeshB(); Plate(m, Vector3.zero, 0.56f, 14, 7); Loaf(m, new Vector3(0, 0.055f, 0), 0.43f, 0.30f, 6, 1, 0.07f, 2); return _coin = m.ToMesh("coin"); } }
         /// <summary>Большая: для меню, памятника, бабушки.</summary>
-        public static Mesh Whole { get { if (_whole) return _whole; _n = 0; var m = new MeshB(); Plate(m, Vector3.zero, 1.36f, 40, 16); Loaf(m, new Vector3(0, 0.14f, 0), 1f, 0.62f, 8, 1, 0.035f, 5); return _whole = m.ToMesh("mamalyga"); } }
+        public static Mesh Whole { get { if (_whole) return _whole; if (Slots.Has("mamalyga_big")) return _whole = Slots.Solo("mamalyga_big"); _n = 0; var m = new MeshB(); Plate(m, Vector3.zero, 1.36f, 40, 16); Loaf(m, new Vector3(0, 0.14f, 0), 1f, 0.62f, 8, 1, 0.035f, 5); return _whole = m.ToMesh("mamalyga"); } }
         /// <summary>Чугунный казан: внутри на уровне fill — каша.</summary>
         public static Mesh Pot(bool porridge)
         {
@@ -80,7 +81,7 @@ namespace Mamalyga.Game
             if (porridge) { int b0 = m.V.Count; const int R = 5, S = 22; for (int j = 0; j <= R; j++) for (int i = 0; i <= S; i++) { float a = i * 2 * Mathf.PI / S, r = 0.86f * j / R; Vert(m, new Vector3(Mathf.Cos(a) * r, 0.74f + 0.03f * H((j == 0 ? 0 : i % S) * 7 + j * 131), Mathf.Sin(a) * r), Vector3.up, false); } for (int j = 0; j < R; j++) for (int i = 0; i < S; i++) { int a = b0 + j * (S + 1) + i; Tri(m, a, a + 1, a + S + 2); Tri(m, a, a + S + 2, a + S + 1); } }
             return m.ToMesh("pot");
         }
-        public static Mesh One(float R, float h, float angle, int seg = 5) { _n = 500; var m = new MeshB(); Wedge(m, Vector3.zero, R, h, -angle * 0.5f, angle * 0.5f, seg); return m.ToMesh("wedge"); }
+        public static Mesh One(float R, float h, float angle, int seg = 5) { if (Slots.Has("mamalyga_slice") && Mathf.Abs(angle - 0.75f) < 0.25f) return Slots.Solo("mamalyga_slice", new Vector3(R / 0.9f, h / 0.55f, R / 0.9f)); _n = 500; var m = new MeshB(); Wedge(m, Vector3.zero, R, h, -angle * 0.5f, angle * 0.5f, seg); return m.ToMesh("wedge"); }
         public static Mesh Sector(float R, float h, float a0, float a1) { _n = 900; var m = new MeshB(); Wedge(m, Vector3.zero, R, h, a0, a1, Mathf.Max(2, (int)((a1 - a0) * 5))); return m.ToMesh("sector"); }
     }
 }

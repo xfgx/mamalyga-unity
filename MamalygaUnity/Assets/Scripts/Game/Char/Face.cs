@@ -25,7 +25,7 @@ namespace Mamalyga.Game
             var mo = Kit.Obj("mouth", h, Mouths[0], Kit.Clay, new Vector3(0, 0.155f, 0.252f), false); mo.transform.localRotation = Quaternion.Euler(22, 0, 0); _mouth = mo.GetComponent<MeshFilter>();
             var hr = new MeshB(); for (int i = 0; i < 5; i++) { float a = (i - 2) * 24; hr.At(new Vector3((i - 2) * 0.030f, 0.545f, 0.03f - 0.012f * Mathf.Abs(i - 2)), Quaternion.Euler(-30 + 10 * (i % 2), 0, -a)); hr.Lathe(Vector3.zero, new[] { new Vector2(0.036f, -0.02f), new Vector2(0.034f, 0.04f), new Vector2(0.018f, 0.11f + 0.02f * (i % 2)), new Vector2(0, 0.145f + 0.025f * (i % 2)) }, Color.white, 8); } _hair = Kit.Obj("hair", h, hr.ToMesh("hair"), Kit.NewClay(Color.white), Vector3.zero);
             for (int s = 0; s < 2; s++) { float k = s == 0 ? -1 : 1; _shoe[s] = Kit.Obj("shoe", b.Bones[B.Foot + s * B.Side], Shoe(), Kit.NewClay(Color.white), Vector3.zero); _sock[s] = Kit.Obj("sock", b.Bones[B.Shin + s * B.Side], Sock(), Kit.Clay, new Vector3(k * 0.006f, -0.245f, -0.006f)); }
-            var w = new MeshB(); var d = new Vector3(-1, -1, 0).normalized; var c = d * 0.155f; w.Cyl(c - d * 0.022f, c + d * 0.022f, 0.052f, 0.050f, 0.012f, Palette.Hex(0x22315F), 14); w.At(c + new Vector3(0, 0, -0.052f), Quaternion.Euler(0, 0, 45)); w.Box(Vector3.zero, new Vector3(0.052f, 0.052f, 0.018f), 0.008f, Palette.Hex(0xFFC62E)); w.Glow = 1; w.Box(new Vector3(0, 0, -0.010f), new Vector3(0.036f, 0.036f, 0.003f), 0, Palette.Hex(0x57E08A)); Kit.Obj("watch", b.Bones[B.Fore], w.ToMesh("watch"), Kit.Clay, Vector3.zero, false);
+            var w = new MeshB(); var d = new Vector3(-1, -1, 0).normalized; var c = d * 0.155f; w.Cyl(c - d * 0.022f, c + d * 0.022f, 0.052f, 0.050f, 0.012f, Palette.Hex(0x22315F), 14); w.At(c + new Vector3(0, 0, -0.052f), Quaternion.Euler(0, 0, 45)); w.Box(Vector3.zero, new Vector3(0.052f, 0.052f, 0.018f), 0.008f, Palette.Hex(0xFFC62E)); w.Glow = 1; w.Box(new Vector3(0, 0, -0.010f), new Vector3(0.036f, 0.036f, 0.003f), 0, Palette.Hex(0x57E08A)); _watch = Kit.Obj("watch", b.Bones[B.Fore], w.ToMesh("watch"), Kit.Clay, Vector3.zero, false);
         }
         static Mesh _shoeM, _sockM;
         /// <summary>Кроссовок: верх красится материалом, белая подошва, носок, шнурки и полоски — нет.</summary>
@@ -53,6 +53,7 @@ namespace Mamalyga.Game
         }
 
         public void Colors(Color body, Color shoe, bool hair) { _hair.GetComponent<MeshRenderer>().sharedMaterial.SetColor("_Color", Color.Lerp(body, Palette.Hex(0x0C2A66), 0.45f)); _hair.SetActive(hair); foreach (var s in _shoe) s.GetComponent<MeshRenderer>().sharedMaterial.SetColor("_Color", shoe); }
+        GameObject _watch; public void Bare(bool on) { if (on) _hair.SetActive(false); _watch.SetActive(!on); for (int s = 0; s < 2; s++) { _shoe[s].SetActive(!on); _sock[s].SetActive(!on); } }
         public void Feel(Mood m, float sec) { _mood = m; _moodT = sec; }
         public void Tick(float dt)
         {

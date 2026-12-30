@@ -12,7 +12,11 @@ namespace Mamalyga.Game
         public Vector3 Landing => new Vector3(O.x, Track.GY, E.Z + 19.5f); protected readonly Places P; protected bool Playing;
         protected const float DoorDz = 33;
 
-        public static Gig Make(Round g, LevelItem e) => e.Gig == GigKind.Pvz ? new PvzGig(g, e) : e.Gig == GigKind.Bus ? (Gig)new BusGig(g, e) : e.Gig == GigKind.Baba ? new BabaGig(g, e) : e.Gig == GigKind.Fish ? new FishGig(g, e) : e.Gig == GigKind.Beer ? new BeerGig(g, e, false) : new KvassGig(g, e);
+        public static Gig Make(Round g, LevelItem e, bool beside = false)
+        {
+            string id = beside ? "garage" : e.Gig == GigKind.Pvz ? "pvz" : e.Gig == GigKind.Bus ? "bus_stop" : e.Gig == GigKind.Baba ? "grandma_yard" : e.Gig == GigKind.Fish ? "pond" : e.Gig == GigKind.Beer ? "garage" : "kvass"; Slots.Begin(id, "turnoff"); var q = beside ? new BeerGig(g, e, true) : New(g, e); Slots.End(id, q.O, "turnoff", new Vector3(0, 0, e.Z), e.Side, 1, e.Len); return q;
+        }
+        static Gig New(Round g, LevelItem e) => e.Gig == GigKind.Pvz ? new PvzGig(g, e) : e.Gig == GigKind.Bus ? (Gig)new BusGig(g, e) : e.Gig == GigKind.Baba ? new BabaGig(g, e) : e.Gig == GigKind.Fish ? new FishGig(g, e) : e.Gig == GigKind.Beer ? new BeerGig(g, e, false) : new KvassGig(g, e);
         /// <summary>Где герой оказывается после, и у какой точки начинается.</summary>
         public virtual Vector3 Out => W(0, 0, -3.4f); public virtual bool At(float x, float z) => Mathf.Abs(x - O.x) < 2.0f && z > O.z - 2.2f && z < O.z + 1.2f;
         protected void Solid(float x, float z, float w, float d) => G.Track.Solids.Add(new Track.Solid { X = O.x + x, Z = O.z + z, W = w, D = d });
@@ -25,7 +29,7 @@ namespace Mamalyga.Game
             if (beside) { g.Track.Lane(m, O.x - 3.4f, O.x + 3.4f, O.y + 0.045f, O.z - 6, O.z + 1); g.Track.Lane(m, O.x - e.Side * 5.6f - 2.2f, O.x - e.Side * 5.6f + 2.2f, O.y + 0.043f, O.z - 5, O.z - 3); }
             else
             {
-                P.Street(m, e.Z - 4, O.z, e.Side); var r = new MeshB(); P.Turnoff(r, e.Z, e.Len, e.Side, out var board); Kit.Obj("turnoff", Root, r.ToMesh("turnoff"), Kit.Clay); 
+                P.Street(m, e.Z - 4, O.z, e.Side); var r = new MeshB(); P.Turnoff(r, e.Z, e.Len, e.Side, out var board); if (Slots.Has("turnoff")) board = new Vector3(e.Side * (Track.W + 0.55f), 2.45f, e.Z - 7.56f); /* в наборе художника указатель стоит чуть раньше */ Kit.Obj("turnoff", Root, r.ToMesh("turnoff"), Kit.Clay); 
                 new Label(Root, Sign, board + new Vector3(0, 0.12f, 0), 0.62f, Color.white, Palette.Hex(0x2466D8), 0.02f, false, 1); new Label(Root, Name, board + new Vector3(0, -0.36f, 0), 0.21f, Color.white, Palette.Hex(0x2466D8), 0.02f, false, 1, -0.98f);
                 var w = new MeshB(); MeshB l0 = new MeshB(), l1 = new MeshB(); P.Festoon(w, l0, l1, e.Z, e.Len, e.Side); Kit.Obj("festoon", Root, w.ToMesh("festoon"), Kit.Clay); _lamps = new[] { Kit.Obj("lamps", Root, l0.ToMesh("lamps0"), Kit.Clay, Vector3.zero, false), Kit.Obj("lamps", Root, l1.ToMesh("lamps1"), Kit.Clay, Vector3.zero, false) }; // к месту ведут огни и дорожка мамалыги, а не стрелки
             }
@@ -73,7 +77,7 @@ namespace Mamalyga.Game
             for (int i = 0; i < 3; i++) { var m = new MeshB(); Bits.Parcel(m, Vector3.zero, new Vector3(0.78f, 0.56f, 0.5f), 0, i + 20); _boxes[i] = Kit.Obj("box", Root, m.ToMesh("box"), Kit.Clay, BoxHome(i)).transform; _boxNum[i] = new Label(_boxes[i], "", new Vector3(0, 0, -0.27f), 0.42f, Color.white, Palette.Hex(0x7A4A16), 0.34f, false, 2); }
             var sc = new MeshB(); var dk = Palette.Hex(0x232C4A); sc.Box(new Vector3(0, 0, 0.05f), new Vector3(0.11f, 0.12f, 0.30f), 0.04f, dk); sc.At(new Vector3(0, -0.12f, -0.03f), Quaternion.Euler(14, 0, 0)).Box(Vector3.zero, new Vector3(0.075f, 0.22f, 0.09f), 0.03f, dk); sc.Reset(); sc.Glow = 1; sc.Box(new Vector3(0, 0, 0.205f), new Vector3(0.085f, 0.07f, 0.02f), 0.01f, Palette.Hex(0xFF2B3D)); _scanner = Kit.Obj("scanner", Root, sc.ToMesh("scanner"), Kit.Clay, W(0.62f, 1.28f, 3.85f)); _scanner.transform.localRotation = Quaternion.Euler(0, 160, 0);
             var l = new MeshB(); var red = Palette.Hex(0xFF1F33); l.Quad(new Vector3(-0.42f, -0.013f, 0), new Vector3(-0.42f, 0.013f, 0), new Vector3(0.42f, 0.013f, 0), new Vector3(0.42f, -0.013f, 0), red); red.a = 0.30f; l.Quad(new Vector3(-0.42f, -0.055f, 0.002f), new Vector3(-0.42f, 0.055f, 0.002f), new Vector3(0.42f, 0.055f, 0.002f), new Vector3(0.42f, -0.055f, 0.002f), red); _laser = Kit.Obj("laser", Root, l.ToMesh("laser"), Kit.Flat, Vector3.zero, false).transform; _laser.gameObject.SetActive(false); _laser.GetComponent<MeshRenderer>().sortingOrder = 4;
-            _cust = new Body[_shift.Orders.Count]; _phone = new GameObject[_cust.Length]; for (int i = 0; i < _cust.Length; i++) { _cust[i] = new Body(Root, RedView.Red, 0); _cust[i].Scale = 1.12f + 0.08f * (i % 3); _cust[i].tr.position = W(0, 0, -30); _phone[i] = Kit.Obj("phone", Root, RedView.Phone(), Kit.Clay); _phone[i].SetActive(false); _cust[i].go.SetActive(false); }
+            _cust = new Body[_shift.Orders.Count]; _phone = new GameObject[_cust.Length]; for (int i = 0; i < _cust.Length; i++) { _cust[i] = new Body(Root, RedView.Red, 0); _cust[i].Costume("client"); _cust[i].Scale = 1.12f + 0.08f * (i % 3); _cust[i].tr.position = W(0, 0, -30); _phone[i] = Kit.Obj("phone", Root, RedView.Phone(), Kit.Clay); _phone[i].SetActive(false); _cust[i].go.SetActive(false); }
             Solid(0, 3.7f, 4.4f, 3.7f); for (int i = 0; i < _cust.Length; i++) { Kit.Obj("face", _cust[i].HeadT, Mamalyga.Game.Face.Plain((i + 1) % 3), Kit.Clay, Vector3.zero, false); if (i > 0) Hats.Make(_cust[i], g.R.Pick(new[] { Hat.Cap, Hat.Bucket, Hat.Party, Hat.Ushanka, Hat.Cone })); }
             _apron = Vest(); _apron.SetActive(false);
         }
@@ -168,7 +172,7 @@ namespace Mamalyga.Game
     // ===================================================================== остановка: «НЕ ТРОГАЙ ЭКРАН»
     public sealed class BusGig : Gig
     {
-        protected override string Sign => "🚌"; protected override string Name => Loc.T("ОСТАНОВКА", "BUS STOP"); protected override string About => Loc.T("автобус через 2 метра", "next bus in 2 meters"); protected override float SignY => 6.0f; readonly Transform _bus; public float Left = 5; const float BusK = 4, Roof = 0.685f * BusK; public bool Waiting; Transform _ui;
+        protected override string Sign => "🚌"; protected override string Name => Loc.T("ОСТАНОВКА", "BUS STOP"); protected override string About => Loc.T("автобус через 2 метра", "next bus in 2 meters"); protected override float SignY => 6.0f; readonly Transform _bus; public float Left = 5; static float BusK => Slots.Has("bus") ? 6.2f / Mathf.Max(1, Slots.Size("bus").x) : 4; static float Roof => (Slots.Has("bus") ? Slots.Top("bus") : 0.685f) * BusK; public bool Waiting; Transform _ui;
         public BusGig(Round g, LevelItem e) : base(g, e)
         {
             var b = new MeshB(); P.Stop(b); Kit.Obj("stop", Root, b.ToMesh("stop"), Kit.Clay);

@@ -13,6 +13,11 @@ namespace Mamalyga.Game
         public void Tick(float dt) { float d = I.Z - G.Z; bool on = d < 74 && d > -Behind - I.Len; if (on != _on) { _on = on; T.gameObject.SetActive(on); } if (on) { Cool -= dt; Run(dt); } }
         public static Obst Make(Round g, LevelItem i)
         {
+            string id = i.Kind == ItemKind.Pendulum ? new[] { "pendulum_slipper", "pendulum_glove", "pendulum_pan" }[Mathf.Clamp(i.N, 0, 2)] : i.Kind == ItemKind.Pad ? "trampoline" : i.Kind == ItemKind.Quiz ? "quiz" : i.Kind == ItemKind.Boulder ? "boulder" : i.Kind == ItemKind.Scooter ? "scooter" : i.Kind == ItemKind.Puddle ? "puddle" : i.Kind == ItemKind.Disco ? "disco" : i.Kind == ItemKind.Wall ? "parcel_wall" : i.Kind == ItemKind.Ball ? "football" : "";
+            if (id == "") return New(g, i); Slots.Begin(id); var o = New(g, i); Slots.End(id, new Vector3(0, 0, i.Z), stretch: i.Kind == ItemKind.Disco ? i.Len / 8.88f : 1); return o;
+        }
+        static Obst New(Round g, LevelItem i)
+        {
             switch (i.Kind) { case ItemKind.Pendulum: return new Pendulum(g, i); case ItemKind.Cross: return new Crosser(g, i); case ItemKind.Pad: return new Pad(g, i); case ItemKind.Quiz: return new QuizGate(g, i); case ItemKind.Boulder: return new Boulder(g, i); case ItemKind.Scooter: return new Scooter(g, i); case ItemKind.Puddle: return new Puddle(g, i); case ItemKind.Disco: return new DiscoFloor(g, i); case ItemKind.Wall: return new Wall(g, i); case ItemKind.Ball: return new Ball(g, i); } return null;
         }
     }
@@ -38,7 +43,7 @@ namespace Mamalyga.Game
         public Crosser(Round g, LevelItem i) : base(g, i, "crosser")
         {
             _t = i.Phase; if (i.N < 7) { _s = i.N == 4 ? 1.35f : i.N == 3 ? 0.72f : i.N == 5 ? 0.78f : 0.9f; _m = Models.Put(Names[i.N], T, Vector3.zero, 0, _s).transform; Kit.Blob(_m, 0.95f / _s); }
-            else { _b = new Body(T, Palette.Hex(0xFFD3B5), 1); _b.Wear(0xD96AA7, 0x7A4FA0); Hats.Make(_b, Hat.Scarf); Kit.Obj("face", _b.HeadT, Face.Plain(1), Kit.Clay, Vector3.zero, false); _b.Play(Clip.Walk, 0, 0.8f); }
+            else { _b = new Body(T, Palette.Hex(0xFFD3B5), 1); if (!_b.Costume("baba")) _b.Wear(0xD96AA7, 0x7A4FA0); Hats.Own(_b, Hat.Scarf, "baba"); Kit.Obj("face", _b.HeadT, Face.Plain(1), Kit.Clay, Vector3.zero, false); _b.Play(Clip.Walk, 0, 0.8f); }
         }
         protected override void Run(float dt)
         {
