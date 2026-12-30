@@ -69,7 +69,8 @@ namespace UnityEngine
         public string name = ""; public bool Dead; static int _id; public readonly int Id = ++_id; static bool Gone(Object o) => o is null || o.Dead; public static bool operator ==(Object a, Object b) => Gone(a) ? Gone(b) : !Gone(b) && ReferenceEquals(a, b); public static bool operator !=(Object a, Object b) => !(a == b); public static implicit operator bool(Object o) => !Gone(o);
         public static void Destroy(Object o) { if (Gone(o)) return; if (o is GameObject g) g.Kill(); else o.Dead = true; } public static void DontDestroyOnLoad(Object o) { } public static T[] FindObjectsOfType<T>() => new T[0];
     }
-    public class Component : Object { public GameObject gameObject; public Transform transform => gameObject.transform; public T GetComponent<T>() where T : Component => gameObject.GetComponent<T>(); }
+    public class Component : Object { public GameObject gameObject; public Transform transform => gameObject.transform; public T GetComponent<T>() where T : Component => gameObject.GetComponent<T>(); static void Walk<T>(Transform t, bool off, List<T> l) where T : Component { if (!off && !t.gameObject.activeInHierarchy) return; if (t.gameObject.GetComponent<T>() is T c && !(c is null)) l.Add(c); for (int i = 0; i < t.childCount; i++) Walk(t.GetChild(i), off, l); }
+        public T[] GetComponentsInChildren<T>(bool off = false) where T : Component { var l = new List<T>(); Walk(transform, off, l); return l.ToArray(); } public T GetComponentInChildren<T>(bool off = false) where T : Component { var l = GetComponentsInChildren<T>(off); return l.Length > 0 ? l[0] : null; } }
     public class Behaviour : Component { public bool enabled = true; }
     public class MonoBehaviour : Behaviour { }
     public sealed class GameObject : Object

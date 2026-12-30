@@ -14,7 +14,7 @@ namespace Mamalyga.Game
 
         public static Gig Make(Round g, LevelItem e, bool beside = false)
         {
-            string id = beside ? "garage" : e.Gig == GigKind.Pvz ? "pvz" : e.Gig == GigKind.Bus ? "bus_stop" : e.Gig == GigKind.Baba ? "grandma_yard" : e.Gig == GigKind.Fish ? "pond" : e.Gig == GigKind.Beer ? "garage" : "kvass"; Slots.Begin(id, "turnoff"); var q = beside ? new BeerGig(g, e, true) : New(g, e); Slots.End(id, q.O, "turnoff", new Vector3(0, 0, e.Z), e.Side, 1, e.Len); return q;
+            string id = beside ? "garage" : e.Gig == GigKind.Pvz ? "pvz" : e.Gig == GigKind.Bus ? "bus_stop" : e.Gig == GigKind.Baba ? "grandma_yard" : e.Gig == GigKind.Fish ? "pond" : e.Gig == GigKind.Beer ? "garage" : "kvass"; string way = beside ? null : "turnoff"; Slots.Begin(id, way); var q = beside ? new BeerGig(g, e, true) : New(g, e); Slots.End(id, q.O, way, new Vector3(0, 0, e.Z), e.Side, 1, e.Len); return q;
         }
         static Gig New(Round g, LevelItem e) => e.Gig == GigKind.Pvz ? new PvzGig(g, e) : e.Gig == GigKind.Bus ? (Gig)new BusGig(g, e) : e.Gig == GigKind.Baba ? new BabaGig(g, e) : e.Gig == GigKind.Fish ? new FishGig(g, e) : e.Gig == GigKind.Beer ? new BeerGig(g, e, false) : new KvassGig(g, e);
         /// <summary>Где герой оказывается после, и у какой точки начинается.</summary>
@@ -100,7 +100,7 @@ namespace Mamalyga.Game
         public override IEnumerator Play()
         {
             Playing = true; foreach (var c in _cust) c.go.SetActive(true); var seq = new Seq(); yield return Arrive(0, -0.6f, 8.2f, 3.0f); Sfx.Play("notif", 0.6f);
-            G.Hud.Say("pvz_in", 3); G.App.Give(Feat.Pvz); _apron.SetActive(true); View(0); seq.Start(Go(-0.35f, 3.9f, 6)); float t = 0; while (seq.Busy) { seq.Tick(); t += Clock.Dt; if (t > 0.28f && !_inside) { _inside = true; _cut.SetActive(true); foreach (Transform c in _front) { var r = c.GetComponent<MeshRenderer>(); if (r && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; else c.gameObject.SetActive(false); } } yield return null; }
+            G.Hud.Say("pvz_in", 3); G.App.Give(Feat.Pvz); _apron.SetActive(true); View(0); seq.Start(Go(-0.35f, 3.9f, 6)); float t = 0; while (seq.Busy) { seq.Tick(); t += Clock.Dt; if (t > 0.28f && !_inside) { _inside = true; _cut.SetActive(true); Front(false); } yield return null; }
             yield return Go(0.62f, 4.95f, 5); seq.Start(Enter(0)); yield return Face(H, 180, 0.16f); H.Play(Clip.Stand, 0.12f);
             // взял сканер
             t = 0; while (t < 0.22f) { t += Clock.Dt; H.ReachTo(1, _scanner.transform.position, Vector3.down, Mathf.Min(1, t * 6)); seq.Tick(); yield return null; } _held = true; Sfx.Play("tap"); Sfx.Play("beep", 0.4f, 1.3f);
@@ -115,9 +115,11 @@ namespace Mamalyga.Game
         /// <summary>Шторка: вышел на улицу, фасад снова на месте.</summary>
         public override IEnumerator Leave()
         {
-            G.App.Iris(false, 0.2f); yield return 0.24f; Playing = false; _apron.SetActive(false); _cut.SetActive(false); foreach (Transform c in _front) { c.gameObject.SetActive(true); var r = c.GetComponent<MeshRenderer>(); if (r && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; } foreach (var c in _cust) c.go.SetActive(false); foreach (var b in _boxes) b.position = W(0, -20, 0);
+            G.App.Iris(false, 0.2f); yield return 0.24f; Playing = false; _apron.SetActive(false); _cut.SetActive(false); Front(true); foreach (var c in _cust) c.go.SetActive(false); foreach (var b in _boxes) b.position = W(0, -20, 0);
             H.tr.position = Out; H.tr.rotation = Quaternion.Euler(0, 180, 0); H.Release(); H.Play(Clip.Idle, 0); C.Set(new Vector3(O.x, Track.GY + 6.2f, Out.z - 7.6f), new Vector3(O.x, Track.GY + 0.9f, Out.z + 2.4f), 56, 5); C.Snap(); G.App.Iris(true, 0.25f); G.Hud.Say("shift_end", 3);
         }
+        /// <summary>Фасад, когда камера внутри, остаётся только тенью; модель художника лежит ребёнком под своей деталью, поэтому обходим всех.</summary>
+        void Front(bool on) { foreach (var r in _front.GetComponentsInChildren<MeshRenderer>(true)) { if (on) { if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; } else if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; } foreach (Transform c in _front) { var r = c.GetComponentInChildren<MeshRenderer>(true); if (!r || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) c.gameObject.SetActive(on); } }
         bool _held, _inside; void HoldScanner(float aim) { if (!_held) return; var p = H.tr.position + new Vector3(-0.34f, 1.22f + 0.16f * aim, -0.44f); H.ReachTo(1, p, new Vector3(-0.6f, -1, 0.2f)); _scanner.transform.position = H.HandT(1).position + new Vector3(0, 0.05f, -0.07f); _scanner.transform.rotation = Quaternion.Euler(-4, 184, 0); }
 
         IEnumerator Enter(int i) { var c = _cust[i]; c.tr.position = W(-0.9f, 0, -6.2f); c.tr.rotation = Quaternion.identity; yield return Walk(c, W(-0.42f, 0, 2.45f), 7.5f, Clip.Walk); c.Play(Clip.Stand, 0.15f); c.Look = 0; }

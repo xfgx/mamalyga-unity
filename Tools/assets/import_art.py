@@ -21,6 +21,7 @@ IDS = "regular courier customer local pigeon mamalyga cone gardener chef corn wi
 MORE = {"MenuIdle": True, **dict.fromkeys("Idle_to_Run Run_to_Idle Run_to_Leap Land_to_Run Stumble_to_Run Stand_to_Sit Sit_to_Stand Flat_to_Run Leap_to_Tuck Tuck_to_Fall Jump_to_Fall Fall_to_Land MenuFidget_LookAround MenuFidget_Stretch MenuFidget_CheckWatch MenuFidget_Shrug MenuFidget_Wobble".split(), False)}  # движения, которых в исходном наборе не было
 SEC = dict(Idle=3.14159, Run=.51502, Walk=.76624, Sneak=.76624, Fall=.83776, Hang=2.02683, Stand=3.14159, Sit=2.0944, Fly=.5712, Thrown=.5236, Push=.8976, Sad=3.14159, Ride=.69813, Balance=1.47147, Wave=3.14159, SitMug=3.14159, Stir=1.25664, Fish=3.92699, Flat=.5236)  # длина цикла в игре: в файле кадры целые, темп чуть другой
 C = np.array([[-1, 0, 0], [0, 0, -1], [0, 1, 0]], float); C4 = Matrix(((-1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); Ci = C4.inverted()  # игра → Blender и обратно
+LIVE = {"turnoff__street", "kvass__drink", "garage__drink", *(f"garage__drink_{i}" for i in (2, 3, 4))}  # рисует только игра: у улицы плитка повторяется и потому чётче
 BIG = {"01_houses", "05_events", "04_road"}; base = json.loads(BASE.read_text(encoding="utf8")) if BASE.exists() else {}; notes = []
 def note(s): notes.append(s); print("  !", s)
 def plain(n): return re.sub(r"\.\d{3}$", "", n)
@@ -61,7 +62,7 @@ def stamp(im): a = pixels(im); return None if a is None else [round(float(x), 3)
 def source(m):
     """('fabric', слой) · ('glass',) · ('image', картинка, цвет вершин?, вырез?) · ('flat', цвет, цвет вершин?) · ('bake',); и сила свечения"""
     if m is None: return ("flat", (1, 1, 1, 1), True), 0
-    n = plain(m.name); p = bsdf(m); glow = 0
+    n = plain(m.name); p = bsdf(m); glow = int(n.endswith("_GlassGlow"))  # лампы и вывески вынесены в отдельный материал
     if n in TX[1:]: return ("fabric", TX.index(n)), 0
     if n == "Plain": return ("flat", (1, 1, 1, 1), True), 0
     if n == "Glow": return ("flat", (1, 1, 1, 1), True), 1
@@ -228,7 +229,7 @@ def sheets(r):
         r["m"] = np.concatenate([r["m"], r["m"][b]])
 
 pics = {}
-def picture(name, im, size, cut):
+def picture(name, im, size, cut, q=91):
     """картинка → JPG или PNG, стороны степень двойки, не больше size"""
     a = pixels(im)
     if a is None: note(f"{name}: картинка {im.name} пустая"); a = np.full((4, 4, 4), .7, np.float32)
@@ -236,7 +237,7 @@ def picture(name, im, size, cut):
     if (w, h) != x.size: x = x.resize((w, h), Image.LANCZOS if x.width > 128 else Image.NEAREST)
     b = io.BytesIO()
     if cut: x.save(b, "PNG", optimize=True)
-    else: x.convert("RGB").save(b, "JPEG" if w > 128 else "PNG", **(dict(quality=91, subsampling=0) if w > 128 else {}))
+    else: x.convert("RGB").save(b, "JPEG" if w > 128 else "PNG", **(dict(quality=q, subsampling=0 if q > 88 else 2, optimize=True) if w > 128 else {}))
     return b.getvalue(), cut
 
 def pieces(id, parts, size, limit, weights=None):
@@ -249,7 +250,7 @@ def pieces(id, parts, size, limit, weights=None):
     tex, names, out, total = {}, [], {}, 0
     def slot(image, cut):
         k = image.name
-        if k not in tex: d, cut = picture(id, image, size, cut); nm = f"{id}__{'t' if not tex else 't' + str(len(tex) + 1)}"; tex[k] = len(names); names.append((nm, cut, d))
+        if k not in tex: d, cut = picture(id, image, size, cut, 91 if weights else 86); nm = f"{id}__{'t' if not tex else 't' + str(len(tex) + 1)}"; tex[k] = len(names); names.append((nm, cut, d))
         return tex[k]
     for part, l in parts.items():
         G = {}
@@ -330,6 +331,8 @@ def world(f):
         if ONLY and id not in ONLY: continue
         x = O[id]; B = {p["name"]: p for p in x["parts"]}; cs = grab([o for o, _ in l]); by = {}
         for (o, p), c in zip(l, cs): by.setdefault(p if p in B else None, []).append((c, o))
+        for p in [p for p in by if p in LIVE or p and "Glass" in B[p]["print"]["m"]]: del by[p]  # стекло, вода и напитки живые: уровень, наклон и прозрачность считает игра
+        if not by: continue
         if not FORCE:
             for p in list(by):
                 if p and len(by[p]) == 1 and same(prints(by[p][0][0]), B[p]["print"]): del by[p]

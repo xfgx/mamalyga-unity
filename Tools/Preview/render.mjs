@@ -1,5 +1,5 @@
 // Рисует кадры из frames.bin в Chromium (WebGL2) теми же формулами, что шейдеры игры.
-// node render.mjs <папка> [-video fps out.mp4] [-only подстрока] [-scale 1]
+// node render.mjs <папка> [-video fps out.mp4] [-only подстрока|подстрока] [-scale 1]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright'); const dir = process.argv[2], arg = (k, n = 1) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + n]; };
 const idx = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'))), fd = fs.openSync(path.join(dir, 'frames.bin'));
@@ -51,5 +51,5 @@ void main(){ vec3 d=normalize(wp-cp); float y=clamp(d.y*1.15+.02,0.,1.); vec3 c=
   };
 }, { W: idx.w, H: idx.h, aw: idx.aw, ah: idx.ah });
 const only = arg('-only'), vf = arg('-video'), out = arg('-video', 2); let ff = null; if (vf) ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', vf, '-i', '-', '-c:v', 'libx264', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-const t0 = Date.now(); let n = 0; for (let i = 0; i < idx.frames.length; i++) { const nm = idx.frames[i][0], vid = /^v\d{5}$/.test(nm), show = vid && ff ? true : (!only || nm.includes(only)); const b = await page.evaluate(([i, s, t]) => window.draw(i, s, t), [i, show, vid && ff ? 'image/jpeg' : 'image/png']); if (!b) continue; n++; const buf = Buffer.from(b, 'base64'); if (vid && ff) { if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); } else fs.writeFileSync(path.join(dir, nm + '.png'), buf); }
+const t0 = Date.now(); let n = 0; for (let i = 0; i < idx.frames.length; i++) { const nm = idx.frames[i][0], vid = /^v\d{5}$/.test(nm), show = vid && ff ? true : (!only || only.split("|").some(o => nm.includes(o))); const b = await page.evaluate(([i, s, t]) => window.draw(i, s, t), [i, show, vid && ff ? 'image/jpeg' : 'image/png']); if (!b) continue; n++; const buf = Buffer.from(b, 'base64'); if (vid && ff) { if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); } else fs.writeFileSync(path.join(dir, nm + '.png'), buf); }
 if (ff) { ff.stdin.end(); await new Promise(r => ff.on('close', r)); } console.log(`нарисовано ${n} за ${((Date.now() - t0) / 1000).toFixed(1)} с, треугольников в кадре до ${Math.round(await page.evaluate(() => window.tris || 0) / 1000)} тыс.`); await br.close(); srv.close(); process.exit(0);
