@@ -47,7 +47,7 @@ Tools/Preview/                  предпросмотр без Unity: та же
 Docs/art/                       для художника: сцена Blender с героем и 19 скинами, их фото (skins/), промпт (PROMPT.txt), развёртка
 ```
 
-Герой, мамалыга, анимации и звуки сделаны своими скриптами из `Tools/assets`. Из интернета взяты животные и машины Quaternius (CC0), музыка для плеера с OpenGameArt (CC0), шрифты Nunito и Noto Emoji (OFL). Тексты и ссылки — в `Licenses/`.
+Мамалыга, предметы и звуки сделаны своими скриптами из `Tools/assets`. 19 персонажей и их движения доработаны в Blender с помощью ChatGPT и вставлены через `Tools/assets/import_art.py`. Из интернета взяты животные и машины Quaternius (CC0), музыка для плеера с OpenGameArt (CC0), шрифты Nunito и Noto Emoji (OFL). Тексты и ссылки — в `Licenses/`.
 
 ## Сборка APK в GitHub Actions
 

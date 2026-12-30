@@ -13,7 +13,7 @@ namespace Mamalyga.Game
         public sealed class Piece { public int Tex; public Vector3[] V, N, Lay; public Color32[] C; public Vector2[] Uv; public BoneWeight[] W; public int[] T; }
         public sealed class Art { public readonly Dictionary<string, Piece[]> Parts = new Dictionary<string, Piece[]>(); public Vector3 Lo, Hi; }
 
-        static readonly Dictionary<string, Art> All = new Dictionary<string, Art>(); static readonly Dictionary<string, int> TexId = new Dictionary<string, int>(); static readonly List<(string name, bool cut)> Tex_ = new List<(string, bool)>(); static readonly Dictionary<int, Texture2D> Pics = new Dictionary<int, Texture2D>();
+        static readonly Dictionary<string, Art> All = new Dictionary<string, Art>(); static readonly Dictionary<string, int> TexId = new Dictionary<string, int>(); static readonly List<(string name, int kind)> Tex_ = new List<(string, int)>(); static readonly Dictionary<int, Texture2D> Pics = new Dictionary<int, Texture2D>();
         /// <summary>Свет района: ночью и на луне модели темнеют вместе со всем двором.</summary>
         public static Color Tint = Color.white;
 
@@ -26,13 +26,16 @@ namespace Mamalyga.Game
         {
             int o = 0; int I() { o += 4; return BitConverter.ToInt32(b, o - 4); } string S() { int n = I(); o += n; return Encoding.UTF8.GetString(b, o - n, n); }
             float[] F(int n) { var f = new float[n]; Buffer.BlockCopy(b, o, f, 0, n * 4); o += n * 4; return f; } Vector3[] V3(int n) { var f = F(n * 3); var v = new Vector3[n]; for (int i = 0; i < n; i++) v[i] = new Vector3(f[i * 3], f[i * 3 + 1], f[i * 3 + 2]); return v; }
-            if (I() != 0x32414D4D) return null; var a = new Art(); var tex = new int[I()]; for (int i = 0; i < tex.Length; i++) { string n = S(); bool cut = I() != 0; if (!TexId.TryGetValue(n, out tex[i])) { tex[i] = TexId[n] = Tex_.Count; Tex_.Add((n, cut)); } }
+            if (I() != 0x32414D4D) return null; var a = new Art(); var tex = new int[I()]; for (int i = 0; i < tex.Length; i++) { string n = S(); int kind = I(); if (!TexId.TryGetValue(n, out tex[i])) { tex[i] = TexId[n] = Tex_.Count; Tex_.Add((n, kind)); } }
             bool any = false; for (int p = I(); p > 0; p--)
             {
                 string name = S(); var l = new Piece[I()]; for (int k = 0; k < l.Length; k++)
                 {
-                    int t = I(), flags = I(), nv = I(), nt = I(); var q = l[k] = new Piece { Tex = t >= 0 ? tex[t] : t, V = V3(nv), N = new Vector3[nv], C = new Color32[nv] }; for (int i = 0; i < nv; i++, o += 3) q.N[i] = new Vector3((sbyte)b[o] / 127f, (sbyte)b[o + 1] / 127f, (sbyte)b[o + 2] / 127f); for (int i = 0; i < nv; i++, o += 4) q.C[i] = new Color32(b[o], b[o + 1], b[o + 2], b[o + 3]);
-                    if ((flags & 2) == 0) q.Lay = V3(nv); else { var l0 = V3(1)[0]; q.Lay = new Vector3[nv]; for (int i = 0; i < nv; i++) q.Lay[i] = l0; } if (t >= 0) { var f = F(nv * 2); q.Uv = new Vector2[nv]; for (int i = 0; i < nv; i++) q.Uv[i] = new Vector2(f[i * 2], f[i * 2 + 1]); }
+                    int t = I(), flags = I(), nv = I(), nt = I(); bool small = (flags & 8) != 0; float U16() { o += 2; return (b[o - 2] | b[o - 1] << 8) / 65535f; } var q = l[k] = new Piece { Tex = t >= 0 ? tex[t] : t, N = new Vector3[nv], C = new Color32[nv] };
+                    if (!small) q.V = V3(nv); else { var box = V3(2); q.V = new Vector3[nv]; for (int i = 0; i < nv; i++) { float x = U16(), y = U16(), z = U16(); q.V[i] = box[0] + new Vector3(x * box[1].x, y * box[1].y, z * box[1].z); } }
+                    for (int i = 0; i < nv; i++, o += 3) q.N[i] = new Vector3((sbyte)b[o] / 127f, (sbyte)b[o + 1] / 127f, (sbyte)b[o + 2] / 127f); for (int i = 0; i < nv; i++, o += 4) q.C[i] = new Color32(b[o], b[o + 1], b[o + 2], b[o + 3]);
+                    if (small) { q.Lay = new Vector3[nv]; for (int i = 0; i < nv; i++, o += 3) q.Lay[i] = new Vector3(b[o] / 255f, b[o + 1] / 255f, b[o + 2] / 255f); q.Uv = new Vector2[nv]; for (int i = 0; i < nv; i++) { float x = U16(), y = U16(); q.Uv[i] = new Vector2(x, y); } }
+                    else if ((flags & 2) == 0) q.Lay = V3(nv); else { var l0 = V3(1)[0]; q.Lay = new Vector3[nv]; for (int i = 0; i < nv; i++) q.Lay[i] = l0; } if (t >= 0 && !small) { var f = F(nv * 2); q.Uv = new Vector2[nv]; for (int i = 0; i < nv; i++) q.Uv[i] = new Vector2(f[i * 2], f[i * 2 + 1]); }
                     if ((flags & 1) != 0) { q.W = new BoneWeight[nv]; for (int i = 0; i < nv; i++, o += 8) q.W[i] = new BoneWeight { boneIndex0 = b[o], boneIndex1 = b[o + 1], boneIndex2 = b[o + 2], boneIndex3 = b[o + 3], weight0 = b[o + 4] / 255f, weight1 = b[o + 5] / 255f, weight2 = b[o + 6] / 255f, weight3 = b[o + 7] / 255f }; }
                     q.T = new int[nt]; if ((flags & 4) == 0) { Buffer.BlockCopy(b, o, q.T, 0, nt * 4); o += nt * 4; } else for (int i = 0; i < nt; i++, o += 2) q.T[i] = b[o] | b[o + 1] << 8; foreach (var v in q.V) { a.Lo = any ? Vector3.Min(a.Lo, v) : v; a.Hi = any ? Vector3.Max(a.Hi, v) : v; any = true; }
                 }
@@ -44,12 +47,12 @@ namespace Mamalyga.Game
         // ---------------------------------------------------------------- материалы
         static Texture2D Pic(int i)
         {
-            if (Pics.TryGetValue(i, out var t) && t) return t; t = Tex.Picture(Resources.Load<TextAsset>("Art/" + Tex_[i].name).bytes, true, true); t.wrapMode = TextureWrapMode.Repeat; t.anisoLevel = 4; if (!Tex_[i].cut) t.Compress(false); t.Apply(false, true); return Pics[i] = t;
+            if (Pics.TryGetValue(i, out var t) && t) return t; t = Tex.Picture(Resources.Load<TextAsset>("Art/" + Tex_[i].name).bytes, true, true); t.wrapMode = TextureWrapMode.Repeat; t.anisoLevel = 4; if (Tex_[i].kind != 1) t.Compress(false); t.Apply(false, true); return Pics[i] = t;
         }
         /// <summary>Глина со своей картинкой по развёртке. see — тает между камерой и героем.</summary>
         public static Material NewMat(int tex, bool see = false)
         {
-            var m = Kit.NewClay(Color.white, 0.12f); m.EnableKeyword("SKIN_ON"); if (see) m.EnableKeyword("SEE_ON"); m.SetTexture("_Ov", Pic(tex)); m.SetVector("_Det", new Vector4(0, 1, 1, Tex_[tex].cut ? 1 : 0)); return m;
+            var m = Kit.NewClay(Color.white, 0.12f); m.EnableKeyword("SKIN_ON"); if (see) m.EnableKeyword("SEE_ON"); m.SetTexture("_Ov", Pic(tex)); m.SetVector("_Det", new Vector4(0, 1, Tex_[tex].kind == 2 ? 2 : 1, Tex_[tex].kind == 1 ? 1 : 0)); return m;
         }
         static readonly Dictionary<int, Material> Mats = new Dictionary<int, Material>();
         public static Material Mat(int tex, bool see) { if (tex == Fabric) return see ? Kit.ClaySee : Kit.Clay; if (tex == Glass) return Kit.Flat; int k = tex * 2 + (see ? 1 : 0); if (Mats.TryGetValue(k, out var m) && m) return m; return Mats[k] = NewMat(tex, see); }
@@ -151,24 +154,35 @@ namespace Mamalyga.Game
     /// <summary>Готовые движения из Blender: Resources/Art/anims.bytes. Имя — как у клипа (Run) или с персонажем (Run__pigeon). Чего нет, то по-прежнему считается формулой.</summary>
     public sealed class Take
     {
-        const float Fps = 30; bool _loop; int _n; Quaternion[] _q; Vector3[] _hip; static Dictionary<string, Take> _all; static readonly Dictionary<string, Take[]> Sets = new Dictionary<string, Take[]>();
+        bool _loop; int _n; float _len; Quaternion[] _q; Vector3[] _hip; static Dictionary<string, Take> _all; static readonly Dictionary<string, Take[]> Sets = new Dictionary<string, Take[]>(); static readonly Dictionary<int, Take> Vias = new Dictionary<int, Take>();
+        /// <summary>Секунд в игре: весь клип или один круг цикла.</summary>
+        public float Len => _len;
         static void Load()
         {
-            _all = new Dictionary<string, Take>(); var ta = Resources.Load<TextAsset>("Art/anims"); if (!ta) return; var b = ta.bytes; int o = 0; int I() { o += 4; return BitConverter.ToInt32(b, o - 4); }
+            _all = new Dictionary<string, Take>(); var ta = Resources.Load<TextAsset>("Art/anims"); if (!ta) return; var b = ta.bytes; int o = 0; int I() { o += 4; return BitConverter.ToInt32(b, o - 4); } float F() { o += 4; return BitConverter.ToSingle(b, o - 4); }
             for (int n = I(); n > 0; n--)
             {
-                int l = I(); string name = Encoding.UTF8.GetString(b, o, l); o += l; var t = new Take { _loop = I() != 0, _n = I() }; t._q = new Quaternion[t._n * B.Count]; t._hip = new Vector3[t._n]; var f = new float[t._n * (B.Count * 4 + 3)]; Buffer.BlockCopy(b, o, f, 0, f.Length * 4); o += f.Length * 4; int k = 0;
-                for (int i = 0; i < t._n; i++) { t._hip[i] = new Vector3(f[k], f[k + 1], f[k + 2]); k += 3; for (int j = 0; j < B.Count; j++, k += 4) { var q = new Quaternion(f[k], f[k + 1], f[k + 2], f[k + 3]); if (j >= B.Arm) { int s = (j - B.Arm) / B.Side, w = (j - B.Arm) % B.Side; if (w == 0) q = q * Body.QAi[s]; else if (w < 4) q = Body.QA[s] * q * Body.QAi[s]; } t._q[i * B.Count + j] = q; } } _all[name] = t;
+                int l = I(); string name = Encoding.UTF8.GetString(b, o, l); o += l; var t = new Take { _loop = I() != 0, _n = I() }; o += 4; t._len = Mathf.Max(0.01f, F()); t._q = new Quaternion[t._n * B.Count]; t._hip = new Vector3[t._n]; for (int i = 0; i < t._n; i++) { float x = F(), y = F(), z = F(); t._hip[i] = new Vector3(x, y, z); }
+                var f = new short[t._n * B.Count * 4]; Buffer.BlockCopy(b, o, f, 0, f.Length * 2); o += f.Length * 2; int k = 0;
+                for (int i = 0; i < t._n; i++) for (int j = 0; j < B.Count; j++, k += 4) { var q = Quaternion.Normalize(new Quaternion(f[k], f[k + 1], f[k + 2], f[k + 3])); if (j >= B.Arm) { int s = (j - B.Arm) / B.Side, w = (j - B.Arm) % B.Side; if (w == 0) q = q * Body.QAi[s]; else if (w < 4) q = Body.QA[s] * q * Body.QAi[s]; } t._q[i * B.Count + j] = q; } _all[name] = t;
             }
+            void Via(Clip a, Clip c, string name) { if (_all.TryGetValue(name, out var t)) Vias[((int)a << 8) + (int)c] = t; }
+            foreach (var a in new[] { Clip.Idle, Clip.Stand, Clip.MenuIdle }) { Via(a, Clip.Run, "Idle_to_Run"); Via(Clip.Run, a, "Run_to_Idle"); } Via(Clip.Land, Clip.Run, "Land_to_Run"); Via(Clip.Stumble, Clip.Run, "Stumble_to_Run"); Via(Clip.Flat, Clip.Run, "Flat_to_Run");
+            foreach (var a in new[] { Clip.Idle, Clip.Stand }) { Via(a, Clip.Sit, "Stand_to_Sit"); Via(Clip.Sit, a, "Sit_to_Stand"); } Via(Clip.Leap, Clip.Tuck, "Leap_to_Tuck"); Via(Clip.Tuck, Clip.Fall, "Tuck_to_Fall"); Via(Clip.Jump, Clip.Fall, "Jump_to_Fall"); Via(Clip.Leap, Clip.Fall, "Jump_to_Fall");
         }
         /// <summary>Движения персонажа по номеру клипа: свои, общие или null (считать формулой). Весь набор null — готовых движений нет вовсе.</summary>
         public static Take[] For(string who)
         {
             if (_all == null) Load(); if (_all.Count == 0) return null; who = who ?? ""; if (Sets.TryGetValue(who, out var s)) return s; var names = Enum.GetNames(typeof(Clip)); s = new Take[names.Length]; for (int i = 0; i < s.Length; i++) if (!_all.TryGetValue(names[i] + "__" + who, out s[i])) _all.TryGetValue(names[i], out s[i]); return Sets[who] = s;
         }
-        public void Eval(float t, Pose p)
+        /// <summary>Переход между двумя движениями или null — тогда позы просто смешиваются.</summary>
+        public static Take Between(Clip a, Clip c) { if (_all == null) Load(); return Vias.TryGetValue(((int)a << 8) + (int)c, out var t) ? t : null; }
+        /// <summary>push — насколько опора короче полёта: нога быстрее проходит под телом, цикл той же длины.</summary>
+        public void Eval(float t, Pose p, float push = 0)
         {
-            float len = (_n - 1) / Fps, x = _loop ? Mathf.Repeat(t, len) * Fps : Mathf.Clamp(t, 0, len) * Fps; int a = Mathf.Min((int)x, _n - 1), c = Mathf.Min(a + 1, _n - 1); float k = x - a; for (int i = 0; i < B.Count; i++) p.Q[i] = Quaternion.Slerp(_q[a * B.Count + i], _q[c * B.Count + i], k); p.Hip = Vector3.Lerp(_hip[a], _hip[c], k); p.Spin = Quaternion.identity;
+            float x = t / _len; if (!_loop) x = Mathf.Clamp01(x); else { x = Mathf.Repeat(x, 1); if (push > 0) x = Mathf.Repeat(x + push / (4 * Mathf.PI) * Mathf.Sin(4 * Mathf.PI * (x - Mid)), 1); } x *= _n - 1;
+            int a = Mathf.Min((int)x, _n - 1), c = Mathf.Min(a + 1, _n - 1); float k = x - a; for (int i = 0; i < B.Count; i++) p.Q[i] = Quaternion.Slerp(_q[a * B.Count + i], _q[c * B.Count + i], k); p.Hip = Vector3.Lerp(_hip[a], _hip[c], k); p.Spin = Quaternion.identity;
         }
+        const float Mid = 0.40f; // середина опоры правой ноги, левая — через полцикла
     }
 }

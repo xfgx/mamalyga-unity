@@ -1,3 +1,4 @@
+using System;
 using Mamalyga.Core;
 using UnityEngine;
 
@@ -36,12 +37,22 @@ namespace Mamalyga.Game
         }
         static Mesh Sock() { if (_sockM) return _sockM; var m = new MeshB(); var r = Palette.Hex(0xE93B4E); m.Lathe(Vector3.zero, new[] { new Vector2(0.062f, -0.03f), new Vector2(0.063f, 0.07f), new Vector2(0.063f, 0.07f), new Vector2(0.066f, 0.075f), new Vector2(0.066f, 0.098f), new Vector2(0.056f, 0.102f) }, Color.white, 14); m.Lathe(Vector3.zero, new[] { new Vector2(0.0645f, 0.030f), new Vector2(0.0645f, 0.043f) }, r, 14); m.Lathe(Vector3.zero, new[] { new Vector2(0.0645f, 0.052f), new Vector2(0.0645f, 0.065f) }, r, 14); return _sockM = m.ToMesh("sock"); }
 
+        /// <summary>Линия рта: цельная, к уголкам мягко сужается. at — точка при u от −1 до 1.</summary>
+        static void Line(MeshB m, Func<float, Vector3> at, float r, Color c, int n = 16)
+        {
+            const int S = 8; int v0 = m.V.Count; for (int i = 0; i <= n; i++)
+            {
+                float u = i * 2f / n - 1, e = Mathf.Abs(u), k = r * Mathf.Sqrt(Mathf.Max(0.0001f, 1 - Mathf.Pow(e, 5))) * (1 - 0.35f * e * e); var p = at(u); var d = (at(u + 0.02f) - at(u - 0.02f)).normalized; var up = Vector3.Cross(Vector3.forward, d).normalized; var f = Vector3.Cross(d, up);
+                for (int s = 0; s < S; s++) { float a = s * Mathf.PI * 2 / S; var q = up * Mathf.Cos(a) + f * Mathf.Sin(a); m.V.Add(p + q * k); m.N.Add(q); m.C.Add(c); m.U.Add(Vector4.zero); }
+            }
+            for (int i = 0; i < n; i++) for (int s = 0; s < S; s++) { int a = v0 + i * S + s, b = v0 + i * S + (s + 1) % S; m.T.Add(a); m.T.Add(b); m.T.Add(a + S); m.T.Add(b); m.T.Add(b + S); m.T.Add(a + S); }
+        }
         static Mesh Mouth(Mood k)
         {
-            var m = new MeshB(); var ink = Ink; var red = Palette.Hex(0xE8556A); void Arc(float w, float bend, float r) { for (int i = 0; i <= 8; i++) { float u = i / 8f * 2 - 1; m.Ball(new Vector3(u * w, bend * (u * u - 0.5f), -0.9f * u * u * w * w), r, ink, 7); } }
+            var m = new MeshB(); var ink = Ink; var red = Palette.Hex(0xE8556A); void Arc(float w, float bend, float r) => Line(m, u => new Vector3(u * w, bend * (u * u - 0.5f), -0.9f * u * u * w * w), r, ink);
             void Open(float w, float h) { m.Ball(new Vector3(0, 0, -0.004f), new Vector3(w, h, 0.020f), Palette.Hex(0x5A1230), 14); m.Ball(new Vector3(0, -h * 0.42f, 0.008f), new Vector3(w * 0.62f, h * 0.42f, 0.014f), red, 10); m.Box(new Vector3(0, h * 0.62f, 0.008f), new Vector3(w * 1.15f, h * 0.36f, 0.016f), 0.007f, Color.white); }
             switch (k) { case Mood.Ok: Arc(0.058f, 0.030f, 0.0105f); break; case Mood.Happy: Open(0.082f, 0.058f); break; case Mood.Shock: m.Ball(Vector3.zero, new Vector3(0.042f, 0.056f, 0.020f), Palette.Hex(0x5A1230), 14); break; case Mood.Angry: Arc(0.060f, -0.026f, 0.0125f); break; case Mood.Sad: Arc(0.050f, -0.040f, 0.0105f); break;
-                case Mood.Dizzy: for (int i = 0; i <= 12; i++) { float u = i / 12f * 2 - 1; m.Ball(new Vector3(u * 0.068f, Mathf.Sin(u * 9) * 0.014f, -0.9f * u * u * 0.0046f), 0.0105f, ink, 7); } break; case Mood.Focus: Arc(0.040f, 0.006f, 0.0105f); m.Ball(new Vector3(0.030f, -0.014f, 0.012f), new Vector3(0.018f, 0.022f, 0.010f), red, 8); break; default: m.Ball(Vector3.zero, new Vector3(0.022f, 0.026f, 0.014f), Palette.Hex(0x5A1230), 10); break; }
+                case Mood.Dizzy: Line(m, u => new Vector3(u * 0.068f, Mathf.Sin(u * 9) * 0.014f, -0.9f * u * u * 0.0046f), 0.0105f, ink, 28); break; case Mood.Focus: Arc(0.040f, 0.006f, 0.0105f); m.Ball(new Vector3(0.030f, -0.014f, 0.012f), new Vector3(0.018f, 0.022f, 0.010f), red, 8); break; default: m.Ball(Vector3.zero, new Vector3(0.022f, 0.026f, 0.014f), Palette.Hex(0x5A1230), 10); break; }
             return m.ToMesh("mouth" + k);
         }
         static readonly Mesh[] Simple = new Mesh[3];
@@ -49,11 +60,11 @@ namespace Mamalyga.Game
         public static Mesh Plain(int k)
         {
             if (Simple[k]) return Simple[k]; var m = new MeshB(); for (int s = -1; s <= 1; s += 2) { m.Ball(new Vector3(s * 0.098f, 0.345f, 0.252f), new Vector3(0.062f, k == 1 ? 0.085f : 0.068f, 0.032f), White, 10); m.Ball(new Vector3(s * 0.090f, 0.340f, 0.280f), new Vector3(0.028f, 0.034f, 0.012f), Ink, 8); m.At(On(s * 0.10f, k == 1 ? 0.485f : 0.445f), Quaternion.Euler(0, 0, s * (k == 0 ? 24 : k == 1 ? -14 : -6))).Box(Vector3.zero, new Vector3(0.11f, 0.032f, 0.034f), 0.012f, Palette.Hex(0x5A1020)); m.Reset(); }
-            if (k == 0) for (int i = 0; i <= 6; i++) { float u = i / 3f - 1; m.Ball(new Vector3(u * 0.062f, 0.158f - 0.026f * (u * u - 0.5f), 0.250f), 0.013f, Palette.Hex(0x5A1020), 6); } else { m.Ball(new Vector3(0, 0.155f, 0.246f), k == 1 ? new Vector3(0.036f, 0.044f, 0.02f) : new Vector3(0.075f, 0.050f, 0.02f), Palette.Hex(0x4A0818), 10); if (k == 2) m.Box(new Vector3(0, 0.185f, 0.258f), new Vector3(0.09f, 0.020f, 0.016f), 0.006f, White); } return Simple[k] = m.ToMesh("plain" + k);
+            if (k == 0) Line(m, u => new Vector3(u * 0.062f, 0.158f - 0.026f * (u * u - 0.5f), 0.250f), 0.013f, Palette.Hex(0x5A1020), 10); else { m.Ball(new Vector3(0, 0.155f, 0.246f), k == 1 ? new Vector3(0.036f, 0.044f, 0.02f) : new Vector3(0.075f, 0.050f, 0.02f), Palette.Hex(0x4A0818), 10); if (k == 2) m.Box(new Vector3(0, 0.185f, 0.258f), new Vector3(0.09f, 0.020f, 0.016f), 0.006f, White); } return Simple[k] = m.ToMesh("plain" + k);
         }
 
         public void Colors(Color body, Color shoe, bool hair) { _hair.GetComponent<MeshRenderer>().sharedMaterial.SetColor("_Color", Color.Lerp(body, Palette.Hex(0x0C2A66), 0.45f)); _hair.SetActive(hair); foreach (var s in _shoe) s.GetComponent<MeshRenderer>().sharedMaterial.SetColor("_Color", shoe); }
-        GameObject _watch; public void Bare(bool on) { if (on) _hair.SetActive(false); _watch.SetActive(!on); for (int s = 0; s < 2; s++) { _shoe[s].SetActive(!on); _sock[s].SetActive(!on); } }
+        GameObject _watch; public void Bare(bool on, bool beak = false) { if (on) _hair.SetActive(false); _mouth.gameObject.SetActive(!beak); _watch.SetActive(!on); for (int s = 0; s < 2; s++) { _shoe[s].SetActive(!on); _sock[s].SetActive(!on); } }
         public void Feel(Mood m, float sec) { _mood = m; _moodT = sec; }
         public void Tick(float dt)
         {

@@ -2,7 +2,7 @@
 // Цвет вершины: a = 0 — тон палитры (r: 0 тёмный … 1 светлый), a = 1 — собственный цвет предмета.
 // uv.x — насколько вершина подпрыгивает в такт музыке (−1 — вершину не красит _Color), uv.y — самосвечение.
 // uv.z — слой фактуры из _Tex (0 — гладко), uv.w — повторов на метр (минус — рисунок поперёк). Развёртки нет: рисунок ложится по той грани, куда смотрит нормаль.
-// SKIN_ON — тело и одежда героя: uv2 — развёртка из Blender, _Ov — рисунок поверх цвета, _Det — слой ткани и частота; для готовых моделей (Slots) _Det.z = 1 — картинка умножается на цвет вершины, _Det.w = 1 — прозрачное вырезается.
+// SKIN_ON — тело и одежда героя: uv2 — развёртка из Blender, _Ov — рисунок поверх цвета, _Det — слой ткани и частота; для готовых моделей (Slots) _Det.z = 1 — картинка умножается на цвет вершины, _Det.w = 1 — прозрачное вырезается, _Det.z = 2 — в uv.z и uv.w лежат блеск и металл.
 Shader "Mama/Clay"
 {
     Properties { _Color ("Color", Color) = (1,1,1,1) _Gloss ("Gloss", Float) = 0.12 _Flash ("Flash", Float) = 0 _Ov ("Overlay", 2D) = "black" {} _Det ("Detail", Vector) = (0,1,0,0) }
@@ -49,7 +49,7 @@ Shader "Mama/Clay"
                 o.pos = UnityObjectToClipPos(v.vertex); o.wn = UnityObjectToWorldNormal(v.normal); o.wp = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.vc = fixed4(v.color.rgb * (v.uv.x < -0.5 ? fixed3(1,1,1) : _Color.rgb), v.color.a); o.glow = v.uv.y; o.uv2 = v.uv2;
                 #ifdef SKIN_ON
-                o.tp = float3(v.uv2 * _Det.y, 0); o.tn = float4(0, 0, 1, _Det.x);
+                o.tp = float3(v.uv2 * _Det.y, 0); o.tn = _Det.z > 1.5 ? float4(v.uv.zw, 0, 0) : float4(0, 0, 1, _Det.x);
                 #else
                 o.tp = tp; o.tn = float4(v.normal, v.uv.w < 0 ? -v.uv.z : v.uv.z);
                 #endif
@@ -68,12 +68,22 @@ Shader "Mama/Clay"
                 fixed3 ramp = t < 0.5 ? lerp(_PalDark.rgb, _PalMid.rgb, t * 2) : lerp(_PalMid.rgb, _PalLight.rgb, t * 2 - 1);
                 fixed3 alb = i.vc.rgb;
                 #ifdef SKIN_ON
-                fixed4 ov = tex2D(_Ov, i.uv2); if (_Det.w > 0) { clip(ov.a - 0.5); ov.a = 1; } alb = lerp(alb, ov.rgb * lerp(fixed3(1,1,1), i.vc.rgb, _Det.z), ov.a);
+                fixed4 ov = tex2D(_Ov, i.uv2); if (_Det.w > 0) { clip(ov.a - 0.5); ov.a = 1; } alb = lerp(alb, ov.rgb * lerp(fixed3(1,1,1), i.vc.rgb, saturate(_Det.z)), ov.a);
                 #endif
                 alb *= tex;
                 fixed3 own = alb * lerp(fixed3(0.50, 0.60, 0.86), fixed3(1.06, 1.06, 1.06), L);
                 float rim = pow(1 - saturate(dot(n, v)), 3);
-                own += rim * 0.22 * _PalLight.rgb + pow(saturate(dot(n, normalize(l + v))), 28) * _Gloss * sh;
+                float hn = saturate(dot(n, normalize(l + v)));
+                #ifdef SKIN_ON
+                if (_Det.z > 1.5)
+                {
+                    // Готовые персонажи: шершавость ткани и металл из Blender. Металл отражает небо сверху и тёплую землю снизу, блик его же цвета.
+                    float g = saturate(i.tn.x), me = saturate(i.tn.y), g2 = g * g, up = reflect(-v, n).y; float3 env = lerp(float3(0.30, 0.24, 0.24), float3(1.45, 1.42, 1.36), smoothstep(-0.35, 0.65, up)) + 0.55 * smoothstep(0.10, 0.02, abs(up - 0.18));
+                    own = lerp(own, alb * env * lerp(0.72, 1.08, L), me) + pow(hn, lerp(9, 110, g2)) * (0.05 + 0.75 * g2) * sh * lerp(float3(1, 1, 1), alb * 2.2, me) + rim * (0.10 + 0.20 * g) * _PalLight.rgb;
+                }
+                else
+                #endif
+                own += rim * 0.22 * _PalLight.rgb + pow(hn, 28) * _Gloss * sh;
                 fixed3 c = lerp(ramp, own, i.vc.a);
                 c = lerp(c, max(c, i.vc.a > 0.5 ? alb : _PalLight.rgb), i.glow);
                 c = lerp(c, dot(c, fixed3(0.3, 0.55, 0.15)) * _Mood.rgb * 1.5, _Mood.a * i.vc.a);

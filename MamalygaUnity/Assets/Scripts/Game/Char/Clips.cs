@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    public enum Clip { Idle, Run, Walk, Leap, Fall, Land, HandsFace, DanceA, DanceB, Hang, PullUp, Climb, Stand, Sit, Fly, Tuck, Stumble, Lie, Cheer, Thrown, Drink, Push, Sad, Sneak, Ride, Balance, Kazachok, Floss, Robot, Twist, Bang, Wave, Kick, SitMug, Stir, Fish, Flat, Jump, Salute }
+    public enum Clip { Idle, Run, Walk, Leap, Fall, Land, HandsFace, DanceA, DanceB, Hang, PullUp, Climb, Stand, Sit, Fly, Tuck, Stumble, Lie, Cheer, Thrown, Drink, Push, Sad, Sneak, Ride, Balance, Kazachok, Floss, Robot, Twist, Bang, Wave, Kick, SitMug, Stir, Fish, Flat, Jump, Salute, /* только из банка художника, формулы нет: */ MenuIdle, MenuFidget_LookAround, MenuFidget_Stretch, MenuFidget_CheckWatch, MenuFidget_Shrug, MenuFidget_Wobble }
 
     /// <summary>Все движения — функции времени. Дуги и асимметрия заданы вручную, без сторонних клипов.</summary>
     public static class Clips
@@ -15,6 +15,7 @@ namespace Mamalyga.Game
             p.Clear();
             switch (c)
             {
+                default:
                 case Clip.Idle:
                     p.Torso(2 + S(t * 2) * 1.5f, S(t * 1.1f) * 3); p.Neck(S(t * 2 - 0.6f) * 2, S(t * 0.7f) * 12, S(t * 0.9f) * 3); p.ArmP(0, 3 + S(t * 2) * 3, 13, 14); p.ArmP(1, 3 + S(t * 2 + 0.4f) * 3, 13, 14);
                     p.Leg(0, 1, 3, 0, 3); p.Leg(1, 1, 3, 0, 3); p.Hip = new Vector3(S(t * 1.1f) * 0.012f, S(t * 2) * 0.006f, 0); break;

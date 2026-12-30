@@ -32,7 +32,7 @@ namespace UnityEngine
     }
     public struct Vector4 { public static Vector4 zero => default; public float x, y, z, w; public Vector4(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } public static implicit operator Vector4(Vector2 v) => new Vector4(v.x, v.y, 0, 0); public static implicit operator Vector2(Vector4 v) => new Vector2(v.x, v.y); }
     public struct Quaternion
-    {
+    { public static Quaternion Normalize(Quaternion q) { float l = MathF.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w); return l < 1e-12f ? identity : new Quaternion(q.x / l, q.y / l, q.z / l, q.w / l); }
         public float x, y, z, w; public Quaternion(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } public static Quaternion identity => new Quaternion(0, 0, 0, 1);
         public static Quaternion AngleAxis(float deg, Vector3 a) { a = a.normalized; float h = deg * Mathf.Deg2Rad * 0.5f, s = MathF.Sin(h); return new Quaternion(a.x * s, a.y * s, a.z * s, MathF.Cos(h)); }
         public static Quaternion Euler(float x, float y, float z) => AngleAxis(y, Vector3.up) * AngleAxis(x, Vector3.right) * AngleAxis(z, Vector3.forward);

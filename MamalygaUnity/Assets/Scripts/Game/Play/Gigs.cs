@@ -182,7 +182,7 @@ namespace Mamalyga.Game
         public override IEnumerator Play()
         {
             Playing = true; yield return Arrive(0, -0.4f);
-            C.Shot(W(0.9f, 2.7f, -8.2f), W(0, 1.75f, 1), W(-0.1f, 2.4f, -7.7f), W(0, 1.95f, 1), 54, 53, 6.5f, false, 4); yield return Go(0, 0.55f, 4, Clip.Walk); yield return Face(H, 180); H.Play(Clip.Sit, 0.2f); H.tr.position = W(0, 0.18f, 1.05f);
+            C.Shot(W(0.9f, 2.7f, -8.2f), W(0, 1.75f, 1), W(-0.1f, 2.4f, -7.7f), W(0, 1.95f, 1), 54, 53, 6.5f, false, 4); yield return Go(0, 0.55f, 4, Clip.Walk); yield return Face(H, 180); H.Play(Clip.Sit, 0.2f, via: false); H.tr.position = W(0, 0.18f, 1.05f);
             G.Hud.Gest(Gesture.Release); float t = 0; while (Touch1.Held && t < 4) { t += Clock.Udt; yield return null; } G.Hud.Gest(Gesture.None); G.Hud.Say("bus_wait", 3);
             _ui = Ui.Group(Ui.Root, Vector2.zero, "bus-ui"); Ui.Stroke(_ui, Loc.T("НЕ ТРОГАЙ ЭКРАН", "DON'T TOUCH THE SCREEN"), new Vector2(0, Ui.Top - 225), 92, Color.white, Palette.Hex(0xC2334C), 60, 1000); var num = Ui.Stroke(_ui, "5", new Vector2(0, Ui.Top - 390), 230, Ui.Gold, Ui.Ink, 60); bool ok = true; int shown = 5, trap = 0; Left = 5; Waiting = true; t = 0;
             while (Left > 0)
