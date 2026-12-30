@@ -37,7 +37,12 @@ namespace Mamalyga.Game
             if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); Bars(Round.Cine && !Round.Adhd.Showing); Cam.Sway = Round.State == Mode.Gig || Round.State == Mode.Hang ? 1 : Round.State == Mode.Roam ? 0.45f : 0.25f; } _box?.Tick(); Opening?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
         }
         static bool AnyPressed() { foreach (var b in Ui.Buttons) if (b.Pressed) return true; return false; }
-        void Update() => Step(Time.unscaledDeltaTime);
+        void Update() { if (Input.GetKeyDown(KeyCode.Escape)) Back(); Step(Time.unscaledDeltaTime); }
+        /// <summary>Системная «назад»: закрывает то, что сверху; на бегу — пауза, из главного меню — выход.</summary>
+        public void Back()
+        {
+            if (Round == null || _busy) return; if (Phone.Open) Phone.Show(false); else if (_box != null && _box.Open) _box.Close(); else if (Opening != null) { if (Opening.Opened) EndUnpack(false, 0); } else if (_set || _pause) Close(); else if (Round.State == Mode.Result || Round.State == Mode.Dead) { if (_result) Next(false); } else if (Menu == null) Pause(); else if (Menu.Tab != Tab.Home) Menu.Open(Tab.Home); else { Saves.Save(); Application.Quit(); }
+        }
 
         // ================================================================= забег
         /// <summary>Построить уровень; go — сразу бежать, без меню.</summary>

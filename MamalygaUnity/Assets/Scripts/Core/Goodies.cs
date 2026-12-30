@@ -27,10 +27,10 @@ namespace Mamalyga.Core
             new[] { (TaskKind.Stand, 8, 13, 50), (TaskKind.Poke, 5, 9, 40), (TaskKind.Jumps, 15, 26, 50), (TaskKind.Flips, 5, 10, 50) },
         };
         public const int Count = 3;
-        /// <summary>Новый день — новые дела; вчерашние молча забыты.</summary>
+        /// <summary>Новый день — новые дела. Вчерашние забыты, но за сделанное платят в любом случае.</summary>
         public static bool Roll(SaveData s, int day)
         {
-            if (s.taskDay == day) return false; s.taskDay = day; s.taskBonus = false; for (int i = 0; i < Count; i++) { var r = new Rng(s.seed * 7 + day * 31 + i * 977); int k = r.Int(0, Pools[i].Length); for (int a = 0; a < 6 && (int)Pools[i][k].k == s.taskKind[i]; a++) k = r.Int(0, Pools[i].Length); var p = Pools[i][k]; s.taskKind[i] = (int)p.k; s.taskGoal[i] = r.Int(p.lo, p.hi + 1); s.taskProg[i] = 0; s.taskPaid[i] = 0; } return true;
+            if (s.taskDay == day) return false; for (int i = 0; i < Count; i++) Claim(s, i); /* сделал, но не забрал — выплатим сами */ Bonus(s); s.taskDay = day; s.taskBonus = false; for (int i = 0; i < Count; i++) { var r = new Rng(s.seed * 7 + day * 31 + i * 977); int k = r.Int(0, Pools[i].Length); for (int a = 0; a < 6 && (int)Pools[i][k].k == s.taskKind[i]; a++) k = r.Int(0, Pools[i].Length); var p = Pools[i][k]; s.taskKind[i] = (int)p.k; s.taskGoal[i] = r.Int(p.lo, p.hi + 1); s.taskProg[i] = 0; s.taskPaid[i] = 0; } return true;
         }
         public static int Pay(SaveData s, int i) { foreach (var p in Pools[i]) if ((int)p.k == s.taskKind[i]) return Goodies.Scale(s, p.pay); return Goodies.Scale(s, 50); }
         public static bool Done(SaveData s, int i) => s.taskGoal[i] > 0 && s.taskProg[i] >= s.taskGoal[i];
