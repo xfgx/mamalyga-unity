@@ -69,16 +69,16 @@ namespace Mamalyga.Game
             Items.Clear(); Items.Add(new Item { Id = Playlist.Radio, Title = Loc.T("Радио «Район»", "Hood Radio"), By = Loc.T("само знает, что включить", "knows what to play") }); foreach (var s in Playlist.All) Items.Add(new Item { Id = s.Id, Title = s.Title, By = s.Author });
             Items.Add(new Item { Id = Playlist.Other, Title = Loc.T("Другое приложение", "Another app"), By = Loc.T("включи музыку где угодно", "play music anywhere") }); foreach (var o in OwnMusic.Songs) Items.Add(new Item { Id = Playlist.Own + o.Uri, Title = o.Title, By = o.By }); Find();
         }
-        static void Find() { Index = 0; for (int i = 0; i < Items.Count; i++) if (Items[i].Id == S.track) Index = i; if (Index == 0 && S.track.StartsWith(Playlist.Own)) { Items.Add(new Item { Id = S.track, Title = S.trackName, By = S.trackBy }); Index = Items.Count - 1; } }
+        static void Find() { Index = 0; for (int i = 0; i < Items.Count; i++) if (Items[i].Id == S.track) Index = i; if (Index == 0 && S.track.StartsWith(Playlist.Own, System.StringComparison.Ordinal)) { Items.Add(new Item { Id = S.track, Title = S.trackName, By = S.trackBy }); Index = Items.Count - 1; } }
         public static Item Now => Items[Mathf.Clamp(Index, 0, Items.Count - 1)]; public static bool Other => Now.Id == Playlist.Other;
         static void Set(string id) { S.track = id; Sfx.Pick(id); }
         public static bool Select(int i)
         {
-            i = (i + Items.Count) % Items.Count; var it = Items[i]; On = true; if (!Sfx.Pick(it.Id)) { Set(Playlist.Radio); Find(); return false; } Index = i; S.track = it.Id; S.trackName = it.Title; S.trackBy = it.By; if (i > 0) _a.Give(Feat.Dj); if (it.Id.StartsWith(Playlist.Own)) _a.Give(Feat.OwnSong); _a.Saves.Save(); return true;
+            i = (i + Items.Count) % Items.Count; var it = Items[i]; On = true; if (!Sfx.Pick(it.Id)) { Set(Playlist.Radio); Find(); return false; } Index = i; S.track = it.Id; S.trackName = it.Title; S.trackBy = it.By; if (i > 0) _a.Give(Feat.Dj); if (it.Id.StartsWith(Playlist.Own, System.StringComparison.Ordinal)) _a.Give(Feat.OwnSong); _a.Saves.Save(); return true;
         }
         /// <summary>Дальше и назад. Если играет чужое приложение — нажимаем кнопки ему.</summary>
         public static void Step(int d) { if (Other) { OwnMusic.Key(d > 0 ? 87 : 88); return; } int from = Index; for (int k = 1; k < Items.Count; k++) { int i = (from + d * k + Items.Count * k) % Items.Count; if (Items[i].Id == Playlist.Other) continue; if (Select(i)) return; from = Index; } }
         public static void Toggle() { if (Other) OwnMusic.Key(85); else On = !On; }
-        public static void Tick() { if (!OwnMusic.Ended) return; OwnMusic.Ended = false; if (Now.Id.StartsWith(Playlist.Own) && Select(Index + 1 < Items.Count ? Index + 1 : FirstOwn)) return; Step(1); } // свои песни идут по кругу
+        public static void Tick() { if (!OwnMusic.Ended) return; OwnMusic.Ended = false; if (Now.Id.StartsWith(Playlist.Own, System.StringComparison.Ordinal) && Select(Index + 1 < Items.Count ? Index + 1 : FirstOwn)) return; Step(1); } // свои песни идут по кругу
     }
 }

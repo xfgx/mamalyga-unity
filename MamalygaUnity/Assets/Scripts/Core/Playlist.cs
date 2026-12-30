@@ -17,7 +17,7 @@ namespace Mamalyga.Core
         public static SongDef Find(string id) { foreach (var s in All) if (s.Id == id) return s; return null; }
         /// <summary>Доля в секундах: у своих песен темп неизвестен, мир танцует как умеет.</summary>
         public static float Beat(string id) { var s = Find(id); return s != null ? 60f / s.Bpm : id == "dance" ? 0.4f : 0.5f; }
-        public static bool Valid(string id) => id == Radio || id == Other || id.StartsWith(Own) && id.Length > Own.Length || Find(id) != null;
+        public static bool Valid(string id) => id == Radio || id == Other || id.StartsWith(Own, System.StringComparison.Ordinal) && id.Length > Own.Length || Find(id) != null;
         /// <summary>Название из чужого файла: без переводов строк, битых символов и километровой длины.</summary>
         public static string Clean(string s)
         {
@@ -25,6 +25,6 @@ namespace Mamalyga.Core
             string r = b.ToString().Trim(); return r.Length >= 44 ? r + "…" : r;
         }
         /// <summary>Не знаем темпа — любой тап считается попаданием.</summary>
-        public static bool FreeBeat(string id) => id == Other || id.StartsWith(Own);
+        public static bool FreeBeat(string id) => id == Other || id.StartsWith(Own, System.StringComparison.Ordinal);
     }
 }

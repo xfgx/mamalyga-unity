@@ -77,7 +77,7 @@ namespace Mamalyga.Game
         static bool Apply()
         {
             string want = _pick == "" ? _scene : _pick; if (_music == null || want == _now) return true; _now = want; _beatClock = 0; BeatLen = Playlist.Beat(want); _music.Stop(); _music.clip = null; OwnMusic.Stop();
-            if (want == Playlist.Other) return true; if (want.StartsWith(Playlist.Own)) return OwnMusic.Play(want.Substring(Playlist.Own.Length)); _music.clip = Load(want); _music.time = 0; _music.volume = want == "dance" ? 0.46f : Playlist.Find(want) != null ? 0.54f : 0.34f; _music.Play(); return true;
+            if (want == Playlist.Other) return true; if (want.StartsWith(Playlist.Own, System.StringComparison.Ordinal)) return OwnMusic.Play(want.Substring(Playlist.Own.Length)); _music.clip = Load(want); _music.time = 0; _music.volume = want == "dance" ? 0.46f : Playlist.Find(want) != null ? 0.54f : 0.34f; _music.Play(); return true;
         }
         static AudioClip Load(string n) { if (!Clips.TryGetValue(n, out var c)) { c = Resources.Load<AudioClip>("Audio/" + n); Clips[n] = c; } return c; }
         public static void Play(string name, float vol = 1, float pitch = 1) { if (!On || _src == null) return; var c = Load(name); if (c == null) return; var s = _src[_n++ % _src.Length]; s.Stop(); s.clip = c; s.volume = vol; s.pitch = pitch; s.Play(); }

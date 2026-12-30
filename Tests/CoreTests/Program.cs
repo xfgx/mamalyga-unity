@@ -106,6 +106,8 @@ static class Program
         Console.WriteLine($"Разнообразие: сегментов {segs.Count} из {LevelGenerator.SegmentKinds}; у соседних уровней в среднем {100 * same / pairsN:F0}% общих сегментов; частоты {string.Join(" ", segs.OrderByDescending(k => k.Value).Select(k => k.Key + ":" + k.Value))}");
         Check(best >= total * 0.98, "внимательный игрок почти всегда доходит"); Check(rand >= total * 0.55 && rand < total, "случайный игрок доходит чаще, чем нет, но не всегда"); Check(worst < best * 0.85, "выбор ворот имеет значение"); Check(segs.Count == LevelGenerator.SegmentKinds, "все сегменты встречаются"); Check(same / pairsN < 0.35, "соседние уровни не похожи");
 
+        // --- строки сравниваем посимвольно: в Unity сравнение «по языку» не видит наши значки (Loc.Mama) и совпадает со всем подряд
+        foreach (var f in Directory.GetFiles(Path.Combine(root, "MamalygaUnity/Assets/Scripts"), "*.cs", SearchOption.AllDirectories)) foreach (Match m in Regex.Matches(File.ReadAllText(f), "\\.(StartsWith|EndsWith|IndexOf|LastIndexOf)\\((?!a, )[^()]*\\)")) Check(m.Value.Contains("Ordinal"), $"{Path.GetFileName(f)}: {m.Value} — нужен StringComparison.Ordinal");
         // --- реплик ролика в игре быть не должно
         foreach (var t in GateCatalog.All.SelectMany(g => new[] { g.Title.Ru, g.Say.Ru }).Concat(Captions.Keys.SelectMany(k => Captions.LinesOf(k)))) foreach (var bad in new[] { "куда ты бежишь", "два хороших", "ооой", "решил спрыгнуть", "я пошёл в", "скажи, пожалуйста", "что ты делаешь", "х*йня", "крутизна", "мощнота" }) Check(!t.ToLower().Contains(bad) && t.ToLower() != "зачем?", "реплика из ролика: " + t);
         // --- уровень 1

@@ -9,7 +9,7 @@ namespace Mamalyga.EditorTools
     {
         void OnPreprocessAudio()
         {
-            if (!assetPath.Contains("/Resources/Audio/")) return; string n = System.IO.Path.GetFileNameWithoutExtension(assetPath); bool song = n.StartsWith("tr_") || n.StartsWith("music") || n == "dance"; var a = (AudioImporter)assetImporter; var s = a.defaultSampleSettings;
+            if (!assetPath.Contains("/Resources/Audio/")) return; string n = System.IO.Path.GetFileNameWithoutExtension(assetPath); bool song = n.StartsWith("tr_", System.StringComparison.Ordinal) || n.StartsWith("music", System.StringComparison.Ordinal) || n == "dance"; var a = (AudioImporter)assetImporter; var s = a.defaultSampleSettings;
             s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = song ? 0.32f : 0.5f; s.loadType = song ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad; a.defaultSampleSettings = s;
         }
     }
