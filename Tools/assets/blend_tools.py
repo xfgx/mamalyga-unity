@@ -5,6 +5,7 @@ exec(bpy.data.texts["mamalyga.py"].as_string())
   paint(obj, 0xFFC62E)   — цвет всего предмета вершинами (или только граней: paint(obj, hex, [номера]))
   fuse([a, b, c], "bag") — слить куски в один предмет с одним материалом, модификаторы применить
   add(obj, "Chest")      — положить предмет в текущий скин и привязать к кости; имя станет courier_<имя>__Chest
+                           (если в имени есть hat, предмет заменяет нынешнюю шапку)
   pose("Run_0.16")       — поза из игры; pose() — поза А; poses() — список имён
   check("courier")       — проверка правил и бюджета, возвращает список замечаний
   sheet("courier")       — лист: 4 ракурса и 8 поз → out/courier/courier_sheet.png
@@ -33,7 +34,7 @@ def skin(id, now=True):
     for k, m in (("Shirt", "Shirt"), ("Shorts", "Shorts")):
         o = bpy.data.objects[k]; h = s[k.lower()]; o.hide_viewport = o.hide_render = h < 0
         if h >= 0: colour(m, h)
-    colour("Hair", s["hairc"]); own = any(o.name.endswith("__Head") for o in parts(id)); hair = bpy.data.objects["Hair"]; hair.hide_viewport = hair.hide_render = not s["hair"]
+    colour("Hair", s["hairc"]); own = any("_hat" in o.name for o in parts(id)); hair = bpy.data.objects["Hair"]; hair.hide_viewport = hair.hide_render = not s["hair"]
     for o in bpy.data.collections["HATS_NOW"].objects: o.hide_viewport = o.hide_render = not (now and not own and o.name == f"now_{id}_hat")
     for c in bpy.data.collections:
         if c.name.startswith("SKIN_"): c.hide_viewport = c.hide_render = c.name != "SKIN_" + id

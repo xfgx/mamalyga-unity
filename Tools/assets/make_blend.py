@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Сцена Blender для художника: герой со скелетом, весами и развёрткой, лицо, обувь, нынешние шапки, позы из игры, камеры, помощники.
+"""Сцена Blender для художника: герой со скелетом, весами и развёрткой, лицо, обувь, нынешние шапки, 19 скинов, позы из игры, камеры, помощники.
 Рядом с .blend кладёт uv_body.png и uv_cloth.png — подписанную развёртку.
 usage: dotnet run -c Release --project Tools/Preview -- -skins -autotest -out sheet -w 2800 -h 1440
-       make_blend.py <hero.bytes> <sheet/parts.json> <out.blend>   (Python 3.11, pip install bpy==4.2.* numpy pillow)"""
+       make_blend.py <hero.bytes> <sheet/parts.json> <out.blend>   (Python 3.11, pip install bpy==4.2.* numpy scipy pillow)"""
 import bpy, sys, struct, json, pathlib, numpy as np
 from mathutils import Matrix, Vector
 src, partsf, out = map(pathlib.Path, sys.argv[1:4]); J = json.loads(partsf.read_text(encoding="utf8")); here = pathlib.Path(__file__).parent
@@ -165,4 +165,7 @@ wd = bpy.data.worlds.new("Мир"); sc.world = wd; wd.use_nodes = True; bg = wd.
 t = bpy.data.texts.new("mamalyga.py"); t.write((here / "blend_tools.py").read_text(encoding="utf8")); t.use_fake_user = True; t = bpy.data.texts.new("data.json"); t.write(json.dumps({"bones": names, "skins": meta}, ensure_ascii=False, indent=1)); t.use_fake_user = True
 exec(bpy.data.texts["mamalyga.py"].as_string(), globals())
 t = bpy.data.texts.new("example_courier.py"); t.write((here / "blend_courier.py").read_text(encoding="utf8")); t.use_fake_user = True; exec(t.as_string(), globals()); print("пример:", check("courier"))
+for f in ("kit", "skins"): t = bpy.data.texts.new(f + ".py"); t.write((here / f"blend_{f}.py").read_text(encoding="utf8")); t.use_fake_user = True; exec(t.as_string(), globals())
+for f in ALL: f(); check(f.__name__)
+assert not sc.collection.objects, "лишние предметы: " + str([o.name for o in sc.collection.objects])
 skin("regular"); pose(); bpy.ops.wm.save_as_mainfile(filepath=str(out.resolve()), compress=True); print("сохранено", out, out.stat().st_size // 1024, "КБ, поз", len(poses()) - 1)
