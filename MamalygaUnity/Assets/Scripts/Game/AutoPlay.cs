@@ -36,7 +36,7 @@ namespace Mamalyga.Game
         public void Tick()
         {
             if (Done) return; float dt = Clock.Udt; _frames++; _dtSum += dt; if (_frames > 30) _dts.Add(Time.unscaledDeltaTime); _tapT -= dt; if (_tap) { if (_tapT < 0.09f) { _tap = false; Touch1.SynHeld = false; } return; } var r = _a.Round; if (r == null) return; if (r != _round) { _round = r; _did.Clear(); _script = r.Plan.Number % 4; _wantGig = null; _roundT = 0; _stateT = 0; _was = r.State; }
-            if (r.State != _was) { Line($"  · {_was} -> {r.State} (ур. {r.Plan.Number}, сила {r.St.Power}, мамалыга {r.St.Coins}, z={r.Z:F0})"); _was = r.State; _stateT = 0; _roamT = 0; _wait = 0; _wantGig = null; Touch1.SynHeld = false; } _stateT += dt; _roundT += dt; string L = "L" + r.Plan.Number + "_"; var cap = r.Hud.Caption; if (cap != "" && cap != _lastCap) Line("  «" + cap + "»"); _lastCap = cap;
+            if (r.State != _was) { Line($"  · {_was} -> {r.State} (ур. {r.Plan.Number}, сила {r.St.Power}, мамалыга {r.St.Coins}, z={r.Z:F0}, {Clock.UNow:F0} с)"); _was = r.State; _stateT = 0; _roamT = 0; _wait = 0; _wantGig = null; Touch1.SynHeld = false; } _stateT += dt; _roundT += dt; string L = "L" + r.Plan.Number + "_"; var cap = r.Hud.Caption; if (cap != "" && cap != _lastCap) Line("  «" + cap + "»"); _lastCap = cap;
             if (_roundT > 240) { Check(false, $"уровень {r.Plan.Number} завис в состоянии {r.State}, z={r.Z:F0}, x={r.X:F1}, гиг {r.Active?.GetType().Name}"); Finish(); return; }
             if (r.Adhd.AdOpen) { Touch1.SynHeld = false; if ((_wait -= dt) < 0) { _wait = 0.45f; Snap("ad"); TapUi(r.Adhd.AdClose); } return; }
             switch (r.State)
@@ -92,21 +92,22 @@ namespace Mamalyga.Game
             var m = r.Hud.Mission; if (m != null && !set) { Snap(L + "14_mission_" + m.Kind); if (m.Kind == MissionKind.HugLeft) want = -3; if (m.Kind == MissionKind.HugRight) want = 3; if (m.Kind == MissionKind.Wiggle) want = Mathf.Sin(_stateT * 11) * 2; if (m.Kind == MissionKind.Freeze) want = r.TX; if (m.Kind == MissionKind.Stop) { _rel = 2.6f; return; } if (m.Kind == MissionKind.Jump && r.Grounded) { _flick = 1; return; } }
             if (_stateT > 6) Snap(L + "11_run"); float need = Mathf.Clamp(want - r.TX, -14 * dt, 14 * dt); Touch1.SynPos += new Vector2(need / (Track.W * 2 * 1.45f) * Screen.width, 0);
         }
-        int _off; string _song;
-        /// <summary>Достать телефон на бегу, посмотреть, переключить трек, убрать. Герой в это время бежит сам.</summary>
+        int _off; string _song; float _ringZ; bool _byEdge;
+        /// <summary>Достать телефон на бегу, посмотреть, переключить трек, убрать. Герой в это время стоит.</summary>
         bool Ring(Round r, float dt, string L)
         {
-            var p = _a.Phone; if (!p.Open) { if (_stateT < 4 || !r.Grounded || r.Dancing || r.Hud.Mission != null || !r.Clear(13) || _did.Contains("phone")) return false; foreach (var q in r.Reds) if (!q.Done && q.Item.N > r.St.Power && q.Pos.z > r.Z - 1 && q.Pos.z < r.Z + 13) return false; _did.Add("phone"); Touch1.SynHeld = false; _song = Sfx.Now; _wait = 0.85f; Press("📱"); return true; }
-            if ((_wait -= dt) > 0) return true; if (_did.Add("ph1")) { Snap(L + "11_phone"); Press("⏩"); _wait = 0.9f; } else if (_did.Add("ph2")) { Check(Sfx.Now != _song, $"трек на бегу: {_song} -> {Sfx.Now}"); Snap(L + "11_phone_next"); Press("❌"); _wait = 0.4f; } else { Check(false, "телефон не закрылся"); p.Show(false); } return true;
+            var p = _a.Phone; if (!p.Open) { if (_stateT < 4 || !r.Grounded || r.Dancing || r.Hud.Mission != null || !r.Clear(13) || _did.Contains("phone")) return false; foreach (var q in r.Reds) if (!q.Done && q.Item.N > r.St.Power && q.Pos.z > r.Z - 1 && q.Pos.z < r.Z + 13) return false; _did.Add("phone"); Touch1.SynHeld = false; _song = Sfx.Now; _wait = 1.25f; Press("📱"); return true; }
+            if ((_wait -= dt) > 0) return true; if (_did.Add("ph1")) { _ringZ = r.Z; Snap(L + "11_phone"); Press("⏩"); _wait = 0.9f; } else if (_did.Add("ph2")) { Check(Sfx.Now != _song, $"трек на бегу: {_song} -> {Sfx.Now}"); Check(Mathf.Abs(r.Z - _ringZ) < 0.05f, $"с телефоном стоит: z {_ringZ:F2} -> {r.Z:F2}"); Snap(L + "11_phone_next"); Press("❌"); _wait = 0.4f; } else { Check(false, "телефон не закрылся"); p.Show(false); } return true;
         }
 
-        // ================================================================= двор: к пацанам, потом на батут
+        // ================================================================= двор: к пацанам, потом на дорогу — кнопкой, батутом или через край
         void Walk(Round r, float dt, string L)
         {
             _off = 0; _roamT += dt; if (_roamT < 0.9f) { Touch1.SynHeld = false; return; } if (_roamT > 1.6f) Snap(L + "28_yard"); if (_wantGig == null || _wantGig.Played) { _wantGig = null; foreach (var g in r.Gigs) if (!g.Played && Vector3.Distance(g.Out, new Vector3(r.X, Track.GY, r.Z)) < 26) { _wantGig = g; break; } }
-            Vector3 goal; if (_wantGig != null) { goal = _wantGig.Out + new Vector3(0, 0, 2.2f); if (_wantGig is BeerGig) Snap(L + "27_lads"); } else { goal = Vector3.zero; float best = 1e9f; foreach (var t in r.Yard.Tramps) { float d = Mathf.Abs(t.x - r.X) + Mathf.Abs(t.z - r.Z) + (t.z < r.Z ? 12 : 0); if (d < best) { best = d; goal = t; } } if (best > 1e8f) return; }
+            { var q = r.Zone; if (r.X < q.xMin - 0.1f || r.X > q.xMax + 0.1f || r.Z < q.yMin - 0.1f || r.Z > q.yMax + 0.1f) Check(false, $"вышел за край места: x={r.X:F1} z={r.Z:F1}, место {q}"); } Vector3 goal; if (_wantGig != null) { goal = _wantGig.Out + new Vector3(0, 0, 2.2f); if (_wantGig is BeerGig) Snap(L + "27_lads"); } else if (r.St.Roams % 3 == 0) { if (_roamT > 2.6f) { Touch1.SynHeld = false; Press(Loc.T("НА ДОРОГУ", "TO THE ROAD")); return; } goal = new Vector3(r.X, 0, r.Z + 3); }
+            else { var q = r.Zone; goal = new Vector3(r.X, 0, q.yMax + 3); if (r.St.Roams % 3 == 2) { float best = 1e9f; foreach (var t in r.Yard.Tramps) { float d = Mathf.Abs(t.x - r.X) + Mathf.Abs(t.z - r.Z); if (d < best && q.Contains(new Vector2(t.x, t.z))) { best = d; goal = t; } } } if (_a.Fade > 0.15f) Snap(L + "28_edge"); }
             var pos = new Vector3(r.X, 0, r.Z); if ((pos - _lastPos).magnitude < 1.2f * dt) _stuckT += dt; else _stuckT = Mathf.Max(0, _stuckT - dt); _lastPos = pos; if (_stuckT > 0.35f) { _stuckT = 0; _sideT = 0.9f; _sideD = -_sideD; } _sideT -= dt; var dir = new Vector2(goal.x - r.X, goal.z - r.Z); dir = dir.normalized; if (_sideT > 0) dir = new Vector2(-dir.y, dir.x) * _sideD + dir * 0.15f; dir = dir.normalized;
-            if (!Touch1.SynHeld) { _joy = new Vector2(Screen.width * 0.5f, Screen.height * 0.25f); Touch1.SynPos = _joy; Touch1.SynHeld = true; return; } Touch1.SynPos = _joy + dir * (Screen.width * 0.135f); if (_roamT > 45) { Check(false, $"не нашёл батут: x={r.X:F1} z={r.Z:F1} цель {goal.x:F1};{goal.z:F1}"); Finish(); }
+            if (!Touch1.SynHeld) { _joy = new Vector2(Screen.width * 0.5f, Screen.height * 0.25f); Touch1.SynPos = _joy; Touch1.SynHeld = true; return; } Touch1.SynPos = _joy + dir * (Screen.width * 0.135f); if (_roamT > 45) { Check(false, $"не вернулся на дорогу: x={r.X:F1} z={r.Z:F1} цель {goal.x:F1};{goal.z:F1}"); Finish(); }
         }
 
         // ================================================================= подработки

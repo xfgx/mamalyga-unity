@@ -1,9 +1,11 @@
 // «Глина» из референса: весь мир — один цвет, тени уходят по палитре в насыщенный синий, а не в серый.
 // Цвет вершины: a = 0 — тон палитры (r: 0 тёмный … 1 светлый), a = 1 — собственный цвет предмета.
 // uv.x — насколько вершина подпрыгивает в такт музыке (−1 — вершину не красит _Color), uv.y — самосвечение.
+// uv.z — слой фактуры из _Tex (0 — гладко), uv.w — повторов на метр (минус — рисунок поперёк). Развёртки нет: рисунок ложится по той грани, куда смотрит нормаль.
+// SKIN_ON — тело и одежда героя: uv2 — развёртка из Blender, _Ov — рисунок поверх цвета, _Det — слой ткани и частота.
 Shader "Mama/Clay"
 {
-    Properties { _Color ("Color", Color) = (1,1,1,1) _Gloss ("Gloss", Float) = 0.12 _Flash ("Flash", Float) = 0 }
+    Properties { _Color ("Color", Color) = (1,1,1,1) _Gloss ("Gloss", Float) = 0.12 _Flash ("Flash", Float) = 0 _Ov ("Overlay", 2D) = "black" {} _Det ("Detail", Vector) = (0,1,0,0) }
     CGINCLUDE
     #include "UnityCG.cginc"
     #include "AutoLight.cginc"
@@ -12,7 +14,7 @@ Shader "Mama/Clay"
     // Изгиб мира: дальше 15 м от камеры дорога уходит вбок и вверх-вниз. Игра при этом остаётся прямой.
     float4 _Bend, _BendO;
     void Bend(inout float4 v) { float3 w = mul(unity_ObjectToWorld, v).xyz; float d = max(0, w.z - _BendO.z - 15); w.xy += _Bend.xy * d * d; v = mul(unity_WorldToObject, float4(w, 1)); }
-    struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
+    struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; fixed4 color : COLOR; };
     ENDCG
     SubShader
     {
@@ -24,16 +26,32 @@ Shader "Mama/Clay"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase nolightmap nodynlightmap novertexlight
-            #pragma multi_compile_local _ SEE_ON
+            #pragma multi_compile_local _ SEE_ON SKIN_ON
+            #pragma require 2darray
+            UNITY_DECLARE_TEX2DARRAY(_Tex); sampler2D _Ov; float4 _Det;
             #ifdef SEE_ON
             float4 _See; // куда смотрит камера; w — включено. Всё, что загораживает героя во дворе, тает в крапинку
             #endif
-            struct v2f { float4 pos : SV_POSITION; float3 wn : TEXCOORD0; float3 wp : TEXCOORD1; float glow : TEXCOORD2; fixed4 vc : COLOR; SHADOW_COORDS(3) };
+            struct v2f { float4 pos : SV_POSITION; float3 wn : TEXCOORD0; float3 wp : TEXCOORD1; float glow : TEXCOORD2; fixed4 vc : COLOR; SHADOW_COORDS(3) float3 tp : TEXCOORD4; float4 tn : TEXCOORD5; float2 uv2 : TEXCOORD6; };
+            // Фактура: грань выбирается по нормали, производные считаются до выбора — на рёбрах нет швов. Второй, крупный замер ломает повторы.
+            fixed3 Detail(float3 p, float4 n)
+            {
+                float lay = floor(abs(n.w) + 0.5); if (lay < 0.5) return fixed3(1, 1, 1); float3 a = abs(n.xyz), dx = ddx(p), dy = ddy(p); float2 u, ux, uy;
+                if (a.y > a.x && a.y > a.z) { u = p.xz; ux = dx.xz; uy = dy.xz; } else if (a.x > a.z) { u = p.zy; ux = dx.zy; uy = dy.zy; } else { u = p.xy; ux = dx.xy; uy = dy.xy; }
+                if (n.w < 0) { u = u.yx; ux = ux.yx; uy = uy.yx; }
+                fixed3 d = _Tex.SampleGrad(sampler_Tex, float3(u, lay - 1), ux, uy).rgb * 2; fixed m = _Tex.SampleGrad(sampler_Tex, float3(u * 0.137 + 0.31, lay - 1), ux * 0.137, uy * 0.137).g * 2; return d * lerp(1, m, 0.42);
+            }
             v2f vert (appdata v)
             {
-                v2f o; v.vertex.y += max(0, v.uv.x) * _Beat; Bend(v.vertex);
+                v2f o; float3 tp = v.vertex.xyz * abs(v.uv.w); v.vertex.y += max(0, v.uv.x) * _Beat; Bend(v.vertex); // рисунок — от исходной точки: ни изгиб, ни танец его не сдвигают
                 o.pos = UnityObjectToClipPos(v.vertex); o.wn = UnityObjectToWorldNormal(v.normal); o.wp = mul(unity_ObjectToWorld, v.vertex).xyz;
-                o.vc = fixed4(v.color.rgb * (v.uv.x < -0.5 ? fixed3(1,1,1) : _Color.rgb), v.color.a); o.glow = v.uv.y; TRANSFER_SHADOW(o); return o;
+                o.vc = fixed4(v.color.rgb * (v.uv.x < -0.5 ? fixed3(1,1,1) : _Color.rgb), v.color.a); o.glow = v.uv.y; o.uv2 = v.uv2;
+                #ifdef SKIN_ON
+                o.tp = float3(v.uv2 * _Det.y, 0); o.tn = float4(0, 0, 1, _Det.x);
+                #else
+                o.tp = tp; o.tn = float4(v.normal, v.uv.w < 0 ? -v.uv.z : v.uv.z);
+                #endif
+                TRANSFER_SHADOW(o); return o;
             }
             fixed4 frag (v2f i) : SV_Target
             {
@@ -44,9 +62,13 @@ Shader "Mama/Clay"
                 float sh = SHADOW_ATTENUATION(i);
                 float lit = saturate(dot(n, l) * 0.62 + 0.38) * lerp(0.42, 1.0, sh);
                 float L = saturate(lit * 0.74 + (n.y * 0.5 + 0.5) * 0.26);
-                float t = i.vc.r * (0.40 + 0.60 * L);
+                fixed3 tex = Detail(i.tp, i.tn); float t = i.vc.r * (0.40 + 0.60 * L) * dot(tex, fixed3(0.3, 0.55, 0.15));
                 fixed3 ramp = t < 0.5 ? lerp(_PalDark.rgb, _PalMid.rgb, t * 2) : lerp(_PalMid.rgb, _PalLight.rgb, t * 2 - 1);
                 fixed3 alb = i.vc.rgb;
+                #ifdef SKIN_ON
+                fixed4 ov = tex2D(_Ov, i.uv2); alb = lerp(alb, ov.rgb, ov.a);
+                #endif
+                alb *= tex;
                 fixed3 own = alb * lerp(fixed3(0.50, 0.60, 0.86), fixed3(1.06, 1.06, 1.06), L);
                 float rim = pow(1 - saturate(dot(n, v)), 3);
                 own += rim * 0.22 * _PalLight.rgb + pow(saturate(dot(n, normalize(l + v))), 28) * _Gloss * sh;

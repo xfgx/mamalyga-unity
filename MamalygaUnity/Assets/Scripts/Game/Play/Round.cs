@@ -83,7 +83,8 @@ namespace Mamalyga.Game
         void Look(bool snap)
         {
             if (State == Mode.Ready) { App.MenuCam(C, new Vector3(X, 0, Z), snap); return; } float side = 0; var e = Track.ExitAt(Z, 16); if (e != null) side = e.Side * 1.5f * Mathf.Clamp01((Z - e.Z + 16) / 12); float s = Mathf.Lerp(1, Hero.Scale, 0.5f), over = Mathf.Clamp(_over, 0, 1) * Mathf.Sign(TX) * 0.9f, still = Mathf.Clamp01((_stopT - 1.2f) / 1.5f), up = Mathf.Max(0, Y);
-            C.Set(new Vector3(X * 0.55f + side * 0.4f + over, Mathf.Lerp(7.4f * s, 5.0f * s, still) + up * 0.62f, Z - Mathf.Lerp(7.4f, 6.2f, still) * s - up * 0.35f), new Vector3(X * 0.42f + side + over, 0.7f + up * 0.55f, Z + Mathf.Lerp(5.8f, 2.4f, still)), _rideT > 0 ? 63 : 55, 9); if (snap) C.Snap();
+            Vector3 p = new Vector3(X * 0.55f + side * 0.4f + over, Mathf.Lerp(7.4f * s, 5.0f * s, still) + up * 0.62f, Z - Mathf.Lerp(7.4f, 6.2f, still) * s - up * 0.35f), l = new Vector3(X * 0.42f + side + over, 0.7f + up * 0.55f, Z + Mathf.Lerp(5.8f, 2.4f, still)); float fov = _rideT > 0 ? 63 : 55; if (_lead > 0) { float k = Ease.InOut(1 - _lead / _leadAll); _lead -= Clock.Dt; p = Vector3.Lerp(new Vector3(X + 1.5f, 0.85f, Z - 3.1f * s), p, k); l = Vector3.Lerp(new Vector3(X, 1.25f * s, Z + 3), l, k); fov = Mathf.Lerp(48, fov, k); }
+            C.Set(p, l, fov, _lead > 0 ? 14 : 9); if (snap) C.Snap();
         }
 
         // ================================================================= изменения героя
@@ -108,8 +109,8 @@ namespace Mamalyga.Game
         }
 
         // ================================================================= пацаны рядом: каждый один раз заступится
-        sealed class Lad { public Body B; public Vector3 P, V; public bool Off; public float T; }
-        readonly List<Lad> _lads = new List<Lad>(); static readonly int[] LadBody = { 0xFFC9A3, 0xF0B48A, 0xFFD9BC }, LadShirt = { 0x35C977, 0xFFC62E, 0xF2F2F2 }, LadShorts = { 0x22315F, 0x22315F, 0x2F5BE8 }; public int Lads { get { int n = 0; foreach (var l in _lads) if (!l.Off) n++; return n; } }
+        sealed class Lad { public Body B; public Vector3 P, V; public bool Off; public float T, Yaw; }
+        LevelItem _hang; readonly List<Lad> _lads = new List<Lad>(); static readonly int[] LadBody = { 0xFFC9A3, 0xF0B48A, 0xFFD9BC }, LadShirt = { 0x35C977, 0xFFC62E, 0xF2F2F2 }, LadShorts = { 0x22315F, 0x22315F, 0x2F5BE8 }; public int Lads { get { int n = 0; foreach (var l in _lads) if (!l.Off) n++; return n; } }
         public static Body MakeLad(Transform root, int i, float scale = 1) { var b = new Body(root, Palette.Hex(LadBody[i % 3]), 1); b.Wear(LadShirt[i % 3], LadShorts[i % 3]); Kit.Obj("face", b.HeadT, Face.Plain(2), Kit.Clay, Vector3.zero, false); Hats.Make(b, i % 3 == 0 ? Hat.Cap : i % 3 == 1 ? Hat.Bucket : Hat.Ushanka); b.Scale = scale; return b; }
         public void AddLad() { int n = Lads; if (n >= 4) return; var l = new Lad { B = MakeLad(_root, _lads.Count, 0.92f), P = new Vector3(X, 0, Z - 3) }; l.B.Play(Clip.Run, 0); _lads.Add(l); }
         void LadsTick(float dt)
@@ -117,7 +118,12 @@ namespace Mamalyga.Game
             int i = 0; bool on = State == Mode.Run || State == Mode.Hang; foreach (var l in _lads)
             {
                 if (l.Off) { l.T += dt; if (l.T > 2) { if (l.B.go.activeSelf) l.B.go.SetActive(false); continue; } l.V.y -= 22 * dt; l.P += l.V * dt; l.B.FlipX += 500 * dt; l.B.tr.position = l.P; l.B.Tick(dt); continue; }
-                if (l.B.go.activeSelf != on) { l.B.go.SetActive(on); if (on) l.P = new Vector3(X, 0, Z - 4); } if (!on) continue; float k = i % 2 == 0 ? -1 : 1; var goal = new Vector3(Mathf.Clamp(X + k * (1.15f + 0.35f * (i / 2)), -Track.W + 0.4f, Track.W - 0.4f), 0, Z - 1.5f - 0.9f * (i / 2) - 0.4f * (i % 2)); i++; l.P.x = Mathf.Lerp(l.P.x, goal.x, Ease.K(7, dt)); l.P.z = Mathf.Lerp(l.P.z, goal.z, Ease.K(11, dt)); l.P.y = Plan.InGap(l.P.z, 0) ? 0.5f : 0; l.B.tr.position = l.P; l.B.tr.rotation = Quaternion.Euler(0, Mathf.Clamp((goal.x - l.P.x) * 30, -40, 40), 0); if (_danceT > 0) { l.B.Play(Clip.Kazachok, 0.2f); l.B.Time = Sfx.BeatTime * 0.5f; } else l.B.Play(Mathf.Abs(Speed) > 2 ? Clip.Run : Clip.Wave, 0.2f); l.B.Tick(dt);
+                if (l.B.go.activeSelf != on) { l.B.go.SetActive(on); if (on) l.P = new Vector3(X, 0, Z - 4); } if (!on) continue; bool hang = State == Mode.Hang && _hang != null; float k = i % 2 == 0 ? -1 : 1, yaw; Vector3 goal; LevelItem over = null; float m0 = l.P.z;
+                if (hang) goal = new Vector3(Mathf.Clamp(X + k * (1.35f + 0.75f * (i / 2)), -Track.W + 0.4f, Track.W - 0.4f), 0, _hang.Z + _hang.Len + 1.15f + 0.45f * (i / 2)); // герой повис — пацаны уже на том краю и болеют за него
+                else { goal = new Vector3(Mathf.Clamp(X + k * (1.15f + 0.35f * (i / 2)), -Track.W + 0.4f, Track.W - 0.4f), 0, Z - 1.5f - 0.9f * (i / 2) - 0.4f * (i % 2)); foreach (var g in _gaps) if (goal.z > g.Z - 3.5f && goal.z < g.Z + g.Len) { if (g.Kind == ItemKind.Bridge) { float c = g.N > 1 && Mathf.Abs(X + g.X) < Mathf.Abs(X - g.X) ? -g.X : g.X; goal.x = c + k * 0.25f; goal.z = Z - 1.5f - 1.05f * i; } else if (goal.z > g.Z && _ground) goal.z = g.Z + g.Len + 0.5f; } }
+                i++; l.P.x = Mathf.Lerp(l.P.x, goal.x, Ease.K(7, dt)); l.P.z = hang ? Mathf.MoveTowards(l.P.z, goal.z, 16 * dt) : Mathf.Lerp(l.P.z, goal.z, Ease.K(11, dt)); foreach (var g in _gaps) if (l.P.z > g.Z && l.P.z < g.Z + g.Len && !(g.Kind == ItemKind.Bridge && Track.OnPlank(g, l.P.x))) over = g; // над пустотой не бегают, её перепрыгивают
+                float u = over == null ? 0 : (l.P.z - over.Z) / over.Len; l.P.y = 4 * Mathf.Min(1.7f, 0.22f * (over?.Len ?? 0)) * u * (1 - u); bool there = hang && l.P.z > goal.z - 0.1f, still = Mathf.Abs(l.P.z - m0) < 1.6f * dt; yaw = there ? 180 + k * 12 : Mathf.Clamp((goal.x - l.P.x) * 30, -40, 40); l.Yaw = Mathf.LerpAngle(l.Yaw, yaw, Ease.K(12, dt)); l.B.tr.position = l.P; l.B.tr.rotation = Quaternion.Euler(0, l.Yaw, 0);
+                if (over != null) l.B.Play(Clip.Jump, 0.1f); else if (there) l.B.Play(i % 2 == 0 ? Clip.Cheer : Clip.Wave, 0.2f); else if (_danceT > 0) { l.B.Play(Clip.Kazachok, 0.2f); l.B.Time = Sfx.BeatTime * 0.5f; } else l.B.Play(!still && Mathf.Abs(Speed) > 2 ? Clip.Run : Clip.Wave, 0.2f); l.B.Tick(dt);
             }
         }
         /// <summary>Пацан закрывает собой: красный улетает, пацан тоже.</summary>

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    /// <summary>Телефон героя: выезжает снизу прямо на бегу или в меню. Герой при этом бежит сам и медленнее — уткнулся в экран. Внутри плеер и список треков.
+    /// <summary>Телефон героя: выезжает снизу прямо на бегу или в меню. Герой на это время останавливается и утыкается в экран; тап по дороге убирает телефон, и он бежит дальше. Внутри плеер и список треков.
     /// Лежит боком, чтобы занимать мало места; субтитры и камера поднимаются на его высоту (Rise), в меню на это время прячется всё лишнее.</summary>
     public sealed class Phone
     {
@@ -71,7 +71,7 @@ namespace Mamalyga.Game
 
         public void Tick()
         {
-            var st = _a.Round != null ? _a.Round.State : Mode.Dead; if (Open && st != Mode.Ready && st != Mode.Run && st != Mode.Roam) Show(false); if (Open && st == Mode.Ready && Touch1.Down && !Over(Touch1.Pos)) { Show(false); Touch1.Eat(); }
+            var st = _a.Round != null ? _a.Round.State : Mode.Dead; if (Open && st != Mode.Ready && st != Mode.Run && st != Mode.Roam) Show(false); if (Open && Touch1.Down && !_a.Paused && !Over(Touch1.Pos)) { Show(false); if (st == Mode.Ready) Touch1.Eat(); }
             _k = Mathf.MoveTowards(_k, Open ? 1 : 0, Clock.Udt * 4.5f); if (_k <= 0) { if (_root.gameObject.activeSelf) _root.gameObject.SetActive(false); return; } _t += Clock.Udt; _root.localPosition = new Vector3(0, Mathf.Lerp(-Ui.H * 0.5f - 60, Ui.Bottom + _h, Ease.Out(_k)), 0); if (_list || _by == null) return; if (_shown != Player.Index) Page(); // песня кончилась, заиграла следующая
             if (_noteT > 0 && (_noteT -= Clock.Udt) <= 0) Note(false); bool on = Player.On && Sfx.On && !Clock.Paused; float bt = Sfx.Beat; _cover.localRotation = Quaternion.Euler(0, 0, on ? Mathf.Sin(Sfx.BeatTime * Mathf.PI * 0.5f) * 11 : 0); float cs = 1 + (on ? 0.12f * bt : 0); _cover.localScale = new Vector3(cs, cs, 1);
             for (int i = 0; i < Bars; i++) if (_eq[i] != null) { float h = on ? 0.16f + 0.5f * bt * (0.5f + 0.5f * Mathf.Sin(i * 2.4f + (int)Sfx.BeatTime * 1.7f)) + 0.34f * Mathf.Abs(Mathf.Sin(_t * (2.2f + i % 4) + i)) : 0.12f; _eq[i].tr.localScale = new Vector3(1, h * 1.35f, 1); }

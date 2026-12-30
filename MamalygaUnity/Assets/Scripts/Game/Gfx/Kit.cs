@@ -37,6 +37,9 @@ namespace Mamalyga.Game
         public static Material NewClay(Color c, float gloss = 0.25f) { var m = new Material(Shader.Find("Mama/Clay")); m.SetColor("_Color", c); m.SetFloat("_Gloss", gloss); return m; }
         public static Material Flat { get { return Get("flat", "Mama/Flat"); } }
         public static Material FlatUi { get { bool n = !Cache.ContainsKey("flatui"); var m = Get("flatui", "Mama/Flat"); if (n) m.SetFloat("_ZTest", 8); return m; } }
+        /// <summary>Прямоугольники интерфейса и картинки (иконки, портреты).</summary>
+        public static Material Box { get { return Get("uibox", "Mama/Ui"); } }
+        public static Material Pic(Texture2D t) { string k = "pic" + t.GetInstanceID(); bool n = !Cache.ContainsKey(k); var m = Get(k, "Mama/Pic"); if (n) m.SetTexture("_MainTex", t); return m; }
         public static Material Soft { get { bool n = !Cache.ContainsKey("soft"); var m = Get("soft", "Mama/Flat"); if (n) { m.SetFloat("_Soft", 1); m.renderQueue = 2900; } return m; } }
 
         public static Palette Pal; public static bool Dark;
@@ -76,16 +79,22 @@ namespace Mamalyga.Game
     public sealed class MeshB
     {
         public readonly List<Vector3> V = new List<Vector3>(); public readonly List<Vector3> N = new List<Vector3>(); public readonly List<Color32> C = new List<Color32>();
-        public readonly List<Vector2> U = new List<Vector2>(); public readonly List<int> T = new List<int>();
+        public readonly List<Vector4> U = new List<Vector4>(); // такт, свечение, фактура, повторов на метр (минус — повернуть на 90°)
+        public readonly List<int> T = new List<int>();
         Vector3 _p = Vector3.zero; Quaternion _r = Quaternion.identity; float _s = 1;
-        public float BobBase = 0, Bob = 0, Glow = 0; public bool Fix; // Fix — эту часть не перекрашивает материал
+        public float BobBase = 0, Bob = 0, Glow = 0; public bool Fix; Tx _tx; float _tile; Color _paint; bool _own; // Fix — эту часть не перекрашивает материал
         // Bob > 0 — вершины подпрыгивают в такт пропорционально высоте над BobBase
 
+        /// <summary>Чем покрыто всё, что рисуется дальше. paint — краска для деталей, заданных тоном (Kit.Tone: 0.9 — сама краска, меньше — темнее); k — во сколько раз крупнее обычного; turn — рисунок поперёк.</summary>
+        public MeshB Mat(Tx t, int paint = -1, float k = 1, bool turn = false) { _tx = t; _tile = t == Tx.None ? 0 : (turn ? -1 : 1) / (Tex.Size[(int)t] * k); _own = paint >= 0; if (_own) _paint = Palette.Hex(paint); return this; }
+        Color32 Dye(Color c) { if (!_own || c.a > 0.01f) return c; float k = c.r / 0.9f; return new Color(_paint.r * k, _paint.g * k, _paint.b * k, 1); }
+        /// <summary>Вершина «как есть», в координатах сетки.</summary>
+        public int Raw(Vector3 p, Vector3 n, Color c) { V.Add(p); N.Add(n); C.Add(Dye(c)); U.Add(new Vector4(0, Glow, (int)_tx, _tile)); return V.Count - 1; }
         public MeshB At(Vector3 p, Quaternion r = default, float s = 1) { _p = p; _r = r.x == 0 && r.y == 0 && r.z == 0 && r.w == 0 ? Quaternion.identity : r; _s = s; return this; }
         public MeshB Reset() => At(Vector3.zero);
         int Add(Vector3 p, Vector3 n, Color c)
         {
-            var w = _p + _r * (p * _s); V.Add(w); N.Add(_r * n); C.Add(c); U.Add(new Vector2(Fix ? -1 : Bob > 0 ? Mathf.Max(0, w.y - BobBase) * Bob : 0, Glow)); return V.Count - 1;
+            var w = _p + _r * (p * _s); V.Add(w); N.Add(_r * n); C.Add(Dye(c)); U.Add(new Vector4(Fix ? -1 : Bob > 0 ? Mathf.Max(0, w.y - BobBase) * Bob : 0, Glow, (int)_tx, _tile)); return V.Count - 1;
         }
         void Tri(int a, int b, int c) { T.Add(a); T.Add(b); T.Add(c); }
 
@@ -162,24 +171,29 @@ namespace Mamalyga.Game
         /// <summary>Горизонтальный диск; mask — uv для круглой маски шейдера Flat.</summary>
         public MeshB Disc(Vector3 c, float r, Color col, bool mask = false)
         {
-            int i = V.Count; for (int k = 0; k < 4; k++) { float x = k == 0 || k == 1 ? -1 : 1, z = k == 1 || k == 2 ? 1 : -1; V.Add(_p + _r * ((c + new Vector3(x * r, 0, z * r)) * _s)); N.Add(_r * Vector3.up); C.Add(col); U.Add(mask ? new Vector2(x, z) : Vector2.zero); }
+            int i = V.Count; for (int k = 0; k < 4; k++) { float x = k == 0 || k == 1 ? -1 : 1, z = k == 1 || k == 2 ? 1 : -1; V.Add(_p + _r * ((c + new Vector3(x * r, 0, z * r)) * _s)); N.Add(_r * Vector3.up); C.Add(col); U.Add(mask ? new Vector4(x, z, 0, 0) : new Vector4(0, 0, 0, 0)); }
             Tri(i, i + 1, i + 2); Tri(i, i + 2, i + 3); return this;
         }
 
         // --- плоские фигуры интерфейса (плоскость XY)
         public MeshB Round(float cx, float cy, float w, float h, float r, Color top, Color bottom, int s = 7)
         {
-            r = Mathf.Min(r, Mathf.Min(w, h) * 0.5f); int c0 = V.Count; V.Add(new Vector3(cx, cy, 0)); N.Add(Vector3.back); C.Add(Color.Lerp(bottom, top, 0.5f)); U.Add(Vector2.zero); int n = 0;
+            r = Mathf.Min(r, Mathf.Min(w, h) * 0.5f); int c0 = V.Count; V.Add(new Vector3(cx, cy, 0)); N.Add(Vector3.back); C.Add(Color.Lerp(bottom, top, 0.5f)); U.Add(new Vector4(0, 0, 0, 0)); int n = 0;
             for (int q = 0; q < 4; q++) for (int i = 0; i <= s; i++)
-                { float a = (90 - q * 90 - i * 90f / s) * Mathf.Deg2Rad; float sx = q == 0 || q == 1 ? 1 : -1, sy = q == 0 || q == 3 ? 1 : -1; float y = sy * (h * 0.5f - r) + Mathf.Sin(a) * r; V.Add(new Vector3(cx + sx * (w * 0.5f - r) + Mathf.Cos(a) * r, cy + y, 0)); N.Add(Vector3.back); C.Add(Color.Lerp(bottom, top, y / h + 0.5f)); U.Add(Vector2.zero); n++; }
+                { float a = (90 - q * 90 - i * 90f / s) * Mathf.Deg2Rad; float sx = q == 0 || q == 1 ? 1 : -1, sy = q == 0 || q == 3 ? 1 : -1; float y = sy * (h * 0.5f - r) + Mathf.Sin(a) * r; V.Add(new Vector3(cx + sx * (w * 0.5f - r) + Mathf.Cos(a) * r, cy + y, 0)); N.Add(Vector3.back); C.Add(Color.Lerp(bottom, top, y / h + 0.5f)); U.Add(new Vector4(0, 0, 0, 0)); n++; }
             for (int i = 0; i < n; i++) Tri(c0, c0 + 1 + i, c0 + 1 + (i + 1) % n); return this;
         }
         public MeshB RingXY(float r0, float r1, Color c, int seg = 48, float from = 0, float to = 1)
         {
-            int b = V.Count; for (int i = 0; i <= seg; i++) { float a = Mathf.PI * 0.5f - Mathf.Lerp(from, to, i / (float)seg) * 2 * Mathf.PI; var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0); V.Add(d * r0); V.Add(d * r1); for (int k = 0; k < 2; k++) { N.Add(Vector3.back); C.Add(c); U.Add(Vector2.zero); } }
+            int b = V.Count; for (int i = 0; i <= seg; i++) { float a = Mathf.PI * 0.5f - Mathf.Lerp(from, to, i / (float)seg) * 2 * Mathf.PI; var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0); V.Add(d * r0); V.Add(d * r1); for (int k = 0; k < 2; k++) { N.Add(Vector3.back); C.Add(c); U.Add(new Vector4(0, 0, 0, 0)); } }
             for (int i = 0; i < seg; i++) { int k = b + i * 2; Tri(k, k + 1, k + 3); Tri(k, k + 3, k + 2); } return this;
         }
 
+        /// <summary>Скруглённый прямоугольник интерфейса: форму, мягкий край и обводку считает шейдер Mama/Ui, поэтому углы гладкие на любом экране.</summary>
+        public MeshB Pill(float w, float h, float r, Color top, Color bottom, float soft = 0, float stroke = 0)
+        {
+            float hx = w * 0.5f, hy = h * 0.5f, e = Mathf.Max(3, soft + 2); r = Mathf.Min(r, Mathf.Min(hx, hy)); int b = V.Count; for (int k = 0; k < 4; k++) { float x = (k == 0 || k == 1 ? -1 : 1) * (hx + e), y = (k == 1 || k == 2 ? 1 : -1) * (hy + e); V.Add(new Vector3(x, y, 0)); N.Add(new Vector3(hx, hy, r)); C.Add(Color.LerpUnclamped(bottom, top, y / h + 0.5f)); U.Add(new Vector4(x, y, soft, stroke)); } Tri(b, b + 1, b + 2); Tri(b, b + 2, b + 3); return this;
+        }
         public Mesh ToMesh(string name) { var m = new Mesh { name = name }; Fill(m); return m; }
         public void Fill(Mesh m)
         {

@@ -21,7 +21,7 @@ namespace Mamalyga.Game
             Bot = AutoPlay.FromArgs(); Saves = new SaveService(System.IO.Path.Combine(Application.persistentDataPath, Bot != null ? "auto_save.json" : "mamalyga2.json"), new UnityJson()); if (Bot != null) Saves.Data = Bot.StartSave(); if (Save.seed <= 1) Save.seed = Math.Abs((int)(DateTime.Now.Ticks % 1000000)) + 2; if (Bot != null) Save.seed = 7; Language();
             var sun = new GameObject("sun"); sun.transform.SetParent(transform, false); sun.transform.rotation = Quaternion.Euler(54, 62, 0); var l = sun.AddComponent<Light>(); l.type = LightType.Directional; l.color = Color.white; l.intensity = 1; l.shadows = LightShadows.Soft; l.shadowStrength = 1; l.shadowBias = 0.03f; l.shadowNormalBias = 0.3f;
             QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 46; QualitySettings.shadowCascades = 1; QualitySettings.shadowResolution = ShadowResolution.High; QualitySettings.shadowProjection = ShadowProjection.CloseFit; QualitySettings.antiAliasing = 4; QualitySettings.vSyncCount = 0;
-            Cam = new Cam(transform); Ui.Init(transform); Fx.Init(transform, Cam.C); Sfx.Init(gameObject); ApplySettings(); Player.Init(this); Phone = new Phone(this); NewRound(); if (Bot != null) Bot.Init(this);
+            Tex.Load(); Cam = new Cam(transform); Ui.Init(transform); Fx.Init(transform, Cam.C); Sfx.Init(gameObject); ApplySettings(); Player.Init(this); Phone = new Phone(this); NewRound(); if (Bot != null) Bot.Init(this);
         }
         void ApplySettings() { Sfx.On = Save.sound; Haptics.On = Save.haptics; Cam.Calm = Save.calm; }
         /// <summary>Язык: что выбрал игрок, иначе — по телефону.</summary>
@@ -32,7 +32,7 @@ namespace Mamalyga.Game
         {
             Clock.Tick(raw); Bot?.Tick(); Touch1.Tick(); if (Ui.Fit() && Round != null && Round.State == Mode.Ready && !_begun) BuildMenu(_tab);
             if (Phone.Over(Touch1.Start) && (Touch1.Held || Touch1.Up)) { Phone.Press(Touch1.Down, Touch1.Up); Touch1.Mute(); } else if ((Touch1.Down || Touch1.Up) && Ui.Press(Touch1.Pos, Touch1.Down, Touch1.Up, _pause ? _pause : _set)) Touch1.Eat(); Phone.Tick(); Player.Tick(); Ui.Tick(); Tween.Tick(); Sfx.Tick(); Cam.Lift = Round != null && Round.State == Mode.Ready ? 0 : 20 * (Phone.Rise + (Phone.Rise > 0 ? 60 : 0)) / Ui.H; Shader.SetGlobalFloat("_Beat", Sfx.Beat);
-            if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); } _box?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
+            if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); Bars(Round.State == Mode.Gig && !Round.Adhd.Showing); Cam.Sway = Round.State == Mode.Gig || Round.State == Mode.Hang ? 1 : Round.State == Mode.Roam ? 0.45f : 0.25f; } _box?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
         }
         static bool AnyPressed() { foreach (var b in Ui.Buttons) if (b.Pressed) return true; return false; }
         void Update() => Step(Time.unscaledDeltaTime);
@@ -41,7 +41,7 @@ namespace Mamalyga.Game
         /// <summary>Построить уровень; go — сразу бежать, без меню.</summary>
         public void NewRound(bool go = false)
         {
-            if (Menu != null) { Menu.Destroy(); Menu = null; } Round?.Destroy(); if (_result) { Ui.Destroy(_result); _result = null; } Tween.Clear(); _begun = false; Clock.Reset(); Sfx.MusicRate = 1; Round = new Round(this, LevelGenerator.Make(Save.level, Save.seed + Save.level * 17)); if (go) { _tab = Tab.Home; Start_(); } else { Sfx.Track("music"); BuildMenu(_tab); }
+            if (Menu != null) { Menu.Destroy(); Menu = null; } Round?.Destroy(); if (_result) { Ui.Destroy(_result); _result = null; } Tween.Clear(); _begun = false; Fade = 0; Clock.Reset(); Sfx.MusicRate = 1; Round = new Round(this, LevelGenerator.Make(Save.level, Save.seed + Save.level * 17)); if (go) { _tab = Tab.Home; Start_(); } else { Sfx.Track("music"); BuildMenu(_tab); }
         }
         public void Begin() { if (_begun || Round.State != Mode.Ready || Busy) return; if (Menu != null) { Menu.Close(); Menu = null; } Round.Dress(Save.skin); Start_(); }
         void Start_() { _begun = true; Save.runs++; Round.Begin(); }
@@ -110,6 +110,17 @@ namespace Mamalyga.Game
         {
             if (_iris == null) { var m = new MeshB(); m.RingXY(1, 40, Palette.Hex(0x0E3F9E), 56); var s = new Shape(Ui.Root, Vector2.zero, m, 900); _iris = s.tr; } _iris.gameObject.SetActive(true); float R = Mathf.Sqrt(540 * 540 + Ui.H * Ui.H * 0.25f) + 20; Tween.Go(dur, k => { float r = Mathf.Max(0.5f, Mathf.Lerp(open ? 0 : R, open ? R : 0, Ease.InOut(k))); float o = Mathf.Max(r, 60); _iris.localScale = new Vector3(o, o, 1); IrisHole(r / o); }, () => { if (open) _iris.gameObject.SetActive(false); done?.Invoke(); });
         }
+        Shape _black; float _fade; Shape[] _bars; float _bar; /// <summary>Затемнение всего экрана, 0..1.</summary>
+        public float Fade { get => _fade; set { _fade = Mathf.Clamp01(value); if (_black == null) _black = Ui.Rect(Ui.Root, Vector2.zero, new Vector2(Ui.W + 1400, Ui.H + 1400), 0, Color.black, 880); _black.Active = _fade > 0.002f; _black.Alpha = _fade; } }
+        /// <summary>Плавно в чёрное или из чёрного.</summary>
+        public System.Collections.IEnumerator FadeTo(float a, float dur) { float f = _fade, t = 0; while (t < 1) { t = Mathf.Min(1, t + (Clock.Paused ? 0 : Clock.Udt) / dur); Fade = Mathf.Lerp(f, a, Ease.InOut(t)); yield return null; } }
+        /// <summary>Чёрные полосы сверху и снизу, пока идёт сцена.</summary>
+        void Bars(bool on)
+        {
+            float g = Mathf.MoveTowards(_bar, on ? 1 : 0, Clock.Udt * 2.2f); if (g == _bar && _bars != null) return; _bar = g; if (_bars == null) { _bars = new Shape[2]; for (int i = 0; i < 2; i++) _bars[i] = Ui.Rect(Ui.Root, Vector2.zero, new Vector2(Ui.W + 1400, 1000), 0, Color.black, 12); } float h = 1000 - 150 * Ease.InOut(_bar); for (int i = 0; i < 2; i++) { _bars[i].Active = _bar > 0; float edge = i == 0 ? Ui.Top - 10 : Ui.Bottom + 10; _bars[i].tr.localPosition = new Vector3(0, (i == 0 ? 1 : -1) * (h - 1000 + 500) + edge, 0); }
+        }
+        /// <summary>Убрать шторку сразу: экран и так чёрный.</summary>
+        public void HideIris() { if (_iris) _iris.gameObject.SetActive(false); }
         float _hole = 1; void IrisHole(float h) { if (Mathf.Abs(h - _hole) < 0.001f) return; _hole = h; var b = new MeshB(); b.RingXY(h, 40, Palette.Hex(0x0E3F9E), 56); b.Fill(_iris.GetComponent<MeshFilter>().sharedMesh); }
 
         void OnApplicationPause(bool p) { OwnMusic.Hold(p); if (p) { Saves.Save(); if (Round != null && Round.State != Mode.Ready && Round.State != Mode.Result && Round.State != Mode.Dead && Bot == null) Pause(); } }

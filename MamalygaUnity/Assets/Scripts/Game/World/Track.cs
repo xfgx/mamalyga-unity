@@ -66,7 +66,7 @@ namespace Mamalyga.Game
         static void Half(MeshB m, int s, float a, float b, float z0, float z1, float apex, Color c)
         {
             int N = apex == 0 ? 1 : 4; for (int k = 0; k < N; k++) { float u0 = k / (float)N, u1 = (k + 1) / (float)N; float f0 = apex * (1 - u0), f1 = apex * (1 - u1); float x0 = s * W * u0, x1 = s * W * u1; float a0 = Mathf.Clamp(a + f0, z0, z1), b0 = Mathf.Clamp(b + f0, z0, z1), a1 = Mathf.Clamp(a + f1, z0, z1), b1 = Mathf.Clamp(b + f1, z0, z1); if (b0 - a0 < 0.001f && b1 - a1 < 0.001f) continue;
-                var p0 = new Vector3(x0, 0, a0); var p1 = new Vector3(x0, 0, b0); var p2 = new Vector3(x1, 0, b1); var p3 = new Vector3(x1, 0, a1); int i = m.V.Count; foreach (var p in new[] { p0, p1, p2, p3 }) { m.V.Add(p); m.N.Add(Vector3.up); m.C.Add(c); m.U.Add(Vector2.zero); }
+                var p0 = new Vector3(x0, 0, a0); var p1 = new Vector3(x0, 0, b0); var p2 = new Vector3(x1, 0, b1); var p3 = new Vector3(x1, 0, a1); int i = m.V.Count; foreach (var p in new[] { p0, p1, p2, p3 }) m.Raw(p, Vector3.up, c);
                 if (s > 0) { m.T.Add(i); m.T.Add(i + 1); m.T.Add(i + 2); m.T.Add(i); m.T.Add(i + 2); m.T.Add(i + 3); } else { m.T.Add(i); m.T.Add(i + 2); m.T.Add(i + 1); m.T.Add(i); m.T.Add(i + 3); m.T.Add(i + 2); } }
         }
         void Curb(MeshB m, int s, float a, float b)

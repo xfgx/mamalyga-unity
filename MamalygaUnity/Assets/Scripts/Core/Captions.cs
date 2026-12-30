@@ -21,6 +21,7 @@ namespace Mamalyga.Core
             L("leap", "опа!|аааааа!|мама, я полетел|тут невысоко. вроде", "whoops!|aaaaah!|mom, I'm flying|it's not that high. I think");
             L("fall", "а мост был левее|наступил на ничего|гравитация. запомни", "the bridge was over there|stepped on nothing|gravity. remember this one");
             L("roam", "тут хорошо. тихо|можно просто погулять|никто никуда не бежит|о, травка", "it's nice here. quiet|we can just walk around|nobody's in a hurry|oh, grass");
+            L("bounds", "дальше ничего не нарисовали|там конец карты, брат|туда нельзя. там ремонт", "they didn't draw anything there|that's the end of the map, bro|can't go there. renovations");
             L("roam_back", "батут вернёт наверх|там сверху что-то было…|ну что, назад?", "the trampoline goes back up|there was something up there...|so, back up?");
             L("tramp", "и обратно!|лифт сломан, есть батут|полетел на работу", "and back up!|elevator's broken, use this|flying to work");
             L("stop", "встал. стоит|перекур?|думает|всё, приехали|сеть пропала?", "he stopped. just standing|taking a break?|he's thinking|that's it, end of the line|lost signal?");
@@ -45,9 +46,8 @@ namespace Mamalyga.Core
             L("puddle", "мокро|поплыл|это квас?", "wet|and he's sliding|is this kvass?");
             L("wall", "посылки! хрупкое!|доставлено|это было важное", "parcels! fragile!|delivered|that was important");
             L("ball", "пинай!|го-о-ол!|мяч сам виноват", "kick it!|goooal!|it's the ball's fault");
-            L("phone", "опять в телефоне|кто пишет? никто|смотри под ноги!|пять минуточек|в телефоне интереснее", "on the phone again|who's texting? nobody|watch your step!|just five minutes|the phone is more fun");
+            L("phone", "опять в телефоне|кто пишет? никто|встал посреди дороги. с телефоном|пять минуточек|в телефоне интереснее", "on the phone again|who's texting? nobody|stopped mid-road. with a phone|just five minutes|the phone is more fun");
             L("track", "о, это моя!|сделай погромче|под это и бежать легче|кто это поёт?|ну наконец-то", "oh, my jam!|turn it up|easier to run to this|who sings this?|finally");
-            L("phone_bump", "я же говорил: телефон|смотрел не туда|лайк поставил хоть?", "told you: the phone|looking the wrong way|did you at least like the post?");
             L("scooter", "самокат!|права есть?|дзынь-дзынь", "a scooter!|got a licence?|ding-ding");
             L("boulder", "сзади мамалыга!|НЕ ОСТАНАВЛИВАЙСЯ|бабушка наготовила", "mamalyga behind you!|DON'T STOP|grandma cooked a lot"); L("flat", "раскатало|теперь ты коврик", "rolled flat|you're a rug now");
             L("quiz_ok", "правильно! наверное|приз в студию!|а я бы так не ответил", "correct! probably|we have a winner!|I'd have said something else");
