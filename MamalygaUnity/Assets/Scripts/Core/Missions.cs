@@ -2,7 +2,7 @@ using System;
 
 namespace Mamalyga.Core
 {
-    public enum MissionKind { HugLeft, HugRight, Coins, Wiggle, Freeze }
+    public enum MissionKind { HugLeft, HugRight, Coins, Wiggle, Freeze, Jump, Stop }
     public enum MissionState { Active, Done, Failed }
 
     /// <summary>Микрозадания на 3–6 секунд: «СРОЧНО: беги по левому краю!»</summary>
@@ -15,18 +15,20 @@ namespace Mamalyga.Core
         {
             switch (k)
             {
-                case MissionKind.HugLeft: return New(k, "Беги по ЛЕВОМУ краю!", 5f, 1.2f, 6);
-                case MissionKind.HugRight: return New(k, "Беги по ПРАВОМУ краю!", 5f, 1.2f, 6);
-                case MissionKind.Coins: return New(k, "Съешь 4 мамалыги!", 6f, 4, 8);
-                case MissionKind.Wiggle: return New(k, "ВИЛЯЙ!", 4.5f, 5, 8);
-                default: return New(k, "НЕ ДВИГАЙ пальцем!", 3f, 2.2f, 7);
+                case MissionKind.HugLeft: return New(k, Loc.T("левый край!", "hug the LEFT edge!"), 5f, 1.2f, 6);
+                case MissionKind.HugRight: return New(k, Loc.T("правый край!", "hug the RIGHT edge!"), 5f, 1.2f, 6);
+                case MissionKind.Coins: return New(k, Loc.T("съешь 4 мамалыги!", "eat 4 mamalygas!"), 6f, 4, 8);
+                case MissionKind.Wiggle: return New(k, Loc.T("виляй!", "wiggle!"), 4.5f, 5, 8);
+                case MissionKind.Jump: return New(k, Loc.T("прыгни 3 раза!", "jump 3 times!"), 6f, 3, 8);
+                case MissionKind.Stop: return New(k, Loc.T("замри. совсем", "stop. completely"), 6f, 1.2f, 7);
+                default: return New(k, Loc.T("не двигай пальцем!", "don't move your finger!"), 3f, 2.2f, 7);
             }
         }
         static Mission New(MissionKind k, string t, float time, float goal, int rew) => new Mission { Kind = k, Text = t, Time = time, Left = time, Goal = goal, Reward = rew };
         public float Progress01 => Math.Max(0, Math.Min(1, Progress / Goal));
 
         /// <summary>x — позиция на дороге (−1..1), dx — движение пальца за кадр в ширинах дороги, coins — взято за кадр.</summary>
-        public MissionState Tick(float dt, float x, float dx, int coins)
+        public MissionState Tick(float dt, float x, float dx, int coins, int jumps = 0, float speed = 9)
         {
             if (State != MissionState.Active) return State;
             Left -= dt;
@@ -36,6 +38,8 @@ namespace Mamalyga.Core
                 case MissionKind.HugRight: if (x > 0.55f) Progress += dt; break;
                 case MissionKind.Coins: Progress += coins; break;
                 case MissionKind.Wiggle: if (Math.Abs(dx) > 0.004f) { float d = Math.Sign(dx); if (_lastDir != 0 && d != _lastDir) Progress++; _lastDir = d; } break;
+                case MissionKind.Jump: Progress += jumps; break;
+                case MissionKind.Stop: if (speed < 0.6f) Progress += dt; break;
                 case MissionKind.Freeze: if (Math.Abs(dx) > 0.012f) Progress = 0; else Progress += dt; break;
             }
             if (Progress >= Goal) State = MissionState.Done; else if (Left <= 0) State = MissionState.Failed;

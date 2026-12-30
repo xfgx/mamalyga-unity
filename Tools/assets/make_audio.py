@@ -80,4 +80,53 @@ for bar in range(bars):
     if sec == 3 and c == 3:
         for k in range(8): add(y, b0 + 2 + k * .25, clap, .05 + .02 * k)
 m = y + y2; m[:SR] += m[L:L + SR]; m = np.tanh(m[:L] * 1.1); save("music", m, .8, 3)
+
+# --- вторая очередь звуков
+t = T(1.0); f0 = 118 + 26 * np.sin(np.pi * np.minimum(t / .8, 1)) - 30 * np.maximum(t - .7, 0) / .3; save("moo", np.minimum(t / .12, 1) * np.minimum((1 - t) / .25, 1).clip(0) * lp(sum(np.sin(k * ph(f0)) / k ** .7 for k in range(1, 14)), 520 + 0 * t[0]), .8)
+def bark(p): t = T(.16); return env(t, .008, .045) * (bp(np.sign(np.sin(ph(p + 210 * np.exp(-t * 26)))), 380, 1900) + .3 * bp(noise(t), 700, 2600))
+save("bark", mix((0, bark(330)), (.2, bark(300))))
+t = T(.9); save("clink", sum(a * np.exp(-t * k) * np.sin(2 * np.pi * f * t) for f, a, k in ((2093, 1, 7), (3322, .8, 9), (4710, .5, 13), (6272, .3, 18), (2790, .4, 8))) + .5 * env(t, .001, .006) * hp(noise(t), 4000), .7)
+t = T(.22); save("jump", env(t, .006, .09) * np.sin(ph(240 + 520 * t / .22)))
+t = T(.75); save("spring", env(t, .003, .22) * np.sin(ph(210 + 420 * t + 90 * np.sin(2 * np.pi * 24 * t) * np.exp(-t * 4))))
+t = T(.6); save("splash", env(t, .01, .14) * (lp(noise(t), 2400) + .5 * bp(noise(t), 2500, 6000)) + .4 * env(np.maximum(t - .12, 0), .004, .05) * (t > .12) * np.sin(ph(500 + 900 * t)))
+t = T(1.5); save("ufo", np.sin(np.pi * t / 1.5) * (np.sin(ph(520 + 180 * np.sin(2 * np.pi * 5.5 * t))) + .4 * np.sin(ph(780 + 240 * np.sin(2 * np.pi * 5.5 * t)))), .6)
+t = T(1.1); save("alarm", np.minimum((1.1 - t) / .05, 1).clip(0) * lp(np.sign(np.sin(ph(620 + 420 * ((t * 3.6) % 1)))), 3200), .55)
+t = T(.16); save("shutter", env(t, .001, .008) * hp(noise(t), 2500) + .8 * env(np.maximum(t - .07, 0), .001, .01) * (t > .07) * hp(noise(t), 1800))
+t = T(.5); save("whistle", np.minimum(t / .02, 1) * np.minimum((.5 - t) / .05, 1).clip(0) * np.sin(ph(np.where(t < .2, 1700 + 3200 * t, 2500 - 1800 * (t - .2)))), .6)
+t = T(.28); save("cut", env(t, .02, .05) * bp(noise(t), 1800, 6000) * np.linspace(.3, 1, len(t)) + .5 * env(np.maximum(t - .12, 0), .002, .04) * (t > .12) * np.sin(ph(190 - 200 * t)))
+save("ring", mix(*[(o + k * .065, bell(m, .09, .8)) for o in (0, .5) for k in range(6) for m in ((88, 92)[k % 2],)]))
+save("feat", mix(*[(i * .07, bell(m, .5, .7)) for i, m in enumerate((76, 83, 88, 95))]))
+
+# --- музыка районов (120 BPM) и внезапных танцев (150 BPM, хардбас)
+def accordion(m, d, a=1): t = T(d); f = mid(m) * (1 + .003 * np.sin(2 * np.pi * 6 * t)); return a * np.minimum(t / .02, 1) * np.minimum((d - t) / .04, 1).clip(0) * lp(sum(np.sign(np.sin(ph(f * k))) * w for k, w in ((1, .5), (1.006, .5), (2, .3))), 2800)
+def saw(m, d, cut, a=1): t = T(d); f = mid(m) * np.ones_like(t); return a * np.minimum(t / .006, 1) * np.minimum((d - t) / .02, 1).clip(0) * lp(sum(np.sin(k * ph(f)) / k for k in range(1, 18)), cut)
+def loop(name, beat, bars, body, q=3):
+    global B; B = beat; L = int(SR * B * 4 * bars); y = np.zeros(L + 2 * SR); body(y, bars); y[:2 * SR] += y[L:L + 2 * SR]; save(name, np.tanh(y[:L] * 1.05), .8, q)
+def polka(y, bars):  # деревня: баян и притопы
+    ch = [(57, 60, 64), (52, 56, 59), (52, 56, 59), (57, 60, 64), (62, 65, 69), (57, 60, 64), (52, 56, 59), (57, 60, 64)]; rt = [45, 40, 40, 45, 38, 45, 40, 45]
+    tune = [(0, 76), (.5, 76), (1, 74), (1.5, 72), (2, 71), (2.5, 72), (3, 74), (3.5, 71)], [(0, 71), (.5, 72), (1, 74), (2, 76), (2.5, 74), (3, 71)], [(0, 74), (.5, 74), (1, 72), (1.5, 71), (2, 69), (2.5, 71), (3, 72), (3.5, 74)], [(0, 72), (1, 71), (2, 69), (3, 69)]
+    for b in range(bars):
+        c, o = b % 8, b * 4
+        for q4 in range(4):
+            add(y, o + q4, kick, .8); add(y, o + q4 + .5, clap, .16); add(y, o + q4, bass(rt[c] + (7 if q4 % 2 else 0)), .5)
+            for m in ch[c]: add(y, o + q4 + .5, accordion(m, .16, .16))
+        for p, m in tune[b % 4]: add(y, o + p, accordion(m + (12 if b >= 8 and b % 8 < 4 else 0), .24, .22))
+def synth(y, bars):  # ночь и космос: арпеджио
+    ch = [(45, 57, 60, 64), (41, 57, 60, 65), (48, 55, 60, 64), (43, 55, 59, 62)]
+    for b in range(bars):
+        c, o = ch[b % 4], b * 4
+        for q4 in range(4): add(y, o + q4, kick, .85); add(y, o + q4 + .5, hat, .16); [add(y, o + q4 + k * .25, saw(c[0] - 12 * (k == 0) + 12 * (k == 2), .11, 700 + 60 * b), .30) for k in range(4)]
+        for q4 in (1, 3): add(y, o + q4, clap, .2)
+        for k in range(16): add(y, o + k * .25, bell(c[1 + k % 3] + 12 * (1 + (k // 3) % 2), .34), .10)
+        for m in c[1:]: add(y, o, saw(m, 1.9, 900), .055)
+        if b % 8 >= 4: [add(y, o + p, saw(m, .4, 2600), .13) for p, m in (((0, 76), (1.5, 79), (3, 74)), ((0, 77), (1.5, 81), (3, 76)), ((0, 79), (1.5, 76), (3, 72)), ((0, 74), (1.5, 71), (3, 67)))[b % 4]]
+def hard(y, bars):  # хардбас: бочка, «тумц» и свисток
+    rt = [45, 45, 41, 43]; lead = [(0, 69), (.75, 69), (1.5, 72), (2, 71), (2.75, 69), (3.5, 67)], [(0, 69), (.75, 69), (1.5, 76), (2, 74), (2.75, 72), (3.5, 71)], [(0, 65), (.75, 65), (1.5, 69), (2, 72), (2.75, 69), (3.5, 65)], [(0, 67), (.75, 71), (1.5, 74), (2, 76), (2.75, 74), (3.5, 71)]
+    for b in range(bars):
+        c, o = b % 4, b * 4
+        for q4 in range(4):
+            add(y, o + q4, kick, 1.1); add(y, o + q4 + .5, hat, .3); add(y, o + q4 + .5, saw(rt[c], .15, 520), .75); add(y, o + q4 + .5, bass(rt[c], .16), .5); add(y, o + q4 + .75, saw(rt[c] + 12, .07, 900), .25)
+            if q4 % 2: add(y, o + q4, clap, .35)
+        for p, m in lead[c]: add(y, o + p, saw(m, .2, 3400), .20); add(y, o + p, saw(m + 12, .2, 2600), .09)
+loop("music_village", .5, 16, polka); loop("music_night", .5, 16, synth); loop("dance", .4, 8, hard)
 print(sorted((f, os.path.getsize(f"{out}/{f}")) for f in os.listdir(out)))

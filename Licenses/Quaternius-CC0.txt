@@ -1,0 +1,4 @@
+Модели животных и машин: Quaternius, https://quaternius.com
+Паки: Farm Animals, Cars, Public Transport. Лицензия CC0 1.0 (общественное достояние):
+https://creativecommons.org/publicdomain/zero/1.0/
+Обработка (сглаживание, цвета, масштаб): Tools/assets/make_models.py

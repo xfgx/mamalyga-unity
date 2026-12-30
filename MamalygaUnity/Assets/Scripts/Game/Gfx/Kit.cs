@@ -10,15 +10,15 @@ namespace Mamalyga.Game
         static Color H(int rgb, float a = 1) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, a);
         public static Color Hex(int rgb, float a = 1) => H(rgb, a);
         static Palette P(int d, int m, int l, int f, int s, int g) => new Palette { Dark = H(d), Mid = H(m), Light = H(l), Fog = H(f), Sky = H(s), Gate = H(g) };
-        public static readonly Palette[] All =
+        static readonly Palette[] All = // по районам: Blocks, Village, Site, Park, Market, Night, Space
         {
-            P(0x2F74DB, 0x74B6F9, 0xD9F0FF, 0x7EBEFA, 0x2FA3F6, 0x16BEFF),
-            P(0x1C9C8E, 0x6FDCC6, 0xDDFFF4, 0x80E2CF, 0x23C4AE, 0x12C9E8),
-            P(0x7A55D6, 0xB49CF5, 0xF0E8FF, 0xBBA6F7, 0x8E66F0, 0x4FA8FF),
-            P(0xD8653F, 0xFFB38A, 0xFFF0DF, 0xFFBE98, 0xFF8F5E, 0x35B7F5),
-            P(0xD14C86, 0xFFA0C6, 0xFFEAF3, 0xFFAFD0, 0xFF76AE, 0x3FB4FF),
+            P(0x2F74DB, 0x74B6F9, 0xD9F0FF, 0x7EBEFA, 0x2FA3F6, 0x16BEFF), P(0x2B9A62, 0x7FDDA0, 0xE9FFE6, 0x97E8B3, 0x3FC77C, 0x12C4F0), P(0xD8653F, 0xFFB38A, 0xFFF0DF, 0xFFBE98, 0xFF8F5E, 0x35B7F5), P(0xD14C86, 0xFFA0C6, 0xFFEAF3, 0xFFAFD0, 0xFF76AE, 0x3FB4FF),
+            P(0x1C9C8E, 0x6FDCC6, 0xDDFFF4, 0x80E2CF, 0x23C4AE, 0x12B4F8), P(0x141C58, 0x4152BE, 0xA3B4FF, 0x2F3C9C, 0x1A2266, 0x10D8FF), P(0x4A31A8, 0x9A80EE, 0xEBE2FF, 0x7458CC, 0x2C1C6C, 0x4FA8FF),
         };
-        public static Palette ForLevel(int level) => All[(level - 1) / 3 % All.Length];
+        public static Palette For(Mamalyga.Core.District d) => All[(int)d];
+        public static Palette Mix(Palette a, Palette b, float k) => new Palette { Dark = Color.Lerp(a.Dark, b.Dark, k), Mid = Color.Lerp(a.Mid, b.Mid, k), Light = Color.Lerp(a.Light, b.Light, k), Fog = Color.Lerp(a.Fog, b.Fog, k), Sky = Color.Lerp(a.Sky, b.Sky, k), Gate = a.Gate };
+        /// <summary>Огни дискотеки: четыре ярких мира, сменяются в такт.</summary>
+        public static readonly Palette[] Disco = { P(0x6A1FD0, 0xC46BFF, 0xF6DCFF, 0xB05CF5, 0x7A2BE8, 0x35B7F5), P(0xD01F6A, 0xFF6BB0, 0xFFE0EE, 0xFF5CA0, 0xF02B80, 0x35B7F5), P(0x1F7AD0, 0x5CD0FF, 0xDCF8FF, 0x40C0FF, 0x1F90F0, 0x35B7F5), P(0xD0901F, 0xFFD45C, 0xFFF7DC, 0xFFC640, 0xF5A21F, 0x35B7F5) };
     }
 
     /// <summary>Материалы и общие параметры шейдеров.</summary>
@@ -31,13 +31,18 @@ namespace Mamalyga.Game
             m = new Material(Shader.Find(shader)); Cache[key] = m; return m;
         }
         public static Material Clay { get { var m = Get("clay", "Mama/Clay"); return m; } }
+        /// <summary>Та же глина, но тает между камерой и героем (двор, кусты, улицы).</summary>
+        public static Material ClaySee { get { bool n = !Cache.ContainsKey("claysee"); var m = Get("claysee", "Mama/Clay"); if (n) m.EnableKeyword("SEE_ON"); return m; } }
+        public static void See(Vector3 p, bool on) => Shader.SetGlobalVector("_See", new Vector4(p.x, p.y, p.z, on ? 1 : 0));
         public static Material NewClay(Color c, float gloss = 0.25f) { var m = new Material(Shader.Find("Mama/Clay")); m.SetColor("_Color", c); m.SetFloat("_Gloss", gloss); return m; }
         public static Material ClayTint(Color c) { string k = "clay" + (Color32)c; bool n = !Cache.ContainsKey(k); var m = Get(k, "Mama/Clay"); if (n) { m.SetColor("_Color", c); m.SetFloat("_Gloss", 0.25f); } return m; }
         public static Material Flat { get { return Get("flat", "Mama/Flat"); } }
         public static Material FlatUi { get { bool n = !Cache.ContainsKey("flatui"); var m = Get("flatui", "Mama/Flat"); if (n) m.SetFloat("_ZTest", 8); return m; } }
         public static Material Soft { get { bool n = !Cache.ContainsKey("soft"); var m = Get("soft", "Mama/Flat"); if (n) { m.SetFloat("_Soft", 1); m.renderQueue = 2900; } return m; } }
 
-        public static Palette Pal;
+        public static Palette Pal; public static bool Dark;
+        /// <summary>Изгиб мира: вбок и по высоте, начинается за 15 м от камеры.</summary>
+        public static void Bend(float x, float y, float camZ) { Shader.SetGlobalVector("_Bend", new Vector4(x, y, 0, 0)); Shader.SetGlobalVector("_BendO", new Vector4(0, 0, camZ, 0)); }
         public static void Apply(Palette p, Camera cam)
         {
             Pal = p; Shader.SetGlobalColor("_PalDark", p.Dark); Shader.SetGlobalColor("_PalMid", p.Mid); Shader.SetGlobalColor("_PalLight", p.Light); Shader.SetGlobalColor("_PalFog", p.Fog);
@@ -74,13 +79,14 @@ namespace Mamalyga.Game
         public readonly List<Vector3> V = new List<Vector3>(); public readonly List<Vector3> N = new List<Vector3>(); public readonly List<Color32> C = new List<Color32>();
         public readonly List<Vector2> U = new List<Vector2>(); public readonly List<int> T = new List<int>();
         Vector3 _p = Vector3.zero; Quaternion _r = Quaternion.identity; float _s = 1;
-        public float BobBase = 0, Bob = 0, Glow = 0; // Bob > 0 — вершины подпрыгивают в такт пропорционально высоте над BobBase
+        public float BobBase = 0, Bob = 0, Glow = 0; public bool Fix; // Fix — эту часть не перекрашивает материал
+        // Bob > 0 — вершины подпрыгивают в такт пропорционально высоте над BobBase
 
         public MeshB At(Vector3 p, Quaternion r = default, float s = 1) { _p = p; _r = r.x == 0 && r.y == 0 && r.z == 0 && r.w == 0 ? Quaternion.identity : r; _s = s; return this; }
         public MeshB Reset() => At(Vector3.zero);
         int Add(Vector3 p, Vector3 n, Color c)
         {
-            var w = _p + _r * (p * _s); V.Add(w); N.Add(_r * n); C.Add(c); U.Add(new Vector2(Bob > 0 ? Mathf.Max(0, w.y - BobBase) * Bob : 0, Glow)); return V.Count - 1;
+            var w = _p + _r * (p * _s); V.Add(w); N.Add(_r * n); C.Add(c); U.Add(new Vector2(Fix ? -1 : Bob > 0 ? Mathf.Max(0, w.y - BobBase) * Bob : 0, Glow)); return V.Count - 1;
         }
         void Tri(int a, int b, int c) { T.Add(a); T.Add(b); T.Add(c); }
 

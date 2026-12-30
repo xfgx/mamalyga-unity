@@ -1,0 +1,14 @@
+Музыка в телефоне героя — OpenGameArt.org, лицензия CC0 1.0 (общественное достояние): https://creativecommons.org/publicdomain/zero/1.0/
+Указывать авторов не обязательно, но мы им благодарны. Треки нарезаны по тактам и выровнены по громкости.
+
+tr_house.ogg — «Funky House», Of Far Different Nature — https://opengameart.org/content/funky-house
+tr_funk.ogg — «Funked Up», Joth — https://opengameart.org/content/funked-up
+tr_accordion.ogg — «The Accordion Sample», Spring Spring — https://opengameart.org/content/the-accordion-sample
+tr_bossa.ogg — «Bossa Nova», Joth — https://opengameart.org/content/bossa-nova
+tr_reggae.ogg — «Reggae», Pro Sensory — https://opengameart.org/content/reggae
+tr_pirate.ogg — «Pirate's Orchestra», Dizzy Crow — https://opengameart.org/content/pirates-orchestra-208
+tr_dnb.ogg — «Drum and Bass», bertsz — https://opengameart.org/content/drum-and-bass
+tr_tea.ogg — «A Cup of Tea», TAD — https://opengameart.org/content/lofi-compilation
+tr_cruiser.ogg — «Midnight Cruiser», Zane Little Music — https://opengameart.org/content/midnight-cruiser
+tr_tango.ogg — «Tango», Umplix — https://opengameart.org/content/tango
+tr_sewer.ogg — «Sewer Nightclub», section31 — https://opengameart.org/content/sewer-nightclub

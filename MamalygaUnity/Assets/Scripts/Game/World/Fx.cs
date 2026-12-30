@@ -11,7 +11,8 @@ namespace Mamalyga.Game
         static readonly Color[] Party = { Palette.Hex(0xFFC62E), Palette.Hex(0xFF5C7A), Palette.Hex(0x19B4FF), Palette.Hex(0x57E08A), Palette.Hex(0xB07CFF), Color.white };
         sealed class Pop { public Label l; public float t, d; public Vector3 p; public float s; }
         static readonly List<Pop> Pops = new List<Pop>(); static Transform _root; /// <summary>Сдвиг за кадр: на бегу надписи едут вместе с героем.</summary>
-        public static Vector3 Drift;
+        public static Vector3 Drift; /// <summary>Где сейчас цифра силы: всплывающие надписи встают над ней.</summary>
+        public static Vector3 Avoid = new Vector3(0, -99, 0);
 
         public static void Init(Transform parent, Camera cam) { _cam = cam; _root = parent; _mesh = new Mesh { name = "fx" }; _mesh.MarkDynamic(); var g = Kit.Obj("fx", parent, _mesh, Kit.Flat, Vector3.zero, false); g.GetComponent<MeshRenderer>().sortingOrder = 5; }
         public static float R(float a, float b) { _r ^= _r << 13; _r ^= _r >> 17; _r ^= _r << 5; return a + (b - a) * ((_r & 0xFFFF) / 65536f); }
@@ -23,6 +24,7 @@ namespace Mamalyga.Game
 
         public static void Text(Vector3 at, string t, Color c, float size = 0.9f, float dur = 0.9f, Color? outline = null)
         {
+            if (Avoid.y > -50 && Mathf.Abs(at.z - Avoid.z) < 1.5f && Mathf.Abs(at.x - Avoid.x) < 2.2f && at.y < Avoid.y + 1.0f) at.y = Avoid.y + 1.0f; for (int k = 0; k < 3; k++) foreach (var q in Pops) if (q.l.Active && q.t < 0.55f && Mathf.Abs(q.p.z - at.z) < 2 && Mathf.Abs(q.p.x - at.x) < 2 && Mathf.Abs(q.p.y - at.y) < 0.62f) at.y = q.p.y + 0.66f;
             Pop p = null; foreach (var q in Pops) if (!q.l.Active) { p = q; break; }
             if (p == null) { if (Pops.Count > 14) return; p = new Pop { l = new Label(_root, "", Vector3.zero, 1, Color.white, Palette.Hex(0x1548A8), 0.34f) }; Pops.Add(p); }
             p.l.Active = true; p.l.Fill = c; p.l.Set(t); p.p = at; p.t = 0; p.d = dur; p.s = size; p.l.tr.position = at;

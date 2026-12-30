@@ -33,10 +33,10 @@ namespace Mamalyga.Game
         /// <summary>Белый текст с жирным контуром, как субтитры ролика.</summary>
         public static Label Stroke(Transform parent, string t, Vector2 pos, float size, Color c, Color outline, int order, float maxW = 0, float align = 0, float w = 0.36f) => new Label(parent, t, pos, size, c, outline, w, true, order, maxW, align);
 
-        public static bool Press(Vector2 px, bool down, bool up)
+        public static bool Press(Vector2 px, bool down, bool up, Transform only = null)
         {
             var p = FromPx(px); bool any = false;
-            for (int i = Buttons.Count - 1; i >= 0; i--) { if (i >= Buttons.Count) continue; var b = Buttons[i]; if (!b.Visible) continue; bool hit = b.Hit(p); if (down && hit) { b.Pressed = true; any = true; break; } if (up && b.Pressed) { b.Pressed = false; any = true; if (hit) b.Fire(); break; } }
+            for (int i = Buttons.Count - 1; i >= 0; i--) { if (i >= Buttons.Count) continue; var b = Buttons[i]; if (!b.Visible || only && !b.tr.IsChildOf(only)) continue; bool hit = b.Hit(p); if (down && hit) { b.Pressed = true; any = true; break; } if (up && b.Pressed) { b.Pressed = false; any = true; if (hit) b.Fire(); break; } }
             if (up) foreach (var b in Buttons) b.Pressed = false; return any;
         }
         public static void Tick() { for (int i = 0; i < Buttons.Count; i++) Buttons[i].Tick(); }
@@ -65,7 +65,7 @@ namespace Mamalyga.Game
             tr = Ui.Group(parent, pos, "btn"); _size = size; OnClick = click; var dark = Color.Lerp(col, new Color(0, 0.05f, 0.25f), 0.38f);
             Ui.Rect(tr, new Vector2(0, -20), size + new Vector2(10, 10), radius + 5, new Color(0, 0.1f, 0.35f, 0.18f), order); _lip = Ui.Rect(tr, new Vector2(0, -12), size, radius, dark, order + 1); _face = Ui.Group(tr, Vector2.zero, "face");
             _bg = Ui.Rect(_face, Vector2.zero, size, radius, Color.Lerp(col, Color.white, 0.22f), col, order + 2);
-            Title = Ui.Stroke(_face, title, new Vector2(0, sub != null ? size.y * 0.15f : 4), textSize, Color.white, dark, order + 3, size.x - 40, 0, 0.26f); if (sub != null) Sub = Ui.Stroke(_face, sub, new Vector2(0, -size.y * 0.23f), textSize * 0.72f, Ui.Gold, dark, order + 3, size.x - 40, 0, 0.30f);
+            Title = Ui.Stroke(_face, title, new Vector2(0, sub != null ? size.y * 0.15f : 4), textSize, Color.white, dark, order + 3, 40 - size.x, 0, 0.26f); if (sub != null) Sub = Ui.Stroke(_face, sub, new Vector2(0, -size.y * 0.23f), textSize * 0.72f, Ui.Gold, dark, order + 3, 40 - size.x, 0, 0.30f);
             Ui.Buttons.Add(this);
         }
         public bool Visible => tr != null && tr.gameObject.activeInHierarchy;

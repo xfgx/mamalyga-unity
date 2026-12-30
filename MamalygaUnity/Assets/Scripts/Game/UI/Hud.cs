@@ -4,21 +4,29 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    /// <summary>Экран забега: кошелёк, полоса уровня, субтитры комментатора, подсказка, микрозадание.</summary>
+    /// <summary>Чему учит полупрозрачный палец. Показывается, пока игрок не сделал это пару раз сам, и больше никогда.</summary>
+    public enum Gesture { None, Hold, Tap, Left, Right, Up, Circle, Release, Stick }
+
+    /// <summary>Экран забега. Почти пустой, как в ролике: мамалыга, полоска пути и субтитры. Задание и номер заказа — маленькой плашкой, подсказки — жестом без слов.</summary>
     public sealed class Hud
     {
-        public readonly Transform root; readonly Label _coins, _lvl, _cap, _hint, _mText, _hand; readonly Transform _bar, _coinPill, _mission, _dot, _mBar; readonly Captions _lines; float _capT, _capDur, _coinPop, _hintT; int _capPri, _shown = -1; public float Progress; readonly Btn _pause;
-        Mission _m; float _mIn; public Action<Mission> OnMission; float _shownP; const float BarW = 400;
+        public readonly Transform root; readonly Label _coins, _cap, _chipL, _mText, _hand, _t1, _t2; readonly Transform _bar, _coinPill, _mission, _dot, _mBar, _chip, _gest, _title; readonly Shape _ring, _trail; readonly Captions _lines; readonly App _app; float _capT, _capDur, _coinPop, _gT, _gA, _titleT = 99, _chipIn; int _capPri, _shown = -1; Gesture _g; bool _chipOn;
+        Mission _m; float _mIn, _shownP; const float BarW = 380; readonly Shape _joyBase, _joyKnob; float _joyA; readonly Btn _pause, _phone;
 
-        public Hud(Captions lines, int level, Action pause)
+        public Hud(Captions lines, LevelPlan plan, App app)
         {
-            _lines = lines; root = Ui.Group(Ui.Root, Vector2.zero, "hud"); float y = Ui.Top - 60;
-            _coinPill = Ui.Group(root, new Vector2(-390, y)); Ui.Rect(_coinPill, Vector2.zero, new Vector2(256, 96), 48, new Color(0.05f, 0.25f, 0.6f, 0.55f), 20); new Label(_coinPill, "🌽", new Vector3(-78, 2, 0), 74, Ui.Gold, Palette.Hex(0x7A4A00), 0.2f, true, 22); _coins = Ui.Stroke(_coinPill, "0", new Vector2(28, 2), 62, Color.white, Ui.Ink, 22, 170);
-            var p = Ui.Group(root, new Vector2(0, y)); Ui.Rect(p, Vector2.zero, new Vector2(BarW + 16, 40), 20, new Color(0.05f, 0.25f, 0.6f, 0.55f), 20); var fill = Ui.Rect(p, new Vector2(0, 0), new Vector2(BarW, 24), 12, Color.white, 21); _bar = fill.tr; _dot = new Label(p, "🏆", new Vector3(BarW * 0.5f + 6, 2, 0), 58, Ui.Gold, Palette.Hex(0x7A4A00), 0.2f, true, 23).tr; _lvl = Ui.Stroke(p, "УРОВЕНЬ " + level, new Vector2(0, -50), 40, Color.white, Ui.Ink, 22);
-            _pause = new Btn(root, new Vector2(462, y), new Vector2(104, 96), "⏸", new Color(0.24f, 0.55f, 0.95f), pause, 20, 60, null, 34);
-            _cap = Ui.Stroke(root, "", new Vector2(0, Ui.Bottom + 300), 74, Color.white, Label.Ink, 60, 980, 0, 0.40f); _cap.Active = false;
-            _hint = Ui.Stroke(root, "", new Vector2(0, Ui.Bottom + 560), 96, Color.white, Palette.Hex(0x1548A8), 58, 920, 0, 0.36f); _hint.Active = false; _hand = new Label(root, "👆", new Vector3(0, Ui.Bottom + 440, 0), 130, Color.white, Palette.Hex(0x1548A8), 0.26f, true, 59); _hand.Active = false;
-            _mission = Ui.Group(root, new Vector2(0, Ui.Top + 300)); Ui.Rect(_mission, new Vector2(0, -8), new Vector2(900, 150), 50, Palette.Hex(0xB31F55), 30); Ui.Rect(_mission, Vector2.zero, new Vector2(900, 150), 50, Palette.Hex(0xFF6FA4), Palette.Hex(0xF03D7E), 31); Ui.Stroke(_mission, "СРОЧНО!", new Vector2(-300, 26), 50, Palette.Hex(0xFFE14A), Palette.Hex(0x8E1242), 33, 240); _mText = Ui.Stroke(_mission, "", new Vector2(110, 24), 56, Color.white, Palette.Hex(0x8E1242), 33, 580); Ui.Rect(_mission, new Vector2(0, -44), new Vector2(820, 22), 11, new Color(0.4f, 0, 0.2f, 0.5f), 32); _mBar = Ui.Rect(_mission, new Vector2(0, -44), new Vector2(820, 22), 11, Palette.Hex(0xFFE14A), 33).tr; _mission.gameObject.SetActive(false);
+            _lines = lines; _app = app; root = Ui.Group(Ui.Root, Vector2.zero, "hud"); float y = Ui.Top - 60; var glass = new Color(0.05f, 0.22f, 0.55f, 0.38f);
+            _coinPill = Ui.Group(root, new Vector2(-400, y)); Ui.Rect(_coinPill, Vector2.zero, new Vector2(236, 88), 44, glass, 20); new Label(_coinPill, Loc.Mama, new Vector3(-72, 2, 0), 78, Ui.Gold, Palette.Hex(0x7A4A00), 0.18f, true, 22); _coins = Ui.Stroke(_coinPill, "0", new Vector2(28, 2), 58, Color.white, Ui.Ink, 22, 150);
+            var p = Ui.Group(root, new Vector2(0, y)); Ui.Rect(p, Vector2.zero, new Vector2(BarW + 14, 30), 15, glass, 20); _bar = Ui.Rect(p, Vector2.zero, new Vector2(BarW, 18), 9, Color.white, 21).tr; _dot = new Label(p, plan.Finale == Finale.Kick ? "👢" : "🏆", new Vector3(BarW * 0.5f + 6, 2, 0), 54, Ui.Gold, Palette.Hex(0x7A4A00), 0.2f, true, 23).tr;
+            _pause = new Btn(root, new Vector2(472, y), new Vector2(92, 84), "⏸", new Color(0.24f, 0.55f, 0.95f), app.Pause, 20, 52, null, 32); _phone = new Btn(root, new Vector2(472, y - 112), new Vector2(92, 84), "📱", new Color(0.42f, 0.36f, 0.95f), app.Phone.Toggle, 20, 56, null, 32);
+            _cap = Ui.Stroke(root, "", new Vector2(0, Ui.Bottom + 300), 72, Color.white, Label.Ink, 60, 960, 0, 0.40f); _cap.Active = false;
+
+            _gest = Ui.Group(root, new Vector2(0, Ui.Bottom + 560), "gest"); var tr = new MeshB(); tr.Round(0, 0, 300, 16, 8, Color.white, Color.white); _trail = new Shape(_gest, new Vector2(0, 30), tr, 57); var rg = new MeshB(); rg.RingXY(70, 80, Color.white); _ring = new Shape(_gest, new Vector2(0, 30), rg, 57); _hand = new Label(_gest, "👆", Vector3.zero, 140, Color.white, Palette.Hex(0x1548A8), 0.20f, true, 59); _gest.gameObject.SetActive(false);
+            var jb = new MeshB(); jb.RingXY(130, 142, Color.white); _joyBase = new Shape(root, Vector2.zero, jb, 40); var jk = new MeshB(); jk.Round(0, 0, 116, 116, 58, Color.white, Color.white); _joyKnob = new Shape(root, Vector2.zero, jk, 41); _joyBase.Active = _joyKnob.Active = false;
+
+            _mission = Ui.Group(root, new Vector2(0, Ui.Top + 200)); Ui.Rect(_mission, Vector2.zero, new Vector2(620, 84), 42, new Color(0.88f, 0.16f, 0.42f, 0.86f), 30); _mText = Ui.Stroke(_mission, "", new Vector2(0, 9), 48, Color.white, Palette.Hex(0x8E1242), 33, 560); Ui.Rect(_mission, new Vector2(0, -29), new Vector2(520, 8), 4, new Color(0.4f, 0, 0.2f, 0.5f), 32); _mBar = Ui.Rect(_mission, new Vector2(0, -29), new Vector2(520, 8), 4, Palette.Hex(0xFFE14A), 33).tr; _mission.gameObject.SetActive(false);
+            _chip = Ui.Group(root, new Vector2(0, Ui.Top + 200)); Ui.Rect(_chip, Vector2.zero, new Vector2(400, 100), 50, new Color(1, 1, 1, 0.94f), 30); _chipL = Ui.Text(_chip, "", new Vector2(0, 2), 68, Ui.Ink, 32, 360); _chip.gameObject.SetActive(false);
+            _title = Ui.Group(root, new Vector2(0, Ui.Top - 330)); _t1 = Ui.Stroke(_title, "", new Vector2(0, 44), 88, Color.white, Palette.Hex(0x1548A8), 56, 980); _t2 = Ui.Stroke(_title, "", new Vector2(0, -44), 50, Ui.Gold, Ui.Ink, 56, 900); _title.gameObject.SetActive(false);
         }
 
         // --- субтитры
@@ -26,23 +34,44 @@ namespace Mamalyga.Game
         {
             if (_capT < _capDur - 0.25f && pri < _capPri) return; string s = _lines.Pick(key); _cap.Active = true; _cap.Set(s); _capT = 0; _capDur = dur > 0 ? dur : 1.05f + s.Length * 0.042f; _capPri = pri; Sfx.Voice(2 + s.Length / 4);
         }
-        public string Caption => _cap.Active ? _cap.Text : "";
-        public void Hush() { _capDur = 0; _cap.Active = false; }
+        public string Line(string key) => _lines.Pick(key); public string Caption => _cap.Active ? _cap.Text : ""; public bool Speaking => _cap.Active; public bool Titled => _title.gameObject.activeSelf || _mission.gameObject.activeSelf || _chip.gameObject.activeSelf;
 
-        public void Hint(string t, bool hand = false, float y = 0) { if (t == null) { _hint.Active = _hand.Active = false; return; } if (!_hint.Active) _hintT = 0; _hint.Active = true; _hint.Set(t); _hand.Active = hand; float by = y != 0 ? y : Ui.Bottom + 560; _hint.tr.localPosition = new Vector3(0, by, 0); _handY = by - 135; }
-        float _handY;
+        /// <summary>Показать жест; learn — номер навыка: выученное больше не подсказываем.</summary>
+        public void Gest(Gesture g, int learn = -1)
+        {
+            if (g != Gesture.None && learn >= 0 && _app.Save.Learned(learn) >= 2) g = Gesture.None; if (g == _g) return; _g = g; if (g == Gesture.None) return; _gT = 0; _gA = 0; _gest.gameObject.SetActive(true); _hand.Set(g == Gesture.Release ? "✋" : "👆"); _trail.Active = g == Gesture.Hold; _ring.Active = g != Gesture.Hold && g != Gesture.Up && g != Gesture.Left && g != Gesture.Right; _gest.localPosition = new Vector3(0, g == Gesture.Circle ? 60 : Ui.Bottom + 560, 0);
+        }
+        public Gesture Shown => _g;
+        void GestTick(float dt)
+        {
+            if (!_gest.gameObject.activeSelf) return; _gT += dt; _gA = Mathf.MoveTowards(_gA, _g == Gesture.None ? 0 : _gT > 0.45f ? 1 : 0, dt * 4); if (_g == Gesture.None && _gA <= 0) { _gest.gameObject.SetActive(false); return; } float t = _gT, a = 0.62f * _gA, k = 1; var p = Vector3.zero; float rs = 1, ra = 0;
+            switch (_g)
+            {
+                case Gesture.Hold: p.x = Mathf.Sin(t * 2.6f) * 135; k = 0.94f; break; case Gesture.Tap: { float f = Mathf.Repeat(t * 2.2f, 1); p.y = -26 * Mathf.Sin(Mathf.Min(1, f * 2) * Mathf.PI); rs = 0.5f + f; ra = 1 - f; break; }
+                case Gesture.Left: case Gesture.Right: { float f = Mathf.Repeat(t * 0.9f, 1); p.x = (_g == Gesture.Left ? -1 : 1) * Mathf.Lerp(-60, 330, Ease.Out(f)); a *= Mathf.Min(1, (1 - f) * 3); break; } case Gesture.Up: { float f = Mathf.Repeat(t * 1.1f, 1); p.y = Mathf.Lerp(-60, 230, Ease.Out(f)); a *= Mathf.Min(1, (1 - f) * 3); break; }
+                case Gesture.Circle: p = new Vector3(Mathf.Cos(t * 5) * 190, Mathf.Sin(t * 5) * 120, 0); rs = 2.1f; ra = 0.4f; break; case Gesture.Release: p.y = 30 * Mathf.Abs(Mathf.Sin(t * 3)); rs = 1 + Mathf.Repeat(t, 1); ra = 1 - Mathf.Repeat(t, 1); break; case Gesture.Stick: p = new Vector3(Mathf.Cos(t * 3) * 70, Mathf.Sin(t * 3) * 70, 0); rs = 1.7f; ra = 0.7f; break;
+            }
+            _hand.tr.localPosition = p + new Vector3(0, -40, 0); _hand.tr.localScale = new Vector3(k, k, 1); _hand.Alpha = a; if (_ring.Active) { _ring.tr.localScale = new Vector3(rs, rs, 1); _ring.Alpha = ra * a; } if (_trail.Active) _trail.Alpha = 0.6f * a;
+        }
+        /// <summary>Джойстик прогулки: проявляется под пальцем, в остальное время его нет.</summary>
+        public void Joy(bool on, Vector2 from, Vector2 to) { _joyOn = on; if (!on) return; _joyBase.tr.localPosition = Ui.FromPx(from); _joyKnob.tr.localPosition = Ui.FromPx(to); } bool _joyOn;
+        void JoyTick(float dt) { _joyA = Mathf.MoveTowards(_joyA, _joyOn ? 1 : 0, dt * 6); bool v = _joyA > 0.01f; _joyBase.Active = _joyKnob.Active = v; if (v) { _joyBase.Alpha = 0.35f * _joyA; _joyKnob.Alpha = 0.55f * _joyA; } }
+        public void Chip(string s) { _chipOn = s != null; if (s != null) { _chipL.Set(s); _chip.gameObject.SetActive(true); } }
+        /// <summary>Название места и закон дня — на две секунды в начале.</summary>
+        public void Title(string a, string b) { _t1.Set(a); _t2.Set(b); _titleT = 0; _title.gameObject.SetActive(true); }
 
         public Mission Mission => _m;
-        public void StartMission(Mission m) { _m = m; _mText.Set(m.Text); _mission.gameObject.SetActive(true); Sfx.Play("notif", 0.8f); Haptics.Medium(); }
-        public void EndMission(bool ok) { _m = null; if (ok) Sfx.Play("good", 0.7f); else Sfx.Play("bad", 0.35f); }
+        public void StartMission(Mission m) { _m = m; _mText.Set(m.Text); _mission.gameObject.SetActive(true); Sfx.Play("notif", 0.5f); Haptics.Light(); }
+        public void EndMission(bool ok) { _m = null; if (ok) Sfx.Play("good", 0.7f); else Sfx.Play("bad", 0.25f); }
 
         public void Tick(int coins, float progress)
         {
             float dt = Clock.Udt; if (coins != _shown) { if (_shown >= 0) _coinPop = 1; _shown = coins; _coins.Set(coins.ToString()); } _coinPop = Mathf.MoveTowards(_coinPop, 0, dt * 5); float cp = 1 + 0.18f * _coinPop; _coinPill.localScale = new Vector3(cp, cp, 1);
-            _shownP = Mathf.Lerp(_shownP, Mathf.Clamp01(progress), Ease.K(8, dt)); float w = Mathf.Max(0.06f, _shownP); _bar.localScale = new Vector3(w, 1, 1); _bar.localPosition = new Vector3(-BarW * 0.5f * (1 - w), 0, 0); float db = 1 + 0.12f * Sfx.Beat; _dot.localScale = new Vector3(db, db, 1);
+            _shownP = Mathf.Lerp(_shownP, Mathf.Clamp01(progress), Ease.K(8, dt)); float w = Mathf.Max(0.05f, _shownP); _bar.localScale = new Vector3(w, 1, 1); _bar.localPosition = new Vector3(-BarW * 0.5f * (1 - w), 0, 0); float db = 1 + 0.12f * Sfx.Beat; _dot.localScale = new Vector3(db, db, 1);
             if (_cap.Active) { _capT += dt; float s = Ease.Back(Mathf.Min(1, _capT * 9)); _cap.tr.localScale = new Vector3(s, s, 1); _cap.tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_capT * 21) * 2.2f * Mathf.Max(0, 1 - _capT * 3)); if (_capT > _capDur) _cap.Active = false; }
-            if (_hint.Active) { _hintT += dt; float s = Ease.Back(Mathf.Min(1, _hintT * 5)) * (1 + 0.07f * Sfx.Beat); _hint.tr.localScale = new Vector3(s, s, 1); _hand.tr.localPosition = new Vector3(0, _handY - 26 * Mathf.Abs(Mathf.Sin(_hintT * 9)), 0); }
-            _mIn = Mathf.MoveTowards(_mIn, _m != null ? 1 : 0, dt * 5); if (_mIn <= 0 && _mission.gameObject.activeSelf) _mission.gameObject.SetActive(false); _mission.localPosition = new Vector3(0, Mathf.Lerp(Ui.Top + 300, Ui.Top - 240, Ease.Out(_mIn)), 0); if (_m != null) { float q = Mathf.Max(0.03f, _m.Progress01); _mBar.localScale = new Vector3(q, 1, 1); _mBar.localPosition = new Vector3(-410 * (1 - q), -44, 0); float sh = _m.Left < 1.5f ? Mathf.Sin(Clock.UNow * 50) * 4 : 0; _mission.localPosition += new Vector3(sh, 0, 0); }
+            var st = _app.Round != null ? _app.Round.State : Mode.Run; _phone.Active = st == Mode.Run || st == Mode.Roam; GestTick(dt); JoyTick(dt); if (_title.gameObject.activeSelf) { _titleT += dt; float s = _titleT < 0.3f ? Ease.Back(_titleT / 0.3f) : 1, al = Mathf.Clamp01((2.3f - _titleT) * 3); _title.localScale = new Vector3(s, s, 1); _t1.Alpha = _t2.Alpha = al; if (_titleT > 2.4f) _title.gameObject.SetActive(false); }
+            _mIn = Mathf.MoveTowards(_mIn, _m != null ? 1 : 0, dt * 5); if (_mIn <= 0 && _mission.gameObject.activeSelf) _mission.gameObject.SetActive(false); float sh = _m != null && _m.Left < 1.5f ? Mathf.Sin(Clock.UNow * 50) * 4 : 0; _mission.localPosition = new Vector3(sh, Mathf.Lerp(Ui.Top + 200, Ui.Top - 172, Ease.Out(_mIn)), 0); if (_m != null) { float q = Mathf.Max(0.02f, _m.Progress01); _mBar.localScale = new Vector3(q, 1, 1); _mBar.localPosition = new Vector3(-260 * (1 - q), -29, 0); }
+            _chipIn = Mathf.MoveTowards(_chipIn, _chipOn ? 1 : 0, dt * 6); if (_chip.gameObject.activeSelf) { _chip.localPosition = new Vector3(0, Mathf.Lerp(Ui.Top + 200, Ui.Top - 190, Ease.Out(_chipIn)), 0); if (_chipIn <= 0) _chip.gameObject.SetActive(false); }
         }
         public void CaptionsOnly(float y) { foreach (Transform c in root) if (c != _cap.tr) c.gameObject.SetActive(false); _cap.tr.localPosition = new Vector3(0, y, 0); Show(true); }
         public void Show(bool on) { if (root.gameObject.activeSelf != on) root.gameObject.SetActive(on); }

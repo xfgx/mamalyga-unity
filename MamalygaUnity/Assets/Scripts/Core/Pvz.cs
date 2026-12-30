@@ -14,8 +14,8 @@ namespace Mamalyga.Core
         public PvzOrder Current => Index < Orders.Count ? Orders[Index] : null;
         public bool Done => Index >= Orders.Count;
 
-        static readonly string[] Hellos = { "скажи, пожалуйста…", "мне только спросить", "я без очереди", "у меня там заказ", "я на пять минут", "паспорт дома", "а у вас примерочная есть?" };
-        static readonly string[] Byes = { "пакет не надо. хотя надо", "это вообще не я заказывал", "всё, я побежал", "оставлю пять звёзд. потом", "а возврат тут же?", "о, пузырёчки!" };
+        static string[] Hellos => Loc.A("скажи, пожалуйста…|мне только спросить|я без очереди|у меня там заказ|я на пять минут|паспорт дома|а у вас примерочная есть?|мне за соседа|код в телефоне, телефон дома", "tell me, please...|I only have a question|I'm skipping the line|I have an order here|just five minutes|my ID is at home|do you have a fitting room?|picking up for a neighbour|the code's on my phone, phone's at home");
+        static string[] Byes => Loc.A("пакет не надо. хотя надо|это вообще не я заказывал|всё, я побежал|оставлю пять звёзд. потом|а возврат тут же?|о, пузырёчки!|тяжёлая. это точно носки?", "no bag. actually, yes bag|I didn't even order this|okay, gotta run|I'll leave five stars. later|can I return it right here?|ooh, bubble wrap!|heavy. are these really socks?");
 
         public PvzShift(int level, Rng r)
         {

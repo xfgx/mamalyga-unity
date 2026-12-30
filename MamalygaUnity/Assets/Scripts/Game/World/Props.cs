@@ -36,48 +36,57 @@ namespace Mamalyga.Game
     /// <summary>Красный клиент с числом. Слабее героя — улетает, сильнее — отбирает.</summary>
     public sealed class RedView
     {
-        public readonly LevelItem Item; public readonly Body Body; readonly Label _num; public bool Done; public bool Awake; Vector3 _v; float _t; public Vector3 Pos; readonly float _s; readonly GameObject _phone; int _shown = -1;
+        public readonly LevelItem Item; public readonly Body Body; readonly Label _num; public bool Done; public bool Awake; Vector3 _v; float _t; public Vector3 Pos; readonly float _s; readonly GameObject _phone; int _shown = -1; public bool Dancing; readonly Label _name;
         public static readonly Color Red = Palette.Hex(0xD9283E);
-        public RedView(Transform root, LevelItem it, int power)
+        static string[] Bosses => Loc.A("НАЧАЛЬНИК|СОСЕД СВЕРХУ|КЛИЕНТ ГОДА|ТАМАДА|ОХРАННИК|БЫВШИЙ КУРЬЕР|ТРЕНЕР|УПРАВДОМ|ДИДЖЕЙ|РЕВИЗОР", "THE BOSS|UPSTAIRS NEIGHBOUR|CLIENT OF THE YEAR|PARTY HOST|SECURITY|EX-COURIER|THE COACH|LANDLORD|THE DJ|THE AUDITOR");
+        static readonly Hat[][] Wardrobe = { new[] { Hat.Cap, Hat.None, Hat.None }, new[] { Hat.Ushanka, Hat.Scarf, Hat.Bucket }, new[] { Hat.Cone, Hat.Cone, Hat.Bucket }, new[] { Hat.Party, Hat.Party, Hat.Shades }, new[] { Hat.Chef, Hat.Scarf, Hat.Box }, new[] { Hat.Shades, Hat.Shades, Hat.Crown }, new[] { Hat.Antenna, Hat.Antenna, Hat.Bucket } };
+        public RedView(Transform root, LevelItem it, int power, LevelPlan plan, Rng r)
         {
-            Item = it; _s = it.Boss ? 2.1f : 1f + Mathf.Min(0.35f, it.N / 400f); Body = new Body(root, Red, 1); Body.Scale = _s; Pos = new Vector3(it.X, 0, it.Z); Body.tr.position = Pos; Body.tr.rotation = Quaternion.Euler(0, 180, 0); Body.Play(Clip.Stand, 0); Body.Time = it.Z;
-            _num = new Label(root, it.N.ToString(), Pos, it.Boss ? 1.15f : 0.72f, Color.white, Palette.Hex(0x9E1329), 0.36f, false, 3); _phone = Kit.Obj("phone", Body.HandT(1), Phone(), Kit.Clay, new Vector3(0.09f, -0.09f, 0.05f)); _phone.transform.localScale = Vector3.one * 0.55f; Body.Tick(0.01f);
+            Item = it; _s = it.Boss ? 2.1f : (1f + Mathf.Min(0.35f, it.N / 400f)) * (plan.Law == Law.Tiny ? 0.62f : plan.Law == Law.Giants ? 1.45f : 1); Body = new Body(root, Red, 1); Body.Scale = _s; Pos = new Vector3(it.X, 0, it.Z); Body.tr.position = Pos; Body.tr.rotation = Quaternion.Euler(0, 180, 0); Body.Play(Clip.Stand, 0); Body.Time = it.Z;
+            _num = new Label(root, it.N.ToString(), Pos, it.Boss ? 1.15f : 0.72f, Color.white, Palette.Hex(0x9E1329), 0.36f, false, 3); _phone = Kit.Obj("phone", Body.HandT(1), Phone(), Kit.Clay, new Vector3(0.09f, -0.09f, 0.05f)); _phone.transform.localScale = Vector3.one * 0.55f; Kit.Obj("face", Body.HeadT, Face.Plain(it.Boss ? 0 : r.Int(0, 3)), Kit.Clay, Vector3.zero, false); var hat = plan.Law == Law.Pigeons ? Hat.Pigeon : it.Boss || r.Chance(0.55f) ? r.Pick(Wardrobe[(int)plan.District]) : Hat.None; if (hat != Hat.None) Hats.Make(Body, hat); if (plan.Law == Law.BigHeads) Body.MutGoal[0] = 1.7f; Dancing = plan.Law == Law.Disco && !it.Boss; Pos.y = 0;
+            if (it.Boss) { Body.MutGoal[3] = 1.35f; _name = new Label(root, r.Pick(Bosses), Pos, 0.62f, Palette.Hex(0xFFE14A), Palette.Hex(0x9E1329), 0.36f, false, 3, 5); } Body.Tick(0.01f);
         }
         static Mesh _ph;
         /// <summary>Телефон со штрихкодом: экран смотрит на –Z.</summary>
+        static Mesh _mus; /// <summary>Телефон героя: на экране плеер.</summary>
+        public static Mesh Player() { if (_mus) return _mus; var m = new MeshB(); m.Box(Vector3.zero, new Vector3(0.32f, 0.60f, 0.05f), 0.024f, Palette.Hex(0xF4FAFF)); m.Glow = 1; m.Box(new Vector3(0, 0, -0.026f), new Vector3(0.28f, 0.55f, 0.004f), 0, Palette.Hex(0x4B2FC9)); m.Box(new Vector3(0, 0.12f, -0.029f), new Vector3(0.18f, 0.18f, 0.004f), 0, Palette.Hex(0xFFC62E)); m.Box(new Vector3(0, -0.05f, -0.029f), new Vector3(0.20f, 0.03f, 0.004f), 0, Color.white); m.Box(new Vector3(0, -0.16f, -0.029f), new Vector3(0.09f, 0.09f, 0.004f), 0, Palette.Hex(0xFF4F9A)); for (int s = -1; s <= 1; s += 2) m.Box(new Vector3(s * 0.09f, -0.16f, -0.029f), new Vector3(0.05f, 0.05f, 0.004f), 0, Palette.Hex(0xB9AEF0)); return _mus = m.ToMesh("player"); }
         public static Mesh Phone()
         {
             if (_ph) return _ph; var m = new MeshB(); m.Box(Vector3.zero, new Vector3(0.30f, 0.58f, 0.045f), 0.022f, Palette.Hex(0x1A2238)); m.Glow = 1; m.Box(new Vector3(0, 0, -0.0235f), new Vector3(0.265f, 0.535f, 0.004f), 0, Color.white); float x = -0.095f; int[] w = { 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1 }; var ink = Palette.Hex(0x10141F);
             for (int i = 0; i < w.Length; i++) { float ww = w[i] * 0.0072f; if (x + ww > 0.1f) break; m.Box(new Vector3(x + ww * 0.5f, 0.02f, -0.0265f), new Vector3(ww, 0.20f, 0.003f), 0, ink); x += ww + 0.0085f; } m.Box(new Vector3(0, 0.235f, -0.0265f), new Vector3(0.08f, 0.018f, 0.003f), 0, ink); m.Box(new Vector3(0, -0.12f, -0.0265f), new Vector3(0.14f, 0.022f, 0.003f), 0, Palette.Hex(0x9AA6BD)); return _ph = m.ToMesh("phone");
         }
-        public void Tick(float heroZ, float heroX, int power)
+        public bool Over; bool _dn; public bool InDance => _dn && !Item.Boss;
+        public void Tick(float heroZ, float heroX, int power, bool calm, bool dance)
         {
-            float d = Item.Z - heroZ; bool on = d < 72 && d > -14; if (Body.go.activeSelf != on) { Body.go.SetActive(on); _num.Active = on && !Done; } if (!on) return;
-            float dt = Clock.Dt; _t += dt;
+            float d = Item.Z - heroZ; bool on = d < 72 && d > -14; if (Body.go.activeSelf != on) { Body.go.SetActive(on); _num.Active = on && !Done; if (_name != null) _name.Active = on && !Done; } if (!on) return;
+            float dt = Clock.Dt; _t += dt; bool dn = (Dancing || dance) && !Item.Boss; if (_dn && !dn) Body.Play(Clip.Cheer, 0.2f, 1.1f); _dn = dn;
             if (Done) { _v.y -= 22 * dt; Pos += _v * dt; Body.FlipX -= 620 * dt; Body.tr.position = Pos; Body.Tick(dt); return; }
-            if (!Awake && d < 24) { Awake = true; Body.Play(Item.Boss ? Clip.Stand : Clip.Cheer, 0.2f, 1.1f); Body.Punch(3); }
-            if (Awake && !Item.Boss && d > 0.5f) { Pos.z -= 1.4f * dt; Pos.x = Mathf.MoveTowards(Pos.x, Mathf.Clamp(heroX, Item.X - 0.7f, Item.X + 0.7f), 0.7f * dt); }
+            if (!Awake && d < 24) { Awake = true; Body.Play(Item.Boss ? Clip.Stand : Clip.Cheer, 0.2f, 1.1f); Body.Punch(3); if (Item.Boss) Sfx.Play("horn", 0.5f, 0.7f); } if (dn && !Done) { Body.Play(Item.N % 3 == 0 ? Clip.Floss : Item.N % 3 == 1 ? Clip.Twist : Clip.Kazachok, 0.2f); Body.Time = Sfx.BeatTime * 0.5f; }
+            if (Awake && !Item.Boss && !dn && !calm && d > 0.5f) { Pos.z -= 1.4f * dt; Pos.x = Mathf.MoveTowards(Pos.x, Mathf.Clamp(heroX, Item.X - 0.7f, Item.X + 0.7f), 0.7f * dt); }
             Item.Z = Pos.z; Body.tr.position = Pos; Body.tr.rotation = Quaternion.Euler(0, 180 + Mathf.Clamp((Pos.x - heroX) * 6, -30, 30), 0); Body.Tick(dt); _num.tr.position = Pos + new Vector3(0, 2.05f * _s + 0.1f * Mathf.Sin(_t * 5), 0);
-            int win = power >= Item.N ? 1 : 0; if (win != _shown) { _shown = win; _num.Fill = win == 1 ? Color.white : Palette.Hex(0xFFE14A); }
+            if (_name != null) _name.tr.position = Pos + new Vector3(0, 2.75f * _s, 0); int win = power >= Item.N || dn ? 1 : 0; if (win != _shown) { _shown = win; _num.Fill = win == 1 ? Color.white : Palette.Hex(0xFFE14A); }
         }
-        public void Throw(float side) { Done = true; _num.Active = false; _v = new Vector3(side * Fx.R(3, 7), Fx.R(8, 11), Fx.R(16, 24)); Body.Play(Clip.Thrown, 0.05f); Body.Release(); if (Body.blob) Body.blob.SetActive(false); }
-        public void PassThrough() { Done = true; _num.Active = false; _v = new Vector3(0, 0, -4); Body.Play(Clip.Cheer, 0.1f); Body.FlipX = 0; _v = new Vector3(Pos.x > 0 ? 5 : -5, 7, -2); }
+        public void Throw(float side) { Done = true; _num.Active = false; if (_name != null) _name.Active = false; _v = new Vector3(side * Fx.R(3, 7), Fx.R(8, 11), Fx.R(16, 24)); Body.Play(Clip.Thrown, 0.05f); Body.Release(); if (Body.blob) Body.blob.SetActive(false); }
+        public void PassThrough() { Done = true; _num.Active = false; if (_name != null) _name.Active = false; _v = new Vector3(0, 0, -4); Body.Play(Clip.Cheer, 0.1f); Body.FlipX = 0; _v = new Vector3(Pos.x > 0 ? 5 : -5, 7, -2); }
     }
 
-    /// <summary>Горка мамалыги с кубиком масла — золотой акцент на голубой дороге.</summary>
+    /// <summary>Мамалыга на тарелочке — золотой акцент на дороге. Одна сетка на все.</summary>
     public sealed class CoinView
     {
-        static Mesh _m; public Vector3 Pos; public readonly GameObject go; public bool Taken; float _t; readonly float _ph;
-        public static Mesh Mesh()
+        public Vector3 Pos; public readonly GameObject go; public bool Taken, Pulled; float _t; readonly float _ph; public float Vy; public bool Falling;
+        public CoinView(Transform root, Vector3 p, float scale = 1) { Pos = p; _ph = p.z * 0.3f; _s = scale; go = Kit.Obj("coin", root, Dish.Coin, Kit.Clay, p); go.transform.localScale = Vector3.one * _s; } readonly float _s;
+        public static IEnumerable<Vector3> Lay(LevelItem it, float g)
         {
-            if (_m) return _m; var m = new MeshB(); var g = Palette.Hex(0xFFC21F); m.Lathe(Vector3.zero, new[] { new Vector2(0, 0.0f), new Vector2(0.30f, 0.01f), new Vector2(0.46f, 0.09f), new Vector2(0.46f, 0.09f), new Vector2(0.40f, 0.10f) }, Color.white, 16);
-            m.Glow = 0.25f; m.Lathe(new Vector3(0, 0.07f, 0), new[] { new Vector2(0.39f, 0), new Vector2(0.36f, 0.12f), new Vector2(0.25f, 0.24f), new Vector2(0.12f, 0.30f), new Vector2(0, 0.31f) }, g, 16); m.At(new Vector3(0.02f, 0.40f, 0), Quaternion.Euler(6, 20, 8)); m.Box(Vector3.zero, new Vector3(0.16f, 0.09f, 0.16f), 0.025f, Palette.Hex(0xFFF6BE)); return _m = m.ToMesh("mamalyga");
+            for (int i = 0; i < it.N; i++) switch (it.Pat)
+                {
+                    case CoinPat.Arc: { float f = (i + 1) / (it.N + 1f), T = LevelGenerator.PadAir; yield return new Vector3(it.X, g * T * T * 0.5f * f * (1 - f), it.Z + LevelGenerator.Speed * T * f); break; }
+                    case CoinPat.Wave: yield return new Vector3(it.X + it.Amp * Mathf.Sin(i * 0.62f), 0, it.Z + i * 1.75f); break; case CoinPat.Diag: yield return new Vector3(it.X + it.Amp * i / Mathf.Max(1, it.N - 1), 0, it.Z + i * 1.75f); break; default: yield return new Vector3(it.X, 0, it.Z + i * 1.75f); break;
+                }
         }
-        public CoinView(Transform root, Vector3 p) { Pos = p; _ph = p.z * 0.3f; go = Kit.Obj("coin", root, Mesh(), Kit.Clay, p); }
         public void Tick(float heroZ)
         {
-            if (Taken) { if (_t < 1) { _t += Clock.Dt * 6; float s = Mathf.Max(0, 1 - _t); go.transform.localScale = Vector3.one * s; go.transform.position += Vector3.up * (Clock.Dt * 7); if (_t >= 1) go.SetActive(false); } return; }
-            float d = Pos.z - heroZ; bool on = d < 70 && d > -6; if (go.activeSelf != on) go.SetActive(on); if (!on) return; go.transform.SetPositionAndRotation(Pos + new Vector3(0, 0.16f + 0.10f * Mathf.Sin(Clock.Now * 4 + _ph), 0), Quaternion.Euler(0, Clock.Now * 110 + _ph * 50, 0));
+            if (Taken) { if (_t < 1) { _t += Clock.Dt * 6; float s = Mathf.Max(0, 1 - _t) * _s; go.transform.localScale = Vector3.one * s; go.transform.position += Vector3.up * (Clock.Dt * 7); if (_t >= 1) go.SetActive(false); } return; }
+            float d = Pos.z - heroZ; bool on = d < 70 && d > -8; if (go.activeSelf != on) go.SetActive(on); if (!on) return; if (Falling) { Vy -= 14 * Clock.Dt; Pos.y += Vy * Clock.Dt; if (Pos.y < 0) { Pos.y = 0; Vy = -Vy * 0.42f; if (Vy < 1) Falling = false; } } go.transform.SetPositionAndRotation(Pos + new Vector3(0, 0.18f + 0.10f * Mathf.Sin(Clock.Now * 4 + _ph), 0), Quaternion.Euler(-24, Clock.Now * 110 + _ph * 50, 0));
         }
     }
 

@@ -1,4 +1,5 @@
 using System;
+using Mamalyga.Core;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -54,17 +55,29 @@ namespace Mamalyga.Game
             Down = h && !_was; Up = !h && _was; Held = h; if (Down) { _last = Start = p; HeldTime = 0; _moved = 0; } Delta = h || Up ? p - _last : Vector2.zero; if (Up && !Synthetic && Input.touchCount == 0 && !h) Delta = Vector2.zero;
             _moved += Delta.magnitude; if (h || Up) { _last = p; Pos = p; } if (h) HeldTime += Clock.Udt; Tap = Up && HeldTime < 0.35f && _moved < Screen.width * 0.05f; _was = h;
         }
+        /// <summary>Палец занят телефоном: для игры его нет.</summary>
+        public static void Mute() { Held = false; Eat(); }
         public static void Eat() { Down = Up = Tap = false; Delta = Vector2.zero; }
     }
 
     public static class Sfx
     {
         static AudioSource[] _src; static AudioSource _music; static int _n; static readonly Dictionary<string, AudioClip> Clips = new Dictionary<string, AudioClip>(); public static bool On = true; static float _comboT; static int _combo;
-        public const float BeatLen = 0.5f; static float _beatClock;
+        public static float BeatLen = 0.5f; static float _beatClock; static string _scene = "music", _now = "", _pick = "";
         public static void Init(GameObject host)
         {
             host.AddComponent<AudioListener>(); _src = new AudioSource[10]; for (int i = 0; i < _src.Length; i++) { _src[i] = host.AddComponent<AudioSource>(); _src[i].playOnAwake = false; }
-            _music = host.AddComponent<AudioSource>(); _music.loop = true; _music.volume = 0.34f; _music.clip = Load("music"); _music.Play();
+            _music = host.AddComponent<AudioSource>(); _music.loop = true; _music.volume = 0.34f; Track("music");
+        }
+        /// <summary>Музыка места; если герой включил на телефоне свой трек, звучит он. У каждого трека свой темп, под него танцует весь мир.</summary>
+        public static void Track(string scene) { _scene = scene; Apply(); }
+        /// <summary>Выбрать трек из телефона (см. Playlist). Ложь — не вышло: файл удалили или забрали разрешение.</summary>
+        public static bool Pick(string id) { string was = _pick; _pick = id; if (Apply()) return true; _pick = was == id ? "" : was; _now = ""; Apply(); return false; }
+        public static string Now => _now; public static bool FreeBeat => Playlist.FreeBeat(_now);
+        static bool Apply()
+        {
+            string want = _pick == "" ? _scene : _pick; if (_music == null || want == _now) return true; _now = want; _beatClock = 0; BeatLen = Playlist.Beat(want); _music.Stop(); _music.clip = null; OwnMusic.Stop();
+            if (want == Playlist.Other) return true; if (want.StartsWith(Playlist.Own)) return OwnMusic.Play(want.Substring(Playlist.Own.Length)); _music.clip = Load(want); _music.time = 0; _music.volume = want == "dance" ? 0.46f : Playlist.Find(want) != null ? 0.54f : 0.34f; _music.Play(); return true;
         }
         static AudioClip Load(string n) { if (!Clips.TryGetValue(n, out var c)) { c = Resources.Load<AudioClip>("Audio/" + n); Clips[n] = c; } return c; }
         public static void Play(string name, float vol = 1, float pitch = 1) { if (!On || _src == null) return; var c = Load(name); if (c == null) return; var s = _src[_n++ % _src.Length]; s.Stop(); s.clip = c; s.volume = vol; s.pitch = pitch; s.Play(); }
@@ -79,7 +92,7 @@ namespace Mamalyga.Game
         public static void Tick()
         {
             _voiceT -= Clock.Udt; if (_voiceLeft > 0 && _voiceT <= 0) { _voiceLeft--; _voiceT = 0.085f; _vr = (_vr * 1103515 + 12345) & 0x7fffffff; Play("voice" + _vr / 7 % 6, 0.5f, 0.92f + (_vr / 64 % 30) / 100f); }
-            float goal = Clock.Paused ? 0 : MusicRate; if (_music != null) { _music.pitch = Mathf.MoveTowards(_music.pitch, Mathf.Max(0.05f, goal), Clock.Udt * 5); _music.mute = !On; if (_music.isPlaying && _music.time > 0) { _beatClock = _music.time; return; } } _beatClock += Clock.Udt * goal;
+            float goal = Clock.Paused ? 0 : MusicRate; OwnMusic.Tick(!Clock.Paused && Player.On, On); if (_music != null) { _music.pitch = Mathf.MoveTowards(_music.pitch, Mathf.Max(0.05f, goal), Clock.Udt * 5); _music.mute = !On || !Player.On; if (_music.isPlaying && _music.time > 0) { _beatClock = _music.time; return; } } _beatClock += Clock.Udt * goal;
         }
     }
 

@@ -49,13 +49,13 @@ namespace Mamalyga.Game
         public bool Active { get => go.activeSelf; set { if (go.activeSelf != value) go.SetActive(value); } }
 
         static float Measure(string s, int a, int b) { float w = 0; for (int i = a; i < b; i++) { int cp = char.ConvertToUtf32(s, i); if (cp > 0xFFFF) i++; if (Glyphs.Get(cp, out var g)) w += g.adv; } return w; }
-        /// <summary>Перенос по словам под MaxWidth; если слово всё равно шире — уменьшается весь текст.</summary>
+        /// <summary>Перенос по словам под MaxWidth; если слово всё равно шире — уменьшается весь текст. Отрицательная ширина — всегда одна строка, просто мельче.</summary>
         public void Set(string text)
         {
-            if (text == _text) return; _text = text ?? ""; var lines = new List<string>(); float mw = MaxWidth > 0 ? MaxWidth / Size : 1e9f, widest = 0;
+            if (text == _text) return; _text = text ?? ""; var lines = new List<string>(); bool one = MaxWidth < 0; float mw = MaxWidth != 0 ? Mathf.Abs(MaxWidth) / Size : 1e9f, widest = 0;
             foreach (var para in _text.Split('\n'))
             {
-                var cur = ""; foreach (var word in para.Split(' ')) { var t = cur.Length == 0 ? word : cur + " " + word; if (cur.Length > 0 && Measure(t, 0, t.Length) > mw) { lines.Add(cur); cur = word; } else cur = t; }
+                var cur = ""; foreach (var word in para.Split(' ')) { var t = cur.Length == 0 ? word : cur + " " + word; if (!one && cur.Length > 0 && Measure(t, 0, t.Length) > mw) { lines.Add(cur); cur = word; } else cur = t; }
                 lines.Add(cur);
             }
             foreach (var l in lines) widest = Mathf.Max(widest, Measure(l, 0, l.Length));

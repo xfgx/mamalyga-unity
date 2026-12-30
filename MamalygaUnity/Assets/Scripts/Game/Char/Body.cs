@@ -83,6 +83,22 @@ namespace Mamalyga.Game
         }
 
         public Color Color { set => mat.SetColor("_Color", value); }
+        public Face Face; SkinnedMeshRenderer _shirt, _shorts; int _shirtC = -1, _shortsC = -1;
+        SkinnedMeshRenderer Cloth(int lod) { var g = new GameObject("cloth"); g.transform.SetParent(tr, false); g.layer = go.layer; var s = g.AddComponent<SkinnedMeshRenderer>(); s.sharedMesh = BodyData.Lod[lod]; s.bones = Bones; s.rootBone = Bones[0]; s.sharedMaterial = Kit.NewClay(Color.white, 0.12f); s.localBounds = new Bounds(Vector3.zero, new Vector3(4, 5, 4)); s.quality = SkinQuality.Bone2; return s; }
+        /// <summary>Футболка и шорты поверх тела; −1 — снять.</summary>
+        public void Wear(int shirt, int shorts) { _shirtC = shirt; _shortsC = shorts; Put(ref _shirt, 2, shirt); Put(ref _shorts, 3, shorts); }
+        void Put(ref SkinnedMeshRenderer r, int lod, int c) { if (c < 0) { if (r) r.gameObject.SetActive(false); return; } if (!r) r = Cloth(lod); r.gameObject.SetActive(true); r.sharedMaterial.SetColor("_Color", Palette.Hex(c)); }
+        public void Dress(Mamalyga.Core.SkinDef d) { if (Face == null) Face = new Face(this); Color = Palette.Hex(d.Body); Wear(d.Shirt, d.Shorts); Print(d.Shirt < 0 ? null : d.Back.Ru == null ? null : d.Back.ToString(), Color.Lerp(Palette.Hex(Mathf.Max(0, d.Shirt)), new Color(0.02f, 0.05f, 0.2f), 0.55f), d.Shirt == 0xFFFFFF || d.Shirt == 0xF7F3E8); Face.Colors(Palette.Hex(d.Body), Palette.Hex(d.Shoes), Hats.ShowsHair(d.Hat)); }
+        Label _back, _front; /// <summary>Принт: крупно на спине (герой бежит спиной к нам) и маленький на груди.</summary>
+        void Print(string s, Color dark, bool gold)
+        {
+            foreach (var l in new[] { _back, _front }) if (l != null) UnityEngine.Object.Destroy(l.go); _back = _front = null; if (s == null) return; var c = gold ? Palette.Hex(0xFFB81F) : Color.white; if (gold) dark = Palette.Hex(0x7A4A00);
+            _back = new Label(Bones[B.Chest], s, new Vector3(0, 0.015f, -0.153f), 0.185f, c, dark, 0.24f, false, 1, -0.20f); _back.tr.localRotation = Quaternion.Euler(6, 0, 0); _front = new Label(Bones[B.Chest], s, new Vector3(0.062f, 0.035f, 0.156f), 0.085f, c, dark, 0.24f, false, 1, -0.10f); _front.tr.localRotation = Quaternion.Euler(4, 188, 0); if (go.layer != 0) foreach (var l in new[] { _back, _front }) l.go.layer = go.layer;
+        }
+        public void Feel(Mood m, float sec = 1.2f) => Face?.Feel(m, sec); public Mood Base { set { if (Face != null) Face.Base = value; } }
+        /// <summary>false — видны только одежда на вешалке характера: лицо, кроссовки и носки (режим «меня нет»).</summary>
+        public bool Skin { set { if (_smr.enabled != value) { _smr.enabled = value; if (_shirt) _shirt.enabled = value; if (_shorts) _shorts.enabled = value; if (_back != null) _back.Active = _front.Active = value; } } }
+        public float Flat; // 0..1 — раскатан
         public float Flash { set => mat.SetFloat("_Flash", value); }
         public Vector3 HeadPos => Bones[B.Head].TransformPoint(new Vector3(0, 0.28f, 0));
         public Transform HeadT => Bones[B.Head];
@@ -103,7 +119,7 @@ namespace Mamalyga.Game
             Clips.Eval(Current, Time, _b); var p = _b;
             if (_mix < 1) { Clips.Eval(_prev, _prevTime, _a); float k = _mix * _mix * (3 - 2 * _mix); _o.Blend(_a, _b, k); p = _o; }
             for (int h = dt > 0.02f ? 2 : 1, i = 0; i < h; i++) { for (int m = 0; m < 6; m++) Spring(ref _mut[m], ref _mutV[m], MutGoal[m], 190, 13, dt / h); Spring(ref Squash, ref _squashV, 0, 260, 12, dt / h); }
-            float jel = JellyAmp > 0 ? Mathf.Sin(Clock.Now * 17) * JellyAmp : 0; float sq = Mathf.Clamp(Squash + jel, -0.45f, 0.6f); tr.localScale = new Vector3(Scale * (1 + sq * 0.5f), Scale * (1 - sq), Scale * (1 + sq * 0.5f));
+            float jel = JellyAmp > 0 ? Mathf.Sin(Clock.Now * 17) * JellyAmp : 0; float sq = Mathf.Clamp(Squash + jel, -0.45f, 0.6f); float fy = 1 - 0.80f * Flat, fx = 1 + 0.30f * Flat; tr.localScale = new Vector3(Scale * (1 + sq * 0.5f) * fx, Scale * (1 - sq) * fy, Scale * (1 + sq * 0.5f) * fx);
             _spin.localRotation = Quaternion.Euler(FlipX, SpinY, 0) * p.Spin * Quaternion.Euler(Wobble.y, 0, Wobble.x);
             Bones[0].localPosition = BodyData.Rest[0] + p.Hip;
             for (int i = 0; i < B.Count; i++)
@@ -114,7 +130,7 @@ namespace Mamalyga.Game
             }
             Bones[B.Head].localScale = One(_mut[0]); Bones[B.Head].localPosition = BodyData.Rest[B.Head] - BodyData.Rest[B.Chest] + new Vector3(0, _mut[5], 0);
             for (int s = 0; s < 2; s++) { int o = s * B.Side; Bones[B.Hand + o].localScale = One(_mut[1]); Bones[B.Foot + o].localScale = One(_mut[2]); Bones[B.Arm + o].localScale = One(_mut[3]); if (Hands[s].On) Solve(s); }
-            Bones[B.Belly].localScale = One(_mut[4]);
+            Bones[B.Belly].localScale = One(_mut[4]); Face?.Tick(dt);
         }
         static Vector3 One(float s) => new Vector3(s, s, s);
 

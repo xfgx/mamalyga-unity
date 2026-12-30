@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    public enum Clip { Idle, Run, Walk, Leap, Fall, Land, HandsFace, DanceA, DanceB, Hang, PullUp, Climb, Stand, Sit, Fly, Tuck, Stumble, Lie, Cheer, Thrown, Drink, Push, Sad, Sneak }
+    public enum Clip { Idle, Run, Walk, Leap, Fall, Land, HandsFace, DanceA, DanceB, Hang, PullUp, Climb, Stand, Sit, Fly, Tuck, Stumble, Lie, Cheer, Thrown, Drink, Push, Sad, Sneak, Ride, Balance, Kazachok, Floss, Robot, Twist, Bang, Wave, Kick, SitMug, Stir, Fish, Flat, Jump, Salute }
 
     /// <summary>Все движения — функции времени. Дуги и асимметрия заданы вручную, без сторонних клипов.</summary>
     public static class Clips
@@ -61,6 +61,21 @@ namespace Mamalyga.Game
                 case Clip.Thrown: { float f = t * 12; p.Torso(-26, S(f) * 14); p.Neck(-24, 0); p.ArmP(0, 90 + 45 * S(f), 62, 18, 0, 0); p.ArmP(1, 90 - 45 * S(f), 62, 18, 0, 0); p.Leg(0, 40 + 34 * S(f), 40, 20, 22); p.Leg(1, 40 - 34 * S(f), 40, 20, 22); break; }
                 case Clip.Drink: { float k = Mathf.Min(1, t * 4); p.Torso(-14 * k, 0); p.Neck(-34 * k, 0); p.ArmP(0, 6, 34, 72, -30); p.ArmP(1, 104 * k, 14, 88 * k, 10); p.Leg(0, 2, 4, 0, 6); p.Leg(1, 2, 4, 0, 6); break; }
                 case Clip.Push: p.Torso(24, 0); p.ArmP(0, 78, 10, 22); p.ArmP(1, 78, 10, 22); Legs(p, t * 7, 0.8f); break;
+                case Clip.Ride: { float w = S(t * 9); p.Torso(16, 24, w * 2); p.Neck(-12, -20); p.ArmP(0, 62, 6, 34); p.ArmP(1, 62, 6, 34); p.Leg(0, 14, 26 + w * 3, 8, 3); p.Leg(1, -10, 30 - w * 3, 8, 3); p.Hip = new Vector3(0, -0.03f + 0.008f * w, 0); break; }
+                case Clip.Balance: { float f = t * 11; p.Torso(4, S(f * 0.6f) * 8, S(f) * 13); p.Neck(16, S(f * 0.5f) * 14, -S(f) * 10); p.ArmP(0, 6 + 14 * S(f), 92 + 26 * S(f), 10, 0, 0); p.ArmP(1, 6 - 14 * S(f), 92 - 26 * S(f), 10, 0, 0); Legs(p, t * RunRate * 0.7f, 0.55f); break; }
+                case Clip.Jump: { float k = Mathf.Min(1, t * 7); p.Torso(8 * k, 0); p.Neck(-10 * k, 0); p.ArmP(0, 120 * k, 30, 22, 0, 0); p.ArmP(1, 120 * k, 30, 22, 0, 0); p.Leg(0, 58 * k, 88 * k, 12, 8); p.Leg(1, 8 * k, 58 * k, 30, 8); break; }
+                case Clip.Kazachok: { float f = t * Mathf.PI * 2, a = P(S(f)), b = P(-S(f)); p.Hip = new Vector3(0, -0.27f + 0.06f * Mathf.Abs(S(f)), -0.02f); p.Torso(4, S(f) * 8); p.Neck(-6, S(f) * 14); p.ArmP(0, 74, -4, 96, 40); p.ArmP(1, 82, -4, 96, 40); p.Leg(0, 88, 122 - 112 * a, -10 + 24 * a, 12); p.Leg(1, 88, 122 - 112 * b, -10 + 24 * b, 12); break; }
+                case Clip.Floss: { float f = t * Mathf.PI * 2, s = S(f), bk = Mathf.Cos(f * 0.5f) > 0 ? 1 : -1; p.Torso(2, 0, -s * 9); p.Q[B.Hips] = Quaternion.Euler(0, 0, s * 13); p.Neck(0, 0, s * 6); p.ArmP(0, 24 * bk, -s * 42, 4, 0, 60); p.ArmP(1, -24 * bk, s * 42, 4, 0, 60); p.Leg(0, 2, 10 + 10 * s, 0, 8 + s * 5); p.Leg(1, 2, 10 - 10 * s, 0, 8 - s * 5); p.Hip = new Vector3(s * 0.07f, -0.02f, 0); break; }
+                case Clip.Robot: { float f = t * 2; int q = (int)f & 3; float e = Mathf.Min(1, (f - Mathf.Floor(f)) * 6); float a = q == 0 || q == 3 ? 1 : -1, b = q < 2 ? 1 : -1, pa = q == 1 || q == 0 ? 1 : -1; a = Mathf.Lerp(-a, a, q % 2 == 0 ? e : 1); b = Mathf.Lerp(-b, b, q % 2 == 0 ? 1 : e); p.Torso(0, a * 24); p.Neck(0, -a * 38, b * 8); p.ArmP(0, 45 + 45 * a, 14, 90, 0, 0); p.ArmP(1, 45 - 45 * a, 14, 90, 0, 0); p.Leg(0, 6 + 8 * P(pa), 12 + 14 * P(pa), 0, 5); p.Leg(1, 6 + 8 * P(-pa), 12 + 14 * P(-pa), 0, 5); break; }
+                case Clip.Twist: { float f = t * Mathf.PI * 2, s = S(f); p.Hip = new Vector3(0, -0.13f - 0.05f * Mathf.Abs(S(f * 0.5f)), 0); p.Q[B.Hips] = Quaternion.Euler(0, s * 34, 0); p.Torso(10, -s * 46); p.Neck(-6, s * 14); p.ArmP(0, 40 + 34 * s, 22, 88, 0, 60); p.ArmP(1, 40 - 34 * s, 22, 88, 0, 60); p.Leg(0, 42, 70, -10, 14); p.Leg(1, 42, 70, -10, 14); break; }
+                case Clip.Bang: { float f = t * Mathf.PI * 2, u = S(f); p.Torso(22 + 16 * u, 0); p.Neck(20 + 34 * u, 0); p.ArmP(0, 30, 46, 118, 20, 60); p.ArmP(1, 128, 34, 30 + 14 * u, 0, 30); p.Leg(0, 30, 24 + 10 * u, 0, 12); p.Leg(1, -8, 20 + 10 * u, 0, 12); p.Hip = new Vector3(0, -0.05f - 0.03f * u, 0); break; }
+                case Clip.Wave: { float f = t * 11; p.Torso(-2, S(t * 2) * 5, 4); p.Neck(-4, 0, S(t * 4) * 8); p.ArmP(0, 4, 13, 14); p.ArmP(1, 14, 140 + 22 * S(f), 26, 0, 0); p.Leg(0, 1, 4, 0, 4); p.Leg(1, 1, 4, 0, 4); break; }
+                case Clip.Kick: { float k = S(Mathf.Min(Mathf.PI, t * 9)); p.Torso(-12 * k, 0); p.ArmP(0, 40 * k, 50, 20); p.ArmP(1, -50 * k, 40, 20); p.Leg(1, 92 * k, 16 * (1 - k), 20, 3); p.Leg(0, -6 * k, 16, 0, 4); break; }
+                case Clip.SitMug: { p.Hip = new Vector3(0, -0.20f, -0.05f); p.Torso(4 + S(t * 2) * 2, 0); p.Neck(-2, S(t * 1.1f) * 16); p.ArmP(0, 30, 10, 46); p.ArmP(1, 66, 12, 62, 6); p.Leg(0, 84, 84, 0, 9); p.Leg(1, 84, 84, 0, 9); break; }
+                case Clip.Stir: { p.Torso(20, S(t * 5) * 8); p.Neck(14, 0); p.ArmP(0, 62, 8, 34); p.ArmP(1, 62, 8, 34); p.Leg(0, 6, 12, 0, 8); p.Leg(1, 6, 12, 0, 8); break; }
+                case Clip.Fish: { p.Hip = new Vector3(0, -0.20f, -0.05f); p.Torso(10 + S(t * 1.6f) * 2, 0); p.Neck(10, S(t * 0.6f) * 6); p.ArmP(0, 56, 4, 40); p.ArmP(1, 56, 4, 40); p.Leg(0, 84, 84, 0, 9); p.Leg(1, 84, 84, 0, 9); break; }
+                case Clip.Flat: { p.Spin = Quaternion.Euler(88, 0, 0); p.Hip = new Vector3(0, 0, 0.72f); p.ArmP(0, 20, 86 + 6 * S(t * 12), 4, 0, 0); p.ArmP(1, 20, 86 - 6 * S(t * 12), 4, 0, 0); p.Leg(0, 0, 0, 50, 24); p.Leg(1, 0, 0, 50, 24); break; }
+                case Clip.Salute: p.Torso(-4, 0); p.Neck(-4, 0); p.ArmP(0, 2, 8, 4); p.ArmP(1, 70, 62, 128, 30, 0); p.Leg(0, 0, 0, 0, 2); p.Leg(1, 0, 0, 0, 2); break;
                 case Clip.Sad: p.Torso(26, S(t * 1.5f) * 4); p.Neck(30, S(t * 2) * 10); p.ArmP(0, 10, 4, 6); p.ArmP(1, 10, 4, 6); p.Leg(0, 4, 10, 0, 2); p.Leg(1, 4, 10, 0, 2); p.Hip = new Vector3(0, -0.02f, 0); break;
             }
         }

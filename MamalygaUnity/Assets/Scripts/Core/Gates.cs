@@ -9,12 +9,12 @@ namespace Mamalyga.Core
     public enum Mut
     {
         None, Glasses, Buff, Belly, BigHead, BigHands, BigFeet, LongNeck, Giant, Tiny, Crown, Pigeon, Drunk, Lag, Backwards, Jelly,
-        FakeWin, Ad, MoreGates, Ball, Party, Random, Credit
+        FakeWin, Ad, MoreGates, Ball, Party, Random, Credit, Dance, Flock, Ghost, Crew, Moon, Chat, Errors, Flips, Feet
     }
 
     public sealed class GateDef
     {
-        public string Id, Title, Say; public GateOp Op; public float Mag; public Mut Mut; public int MinLevel;
+        public string Id; public Tx Title, Say; public GateOp Op; public float Mag; public Mut Mut; public int MinLevel;
         public bool Good => Op == GateOp.Add || Op == GateOp.Mul;
         public bool Bad => Op == GateOp.Sub || Op == GateOp.Div;
     }
@@ -33,55 +33,68 @@ namespace Mamalyga.Core
 
     public static class GateCatalog
     {
-        static GateDef G(string id, string title, GateOp op, float mag, Mut mut, string say, int min = 1) => new GateDef { Id = id, Title = title, Op = op, Mag = mag, Mut = mut, Say = say, MinLevel = min };
+        static GateDef G(string id, string ru, string en, GateOp op, float mag, Mut mut, string sayRu, string sayEn, int min = 1) => new GateDef { Id = id, Title = new Tx(ru, en), Op = op, Mag = mag, Mut = mut, Say = new Tx(sayRu, sayEn), MinLevel = min };
 
         // Mag: доля от ожидаемой силы для +/−, множитель для ×/÷.
         public static readonly GateDef[] All =
         {
-            G("cool", "Крутизна", GateOp.Add, 1.0f, Mut.Glasses, "крутой. ничего не вижу"),
-            G("power", "Мощнота", GateOp.Mul, 2, Mut.Buff, "вот это руки!"),
-            G("autowin", "Автоматическая победа", GateOp.Mystery, 0.5f, Mut.FakeWin, "всё, я выиграл?"),
-            G("junk", "Х*йня", GateOp.Mystery, 0.9f, Mut.Random, "ну я же говорил"),
-            G("pie", "Бабушкин пирожок", GateOp.Add, 0.8f, Mut.Belly, "бабушка, я больше не могу"),
-            G("confidence", "Уверенность", GateOp.Mul, 2, Mut.Giant, "расступитесь"),
-            G("modesty", "Скромность", GateOp.Div, 2, Mut.Tiny, "я тут с краешку"),
-            G("brain", "Большой мозг", GateOp.Add, 1.1f, Mut.BigHead, "теперь думаю в два раза дольше"),
-            G("hands", "Золотые руки", GateOp.Add, 0.9f, Mut.BigHands, "дай пять. или десять"),
-            G("feet", "Размер 47", GateOp.Add, 0.7f, Mut.BigFeet, "шлёп шлёп шлёп"),
-            G("neck", "Шея", GateOp.Add, 0.6f, Mut.LongNeck, "зачем столько шеи?"),
-            G("crown", "Я царь", GateOp.Mul, 2, Mut.Crown, "кланяйтесь"),
-            G("pigeon", "Голубь", GateOp.Add, 0.5f, Mut.Pigeon, "он теперь главный"),
-            G("monday", "Понедельник", GateOp.Div, 2, Mut.Tiny, "опять?"),
-            G("friday", "Пятница", GateOp.Mul, 2, Mut.Party, "ееее!"),
-            G("salary", "Зарплата", GateOp.Mul, 2, Mut.Party, "и сразу нет"),
-            G("mortgage", "Ипотека", GateOp.Sub, 0.5f, Mut.Tiny, "на тридцать лет"),
-            G("credit", "Кредит", GateOp.Add, 1.8f, Mut.Credit, "вернёшь потом. скоро", 3),
-            G("focus", "Внимательность", GateOp.Add, 0.8f, Mut.Ball, "о, шарик", 2),
-            G("ad", "Реклама", GateOp.Mystery, 1.2f, Mut.Ad, "да где тут крестик", 2),
-            G("more", "Ещё ворота", GateOp.Add, 0.3f, Mut.MoreGates, "и ещё. и ещё"),
-            G("lag", "Лаги", GateOp.Sub, 0.3f, Mut.Lag, "у м-м-меня пинг", 2),
-            G("kvass", "Квас", GateOp.Add, 0.9f, Mut.Drunk, "что-то штормит", 2),
-            G("back", "Задом наперёд", GateOp.Add, 0.9f, Mut.Backwards, "мне так виднее"),
-            G("jelly", "Желе", GateOp.Add, 0.7f, Mut.Jelly, "блю-блю-блю"),
-            G("nothing", "Ничего", GateOp.Add, 0, Mut.None, "ничего. как и обещали"),
-            G("all", "Всё сразу", GateOp.Mul, 2, Mut.Random, "а можно не всё?", 3),
-            G("sock_l", "Левый носок", GateOp.Add, 0.4f, Mut.None, "а где второй?"),
-            G("sock_r", "Правый носок", GateOp.Add, 0.4f, Mut.None, "а где первый?"),
-            G("sleep8", "Сон 8 часов", GateOp.Mul, 3, Mut.Giant, "так не бывает", 2),
-            G("sleep3", "Сон 3 часа", GateOp.Sub, 0.3f, Mut.Drunk, "я в норме. в норме я"),
-            G("gym", "Спортзал", GateOp.Add, 1.0f, Mut.Buff, "жму от груди"),
-            G("gymcard", "Абонемент в спортзал", GateOp.Add, 0, Mut.Belly, "с понедельника точно"),
-            G("diet", "Диета", GateOp.Sub, 0.3f, Mut.Tiny, "лист салата съел"),
-            G("shaurma", "Шаурма", GateOp.Add, 1.0f, Mut.Belly, "без лука? с луком"),
-            G("stuffy", "Душнота", GateOp.Sub, 0.3f, Mut.BigHead, "вообще-то технически…"),
-            G("draft", "Сквозняк", GateOp.Sub, 0.3f, Mut.Jelly, "закройте окно!"),
-            G("charisma", "Харизма", GateOp.Mul, 2, Mut.Glasses, "привет, как дела"),
-            G("zen", "Дзен", GateOp.Mul, 2, Mut.None, "спокойно. спокойно! СПОКОЙНО!"),
-            G("anxiety", "Тревога", GateOp.Sub, 0.4f, Mut.Jelly, "я утюг выключил?"),
-            G("mom", "Мама звонит", GateOp.Add, 0.6f, Mut.None, "да, мам. шапку надел"),
-            G("left", "Налево", GateOp.Add, 0.6f, Mut.None, "ну и что тут"),
-            G("right", "Направо", GateOp.Add, 0.6f, Mut.None, "а налево было лучше"),
-            G("subscribe", "Подписка", GateOp.Sub, 0.25f, Mut.Ad, "спишут сегодня", 4),
+            G("cool", "Крутизна", "Coolness", GateOp.Add, 1.0f, Mut.Glasses, "крутой. ничего не вижу", "so cool. can't see a thing"),
+            G("power", "Мощнота", "Powerness", GateOp.Mul, 2, Mut.Buff, "вот это руки!", "now THESE are arms!"),
+            G("autowin", "Автоматическая победа", "Automatic victory", GateOp.Mystery, 0.5f, Mut.FakeWin, "всё, я выиграл?", "so... did I win?"),
+            G("junk", "Х*йня", "Bullsh*t", GateOp.Mystery, 0.9f, Mut.Random, "ну я же говорил", "told you so"),
+            G("pie", "Бабушкин пирожок", "Grandma's pie", GateOp.Add, 0.8f, Mut.Belly, "бабушка, я больше не могу", "grandma, I'm full, please"),
+            G("confidence", "Уверенность", "Confidence", GateOp.Mul, 2, Mut.Giant, "расступитесь", "make way"),
+            G("modesty", "Скромность", "Modesty", GateOp.Div, 2, Mut.Tiny, "я тут с краешку", "I'll just stand here"),
+            G("brain", "Большой мозг", "Big brain", GateOp.Add, 1.1f, Mut.BigHead, "теперь думаю в два раза дольше", "now I think twice as long"),
+            G("hands", "Золотые руки", "Golden hands", GateOp.Add, 0.9f, Mut.BigHands, "дай пять. или десять", "high five. or high ten"),
+            G("feet", "Размер 47", "Size 47 shoes", GateOp.Add, 0.7f, Mut.BigFeet, "шлёп шлёп шлёп", "flop flop flop"),
+            G("neck", "Шея", "Neck", GateOp.Add, 0.6f, Mut.LongNeck, "зачем столько шеи?", "why so much neck?"),
+            G("crown", "Я царь", "I am the king", GateOp.Mul, 2, Mut.Crown, "кланяйтесь", "bow before me"),
+            G("pigeon", "Голубь", "Pigeon", GateOp.Add, 0.5f, Mut.Pigeon, "он теперь главный", "he's in charge now"),
+            G("monday", "Понедельник", "Monday", GateOp.Div, 2, Mut.Tiny, "опять?", "again?"),
+            G("friday", "Пятница", "Friday", GateOp.Mul, 2, Mut.Party, "ееее!", "woohoo!"),
+            G("salary", "Зарплата", "Payday", GateOp.Mul, 2, Mut.Party, "и сразу нет", "aaand it's gone"),
+            G("mortgage", "Ипотека", "Mortgage", GateOp.Sub, 0.5f, Mut.Tiny, "на тридцать лет", "for thirty years"),
+            G("credit", "Кредит", "Loan", GateOp.Add, 1.8f, Mut.Credit, "вернёшь потом. скоро", "pay later. very soon", 3),
+            G("focus", "Внимательность", "Focus", GateOp.Add, 0.8f, Mut.Ball, "о, шарик", "ooh, a ball", 2),
+            G("ad", "Реклама", "Advertisement", GateOp.Mystery, 1.2f, Mut.Ad, "да где тут крестик", "where is the X button", 2),
+            G("more", "Ещё ворота", "More gates", GateOp.Add, 0.3f, Mut.MoreGates, "и ещё. и ещё", "and more. and more"),
+            G("lag", "Лаги", "Lag", GateOp.Sub, 0.3f, Mut.Lag, "у м-м-меня пинг", "m-m-my ping", 2),
+            G("kvass", "Квас", "Kvass", GateOp.Add, 0.9f, Mut.Drunk, "что-то штормит", "the ground is moving", 2),
+            G("back", "Задом наперёд", "Backwards", GateOp.Add, 0.9f, Mut.Backwards, "мне так виднее", "better view this way"),
+            G("jelly", "Желе", "Jelly", GateOp.Add, 0.7f, Mut.Jelly, "блю-блю-блю", "blub-blub-blub"),
+            G("nothing", "Ничего", "Nothing", GateOp.Add, 0, Mut.None, "ничего. как и обещали", "nothing. as promised"),
+            G("all", "Всё сразу", "Everything at once", GateOp.Mul, 2, Mut.Random, "а можно не всё?", "can I have less?", 3),
+            G("sock_l", "Левый носок", "Left sock", GateOp.Add, 0.4f, Mut.None, "а где второй?", "where's the other one?"),
+            G("sock_r", "Правый носок", "Right sock", GateOp.Add, 0.4f, Mut.None, "а где первый?", "where's the first one?"),
+            G("sleep8", "Сон 8 часов", "8 hours of sleep", GateOp.Mul, 3, Mut.Giant, "так не бывает", "that's not a real thing", 2),
+            G("sleep3", "Сон 3 часа", "3 hours of sleep", GateOp.Sub, 0.3f, Mut.Drunk, "я в норме. в норме я", "I'm fine. fine I am"),
+            G("gym", "Спортзал", "The gym", GateOp.Add, 1.0f, Mut.Buff, "жму от груди", "do you even lift"),
+            G("gymcard", "Абонемент в спортзал", "Gym membership", GateOp.Add, 0, Mut.Belly, "с понедельника точно", "starting Monday, I swear"),
+            G("diet", "Диета", "Diet", GateOp.Sub, 0.3f, Mut.Tiny, "лист салата съел", "had a lettuce leaf"),
+            G("shaurma", "Шаурма", "Shawarma", GateOp.Add, 1.0f, Mut.Belly, "без лука? с луком", "no onions? with onions"),
+            G("stuffy", "Душнота", "Well, actually", GateOp.Sub, 0.3f, Mut.BigHead, "вообще-то технически…", "well, technically..."),
+            G("draft", "Сквозняк", "Cold draft", GateOp.Sub, 0.3f, Mut.Jelly, "закройте окно!", "close the window!"),
+            G("charisma", "Харизма", "Charisma", GateOp.Mul, 2, Mut.Glasses, "привет, как дела", "hey, how you doin'"),
+            G("zen", "Дзен", "Zen", GateOp.Mul, 2, Mut.None, "спокойно. спокойно! СПОКОЙНО!", "calm. calm! CALM!!"),
+            G("anxiety", "Тревога", "Anxiety", GateOp.Sub, 0.4f, Mut.Jelly, "я утюг выключил?", "did I turn off the iron?"),
+            G("mom", "Мама звонит", "Mom is calling", GateOp.Add, 0.6f, Mut.None, "да, мам. шапку надел", "yes mom. wearing a hat"),
+            G("left", "Налево", "Left", GateOp.Add, 0.6f, Mut.None, "ну и что тут", "well, what's here"),
+            G("right", "Направо", "Right", GateOp.Add, 0.6f, Mut.None, "а налево было лучше", "left was better"),
+            G("subscribe", "Подписка", "Subscription", GateOp.Sub, 0.25f, Mut.Ad, "спишут сегодня", "charged today", 4),
+            G("mama", "Мамалыга", "Mamalyga", GateOp.Mul, 2, Mut.Belly, "вкусно. а что это?", "tasty. what is it?"),
+            G("dance", "Танцы", "Dancing", GateOp.Add, 0.7f, Mut.Dance, "тело само. я ни при чём", "it's not me, it's my legs"),
+            G("peace", "Тишина и покой", "Peace and quiet", GateOp.Add, 0.4f, Mut.Flock, "какой ещё покой", "so much for quiet"),
+            G("invisible", "Невидимость", "Invisibility", GateOp.Add, 0.8f, Mut.Ghost, "меня не видно? а кеды?", "can you see me? my shoes?", 2),
+            G("lads", "Пацаны", "The lads", GateOp.Add, 0.8f, Mut.Crew, "пацаны! сюда!", "lads! over here!", 2),
+            G("gravity", "Гравитация выкл", "Gravity: off", GateOp.Add, 0.6f, Mut.Moon, "ой, а как вниз?", "uh, how do I land?", 2),
+            G("fame", "Слава", "Fame", GateOp.Mul, 2, Mut.Chat, "мам, меня трое смотрят", "mom, three people watch me", 2),
+            G("update", "Обновление", "Update", GateOp.Mystery, 0.9f, Mut.Errors, "не выключайте человека", "do not turn off your human", 2),
+            G("parkour", "Паркур", "Parkour", GateOp.Add, 0.9f, Mut.Flips, "зачем? затем", "why? because"),
+            G("donate", "Донат", "Donation", GateOp.Add, 0, Mut.None, "спасибо. вам за это ничего", "thanks. you get nothing"),
+            G("freebie", "Халява", "Free stuff", GateOp.Add, 1.2f, Mut.Party, "а пакет дадут?", "do I get a bag too?"),
+            G("adult", "Взрослая жизнь", "Adulting", GateOp.Div, 2, Mut.Errors, "а можно отписаться?", "how do I unsubscribe?", 3),
+            G("slippers", "Тапки бати", "Dad's slippers", GateOp.Add, 0.7f, Mut.Feet, "батя, верну. потом", "dad, I'll return them. later"),
         };
         static readonly Dictionary<string, GateDef> Map = Build();
         static Dictionary<string, GateDef> Build() { var d = new Dictionary<string, GateDef>(); foreach (var g in All) d.Add(g.Id, g); return d; }
@@ -95,6 +108,8 @@ namespace Mamalyga.Core
             ("left", "right"), ("zen", "anxiety"), ("focus", "back"), ("more", "nothing"), ("neck", "feet"), ("crown", "pigeon"), ("kvass", "pie"),
             ("charisma", "brain"), ("ad", "cool"), ("jelly", "power"), ("lag", "autowin"), ("all", "nothing"), ("subscribe", "ad"), ("pie", "gym"),
             ("junk", "credit"), ("feet", "hands"), ("friday", "sleep3"), ("pigeon", "neck"), ("more", "junk"), ("back", "jelly"),
+            ("mama", "diet"), ("dance", "peace"), ("invisible", "fame"), ("lads", "mom"), ("gravity", "draft"), ("update", "lag"), ("parkour", "gymcard"), ("donate", "freebie"),
+            ("adult", "parkour"), ("slippers", "sock_l"), ("mama", "shaurma"), ("dance", "zen"), ("lads", "invisible"), ("freebie", "autowin"), ("peace", "anxiety"), ("fame", "modesty"),
         };
 
         public static GateOffer Offer(string id, float par, Rng r)
