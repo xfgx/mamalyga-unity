@@ -111,8 +111,8 @@ def spread(a):
     c, w = a[..., :3], (a[..., 3:] > .5).astype(np.float32)
     if len(a) == 1: return c * w
     f = lambda x: (x[::2, ::2] + x[1::2, ::2] + x[::2, 1::2] + x[1::2, 1::2]); s = f(w); low = spread(np.concatenate([f(c * w) / np.maximum(s, 1), np.minimum(s, 1)], -1)); return c * w + (1 - w) * low.repeat(2, 0).repeat(2, 1)
-def bakeskin(cs, size=1024):
-    """Персонаж с процедурными материалами. Крупное — в общую картинку: цвет, рельеф ткани, тень в складках; мелочь GEODETAIL (швы, нитки) — в цвет вершин. Блеск и металл — по вершинам."""
+def bakeskin(cs, size=1024, off=()):
+    """Персонаж с процедурными материалами. Крупное — в общую картинку: цвет, рельеф ткани, тень в складках; мелочь GEODETAIL (швы, нитки) — в цвет вершин. Блеск и металл — по вершинам. off — то, что игра снимает (шапка): тень от него на голову не запекается."""
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.render.bake.margin = 3; vis = [o for o in bpy.data.objects if not o.hide_render and o not in cs]
     for o in vis: o.hide_render = True
     main = [o for o in cs if not o.name.startswith("__GEODETAIL")]; det = [o for o in cs if o not in main]; bpy.ops.object.select_all(action="DESELECT"); mats = {m.name: m for o in cs for m in o.data.materials if m}
@@ -134,12 +134,18 @@ def bakeskin(cs, size=1024):
             else: L.new((mix if kind == "srf" else ao).outputs[0], e.inputs[0])
         im = bpy.data.images.new("__" + kind, size, size, float_buffer=True); im.generated_color = (0, 0, 0, 0); im.colorspace_settings.name = "Non-Color"
         for x in K.values(): x[1].image = im
-        bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in main]; bpy.context.view_layer.objects.active = main[0]; bpy.ops.object.bake(type="EMIT", target="IMAGE_TEXTURES", use_clear=False)
+        sets = [([o for o in cs if o not in off], off), (list(off), ())] if kind == "ao" and off else [(cs, ())]; sc.render.bake.margin = 0 if len(sets) > 1 else 3
+        def bake(l, hide, **k):
+            if not l: return
+            for o in hide: o.hide_render = True
+            bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in l]; bpy.context.view_layer.objects.active = l[0]; bpy.ops.object.bake(type="EMIT", **k)
+            for o in hide: o.hide_render = False
+        for l, h in sets: bake([o for o in l if o in main], h, target="IMAGE_TEXTURES", use_clear=False)
         a = np.zeros(size * size * 4, np.float32); im.pixels.foreach_get(a); out = [spread(a.reshape(size, size, 4))]
         for o in det:
             c = o.data.color_attributes.new("__" + kind, "FLOAT_COLOR", "CORNER"); o.data.color_attributes.active_color = c
         if det:
-            bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in det]; bpy.context.view_layer.objects.active = det[0]; bpy.ops.object.bake(type="EMIT", target="VERTEX_COLORS")
+            for l, h in sets: bake([o for o in l if o in det], h, target="VERTEX_COLORS")
             for o in det: c = o.data.color_attributes["__" + kind]; q = np.zeros(len(c.data) * 4, np.float32); c.data.foreach_get("color", q); out.append(q.reshape(-1, 4)[:, :3])
         return out
     col, srf, ao = run("col"), run("srf"), run("ao"); done = [srgb(c) * (1 - .62 * (1 - np.clip(a[..., :1], 0, 1))) * np.clip(1 + 1.15 * (s[..., :1] * 2 - 1), .72, 1.25) for c, s, a in zip(col, srf, ao)]; a = np.ones((size, size, 4), np.float32); a[..., :3] = np.clip(done[0], 0, 1); a[int(size * .99):, :, :3] = 1
@@ -160,7 +166,7 @@ def emblem(m, rig, f, spots):
         t = N.new("ShaderNodeTexImage"); t.image = im; t.extension = "CLIP"; L.new(c.outputs[0], t.inputs["Vector"]); side = N.new("ShaderNodeMath"); side.operation = "GREATER_THAN" if back else "LESS_THAN"; side.inputs[1].default_value = .1 if back else -.1; L.new(sn.outputs[1], side.inputs[0]); k = N.new("ShaderNodeMath"); k.operation = "MULTIPLY"; L.new(t.outputs["Alpha"], k.inputs[0]); L.new(side.outputs[0], k.inputs[1])
         mix = N.new("ShaderNodeMixRGB"); L.new(k.outputs[0], mix.inputs[0]); L.new(base_.links[0].from_socket, mix.inputs[1]) if base_.is_linked else setattr(mix.inputs[1], "default_value", base_.default_value); L.new(t.outputs["Color"], mix.inputs[2]); L.new(mix.outputs[0], base_)
 def skinpieces(id, parts, weights):
-    im, R = bakeskin([o for l in parts.values() for o, _ in l]); d, _ = picture(id, im, 1024, False); out, total = {}, 0
+    im, R = bakeskin([o for l in parts.values() for o, _ in l], off=[o for o, _ in parts.get("hat", ())]); d, _ = picture(id, im, 1024, False); out, total = {}, 0
     for part, l in parts.items():
         G = []
         for o, M in l:
@@ -363,7 +369,7 @@ def cast(f):
         if not (FORCE or new or fresh or len(cs) != len(B)): [bpy.data.objects.remove(c, do_unlink=True) for c in cs]; continue
         W = rig.matrix_world.inverted(); head = np.array(rig.data.bones["Head"].head_local) @ C; ref = np.array(base["rest"]); err = max(np.linalg.norm(np.array(rig.data.bones[b].head_local) @ C - ref[i]) for i, b in enumerate(BONES) if b in rig.data.bones)
         if err > .004: note(f"{id}: суставы сдвинуты на {err * 100:.1f} см — игра считает по прежним")
-        hats = [c for c in cs if re.search(r"_hat(__Head)?$", plain(c["src"]), re.I)]; parts = {"skin": [(c, W) for c in cs if c not in hats]}
+        hats = [c for c in cs if re.search(r"_hat(__Head)?$|_(flaps|furhat|drip|ladle|lamp|silk|sprout|steam|wire|marks)__Head$|^mamalyga_cream__Head$", plain(c["src"]), re.I)]; parts = {"skin": [(c, W) for c in cs if c not in hats]}
         if hats: parts["hat"] = [(c, Matrix.Translation(Vector((C @ -ref[3])[:])) @ W) for c in hats]
         def weights(o):
             g = {v.index: BONES.index(plain(v.name)) for v in o.vertex_groups if plain(v.name) in BONES}; m = re.search(r"__(\w+)$", plain(o["src"])); lone = BONES.index(m[1]) if m and m[1] in BONES else 2; w = np.zeros((len(o.data.vertices), 8), np.uint8); lost = 0
