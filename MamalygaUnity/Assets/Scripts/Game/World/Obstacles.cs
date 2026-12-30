@@ -80,7 +80,7 @@ namespace Mamalyga.Game
         }
         protected override void Run(float dt)
         {
-            if (_done) { _t += dt; for (int k = 0; k < 3; k++) if (k != _pick) _d[k].localScale = new Vector3(1, Mathf.Max(0.02f, 1 - Ease.InOut(_t * 2.5f)), 1); return; } if (G.Z < I.Z - 0.2f || !G.OnRoad || G.Z > I.Z + 6) return; _done = true; _pick = Mathf.Clamp((int)((G.X + Track.W) / DW), 0, 2); _d[_pick].gameObject.SetActive(false); Fx.Shards(T.position + _d[_pick].localPosition + Vector3.up * 1.5f, 2, 2.4f, Palette.Hex(0xFFE14A), 24); int pw = G.St.AddPower(0.2f, 2); Fx.Text(G.Hero.HeadPos + Vector3.up, Loc.T("ВЕРНО! ", "RIGHT! ") + "+" + pw, Color.white, 1, 1); Fx.Confetti(G.Hero.HeadPos, 34, 7); Sfx.Play("win", 0.55f, 1.15f); G.Hud.Say("quiz_ok", 2); G.Hero.Punch(4); G.Hero.Feel(Mood.Happy); Haptics.Medium(); G.App.Give(Feat.Quiz);
+            if (_done) { _t += dt; if (_t < 0.5f) T.localScale = new Vector3(1, Mathf.Max(0.02f, 1 - Ease.InOut(Mathf.Min(1, _t * 3.5f))), 1); return; } /* складывается, чтобы вывеска не ехала по субтитрам */ if (G.Z < I.Z - 0.2f || !G.OnRoad || G.Z > I.Z + 6) return; _done = true; _pick = Mathf.Clamp((int)((G.X + Track.W) / DW), 0, 2); _d[_pick].gameObject.SetActive(false); Fx.Shards(T.position + _d[_pick].localPosition + Vector3.up * 1.5f, 2, 2.4f, Palette.Hex(0xFFE14A), 24); int pw = G.St.AddPower(0.2f, 2); Fx.Text(G.Hero.HeadPos + Vector3.up, Loc.T("ВЕРНО! ", "RIGHT! ") + "+" + pw, Color.white, 1, 1); Fx.Confetti(G.Hero.HeadPos, 34, 7); Sfx.Play("win", 0.55f, 1.15f); G.Hud.Say("quiz_ok", 2); G.Hero.Punch(4); G.Hero.Feel(Mood.Happy); Haptics.Medium(); G.App.Give(Feat.Quiz);
         }
     }
 
