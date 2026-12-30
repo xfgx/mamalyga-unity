@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static Mamalyga.Game.Bits;
 
@@ -27,7 +28,14 @@ namespace Mamalyga.Game
         {
             float x = s * Track.W; m.Mat(Tx.Planks, -1, 0.8f, true); int n = Mathf.Max(4, Mathf.RoundToInt(len / 0.5f)); for (int i = 0; i < n; i++) m.Box(new Vector3(x + s * 0.62f, -0.04f, z + (i + 0.5f) * len / n), new Vector3(1.5f, 0.09f, len / n - 0.035f), 0.012f, Q(0xC08C55, 0.88f + 0.22f * H(i, z)), 1); m.Mat(Tx.Wood, -1, 1, true); for (int i = 0; i <= 3; i++) { float q = z + len * i / 3; m.Box(new Vector3(x + s * 1.22f, -0.22f, q), new Vector3(0.16f, 0.30f, 0.16f), 0.01f, Q(0x7E5630), 1); m.Cyl(new Vector3(x + s * 1.2f, -0.2f, q), new Vector3(x + s * 0.05f, -1.3f, q), 0.06f, 0.06f, 0.01f, Q(0x7E5630), 6); } m.Mat(Tx.None);
             for (int i = 0; i < 2; i++) { Bollard(m, new Vector3(x + s * 0.12f, 0, z + (i == 0 ? -0.05f : len + 0.05f)), 0.95f); Bollard(m, new Vector3(x + s * 1.28f, 0, z + (i == 0 ? 0.05f : len - 0.05f)), 0.75f); }
-            m.Mat(Tx.Paint); var p = new Vector3(x + s * 0.55f, 0, z - 7.5f); for (int q = -1; q <= 1; q += 2) m.Cyl(p + new Vector3(q * 0.42f, -1.6f, 0.06f), p + new Vector3(q * 0.42f, 3.1f, 0.06f), 0.05f, 0.05f, 0.01f, Q(0x9AA3AD), 8); m.Box(p + new Vector3(0, 2.45f, 0), new Vector3(1.36f, 1.50f, 0.07f), 0.03f, C(0xF4F7FA), 1); m.Box(p + new Vector3(0, 2.45f, -0.012f), new Vector3(1.26f, 1.40f, 0.07f), 0.03f, Blue, 1); m.Mat(Tx.None); board = p + new Vector3(0, 2.45f, -0.06f);
+            m.Mat(Tx.Paint); var p = new Vector3(x + s * 0.62f, 0, z - 3.2f); m.Cyl(p + new Vector3(0, -1.6f, 0.06f), p + new Vector3(0, 2.75f, 0.06f), 0.045f, 0.045f, 0.01f, Q(0x3E464F), 8); m.Box(p + new Vector3(0, 2.05f, 0), new Vector3(1.16f, 1.16f, 0.07f), 0.05f, Q(0x3E464F), 1); m.Box(p + new Vector3(0, 2.05f, -0.012f), new Vector3(1.08f, 1.08f, 0.07f), 0.04f, Blue, 1); m.Mat(Tx.None); board = p + new Vector3(0, 2.05f, -0.06f); // вывеска у съезда
+        }
+        /// <summary>Гирлянда на столбиках: с дороги вниз и вдоль дорожки до самой двери. Лампы — двумя сетками, чтобы перемигивались через одну.</summary>
+        public void Festoon(MeshB m, MeshB even, MeshB odd, float z, float len, int s)
+        {
+            float x = s * Track.W; var top = new List<Vector3> { new Vector3(x + s * 1.28f, 2.5f, z + 0.1f), new Vector3(x + s * 1.28f, 2.5f, z + len * 0.5f), new Vector3(x + s * 1.28f, 2.5f, z + len - 0.1f) }; float gx = O.x - s * 3.75f, z1 = O.z - 1.2f; for (float q = z + len + 6.5f; q < z1 - 3; q += 6.5f) top.Add(new Vector3(gx, O.y + 3.5f, q)); top.Add(new Vector3(gx, O.y + 3.7f, z1));
+            m.Mat(Tx.Paint); for (int i = 0; i < top.Count; i++) { var t = top[i]; float foot = i < 3 ? -0.25f : O.y; m.Cyl(new Vector3(t.x, foot, t.z), t, 0.045f, 0.035f, 0.01f, Q(0x3E464F), 7); m.Ball(t, 0.06f, Q(0x3E464F), 6); } m.Mat(Tx.None); int k = 0; var c = new[] { C(0xFFD98A), C(0xFFE9BE), C(0xFFC766) };
+            for (int i = 0; i + 1 < top.Count; i++) { Vector3 a = top[i], b = top[i + 1], was = a; float d = (b - a).magnitude; int n = Mathf.Max(4, Mathf.RoundToInt(d / 0.72f)); for (int j = 1; j <= n; j++) { float f = j / (float)n; var q = Vector3.Lerp(a, b, f) - Vu * (0.085f * d * 4 * f * (1 - f)); m.Cyl(was, q, 0.012f, 0.012f, 0.001f, Q(0x2B2F37), 4); if (j < n) { var l = k++ % 2 == 0 ? even : odd; m.Cyl(q, q - Vu * 0.07f, 0.025f, 0.03f, 0.004f, Q(0x2B2F37), 5); m.Ball(q - Vu * 0.12f, 0.05f, C(0xE8D8B4), 6); l.Glow = 1; l.Ball(q - Vu * 0.12f, 0.066f, c[k % 3], 7); } was = q; } }
         }
 
         // ================================================================= ПВЗ

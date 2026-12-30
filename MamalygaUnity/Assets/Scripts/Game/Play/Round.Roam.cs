@@ -7,7 +7,8 @@ namespace Mamalyga.Game
     /// <summary>Двор: свободная прогулка джойстиком под пальцем в пределах места, вход в подработки. Вышел за край — экран гаснет, и герой уже снова бежит по дороге; туда же возвращают кнопка, батут и конец подработки.</summary>
     public sealed partial class Round
     {
-        Vector2 _joy, _vel; float _roamT; Gig _auto; bool _roamSaid; public const float WalkSpeed = 7.6f;
+        Vector2 _joy, _vel; float _roamT; Gig _auto; bool _roamSaid, _snap, _toGig; /// <summary>Идёт сцена: широкие поля кадра.</summary>
+        public bool Cine => State == Mode.Gig || State == Mode.Leap && _toGig; public const float WalkSpeed = 7.6f;
 
         // ================================================================= границы двора: где заканчивается место, темнеет, дальше — снова дорога
         float _x0, _x1, _z0, _z1; bool _near; public Rect Zone => new Rect(_x0, _z0, _x1 - _x0, _z1 - _z0);
@@ -26,7 +27,8 @@ namespace Mamalyga.Game
             while (t < 1)
             {
                 t = Mathf.Min(1, t + Clock.Dt / dur); var p = Vector3.Lerp(a, b, t); p.y = Mathf.Lerp(a.y, b.y, t) + 4 * 2.3f * t * (1 - t); X = p.x; Y = p.y; Z = p.z; if (t > 0.72f) Hero.Play(Clip.Fall, 0.15f); Hero.tr.SetPositionAndRotation(p, Quaternion.Euler(0, Mathf.Lerp(side * 40, 0, t), 0));
-                C.Set(new Vector3(Mathf.Lerp(X, a.x, 0.45f), Mathf.Max(p.y + 5.2f, 3.6f), Z - 7.6f), p + new Vector3(side * 0.4f, -0.6f, 4.5f), 56, 6); yield return null;
+                CoinsTick(Clock.Dt); if (gig != null && t > 0.36f) { bool first = !_toGig; _toGig = true; C.Set(b + new Vector3(side * 1.4f, 0.95f, 4.6f - 0.8f * t), Vector3.Lerp(p, b, 0.22f) + new Vector3(0, 0.95f, 0), 60, 12); if (first) C.Snap(); } // снизу, со двора: герой летит прямо на камеру
+                else C.Set(new Vector3(Mathf.Lerp(X, a.x, 0.45f), Mathf.Max(p.y + 5.2f, 3.6f), Z - 7.6f), p + new Vector3(side * 0.4f, -0.6f, 4.5f), 56, 6); yield return null;
             }
             yield return Drop(b, gig);
         }
@@ -37,20 +39,20 @@ namespace Mamalyga.Game
         }
         IEnumerator Drop(Vector3 b, Gig gig)
         {
-            X = b.x; Y = b.y; Z = b.z; Hero.Play(Clip.Land, 0.04f); Hero.Punch(6); Fx.Dust(b, 14, 5); Sfx.Play("thud"); C.Shake(0.8f); Haptics.Heavy(); yield return 0.2f; ToRoam(gig);
+            X = b.x; Y = b.y; Z = b.z; Hero.Play(Clip.Land, 0.04f); Hero.Punch(6); Fx.Dust(b, 14, 5); Sfx.Play("thud"); C.Shake(gig != null ? 0.38f : 0.8f); Haptics.Heavy(); yield return 0.2f; ToRoam(gig);
         }
-        void ToRoam(Gig auto) { State = Mode.Roam; _roamT = 0; _auto = auto; _vel = Vector2.zero; Vy = 0; _ground = true; _air2 = false; _joy = Touch1.Pos; Speed = 0; Hero.FlipX = 0; if (auto == null && !_roamSaid) { _roamSaid = true; Hud.Say("roam", 2); } Hud.Gest(Gesture.Stick, 12); }
+        void ToRoam(Gig auto) { State = Mode.Roam; _toGig = false; _snap = true; _roamT = 0; _auto = auto; _vel = Vector2.zero; Vy = 0; _ground = true; _air2 = false; _joy = Touch1.Pos; Speed = 0; Hero.FlipX = 0; if (auto == null && !_roamSaid) { _roamSaid = true; Hud.Say("roam", 2); } Hud.Gest(Gesture.Stick, 12); }
 
         void Roam(float dt)
         {
             if (dt <= 0) return; _roamT += dt; float rad = Screen.width * 0.14f; if (Touch1.Down) { _joy = Touch1.Pos; } var v = Vector2.zero; if (Touch1.Held && !Phoning) { var d = Touch1.Pos - _joy; if (d.magnitude > rad) { _joy = Touch1.Pos - d.normalized * rad; d = d.normalized * rad; } v = d / rad; if (v.magnitude < 0.16f) v = Vector2.zero; else App.Learn(12, dt * 0.7f); }
-            Hud.Joy(Touch1.Held && v != Vector2.zero, _joy, Touch1.Pos); if (Touch1.Tap && Touch1.HeldTime < 0.22f && _roamT > 0.3f && !Phoning) Jump(); if (_auto != null) { if (v != Vector2.zero) _auto = null; else if (_roamT > 0.75f && !Touch1.Held) { Enter(_auto); return; } }
+            Hud.Joy(Touch1.Held && v != Vector2.zero, _joy, Touch1.Pos); if (Touch1.Tap && Touch1.HeldTime < 0.22f && _roamT > 0.3f && !Phoning) Jump(); if (_auto != null) { if (v != Vector2.zero) _auto = null; else if (_roamT > 0.5f && !Touch1.Held) { Enter(_auto); return; } }
             _vel = Vector2.Lerp(_vel, v * WalkSpeed, Ease.K(12, dt)); X += _vel.x * dt; Z += _vel.y * dt; Track.Push(ref X, ref Z, 0.42f); Speed = _vel.magnitude; { float d = Edge(); if (d <= 0) { ToRoad(); return; } App.Fade = 0.62f * Mathf.Pow(Mathf.Clamp01(1 - d / 3.2f), 1.4f); if (d < 2.4f && !_near) { _near = true; Hud.Say("bounds", 3); } else if (d > 5) _near = false; }
             if (_ground) Y = Track.GY; else { _airT += dt; Vy -= Gravity * dt; Y += Vy * dt; if (_flip > 0) { _flip = Mathf.Max(0, _flip - _flipV * dt); Hero.FlipX = _flipAll - _flip; } if (Y <= Track.GY) { Y = Track.GY; Vy = 0; _ground = true; _airT = 0; _flip = 0; Hero.FlipX = 0; Hero.Punch(3); Fx.Dust(new Vector3(X, Y, Z), 5, 2); } }
             if (Speed > 0.4f) _yaw = Mathf.LerpAngle(_yaw, Mathf.Atan2(_vel.x, _vel.y) * Mathf.Rad2Deg, Ease.K(13, dt)); else if (_roamT > 2.5f && !Touch1.Held) _yaw = Mathf.LerpAngle(_yaw, 180, Ease.K(2, dt)); Hero.Wobble = Vector2.Lerp(Hero.Wobble, Vector2.zero, Ease.K(8, dt)); Hero.SpinY = 0;
             if (!_ground) { if (_flip > 0) Hero.Play(Clip.Tuck, 0.08f); else if (Hero.Current != Clip.Jump) Hero.Play(Clip.Fall, 0.15f); } else if (Speed > 4.2f) Hero.Play(Clip.Run, 0.12f, Speed / 9f); else if (Speed > 0.5f) Hero.Play(Clip.Walk, 0.15f, Speed / 2.6f); else Hero.Play(Clip.Idle, 0.2f);
             CoinsTick(dt); foreach (var g in Gigs) if (!g.Played && g.At(X, Z) && _ground) { Enter(g); return; } if (_roamT > 14 && _seen.Add("back" + St.Roams)) Hud.Say("roam_back", 1);
-            bool high = false; var cp = new Vector3(X * 0.97f, Track.GY + 6.2f, Z - 7.6f); foreach (var s in Track.Solids) if (s.D > 1.5f && Mathf.Abs(cp.x - s.X) < s.W + 0.8f && cp.z < s.Z + s.D + 0.8f && Z > s.Z - s.D) { high = true; break; } if (high) cp = new Vector3(X, Track.GY + 13.5f, Z - 4.6f); C.Set(cp, new Vector3(X, Track.GY + 0.9f, Z + (high ? 0.8f : 2.4f)), 56, 5);
+            bool high = false; var cp = new Vector3(X * 0.97f, Track.GY + 6.2f, Z - 7.6f); foreach (var s in Track.Solids) if (s.D > 1.5f && Mathf.Abs(cp.x - s.X) < s.W + 0.8f && cp.z < s.Z + s.D + 0.8f && Z > s.Z - s.D) { high = true; break; } if (high) cp = new Vector3(X, Track.GY + 13.5f, Z - 4.6f); C.Set(cp, new Vector3(X, Track.GY + 0.9f, Z + (high ? 0.8f : 2.4f)), 56, 5); if (_snap) { _snap = false; C.Snap(); }
         }
         /// <summary>Уткнулся в корову — чуть отскочил.</summary>
         public void PushBack(float dx, float dz) { var d = new Vector2(dx, dz); if (d.sqrMagnitude < 0.01f) d = Vector2.up; _vel = -d.normalized * 6; Hero.Punch(2); }

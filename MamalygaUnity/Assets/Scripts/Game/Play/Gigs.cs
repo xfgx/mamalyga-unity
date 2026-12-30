@@ -16,7 +16,8 @@ namespace Mamalyga.Game
         /// <summary>Где герой оказывается после, и у какой точки начинается.</summary>
         public virtual Vector3 Out => W(0, 0, -3.4f); public virtual bool At(float x, float z) => Mathf.Abs(x - O.x) < 2.0f && z > O.z - 2.2f && z < O.z + 1.2f;
         protected void Solid(float x, float z, float w, float d) => G.Track.Solids.Add(new Track.Solid { X = O.x + x, Z = O.z + z, W = w, D = d });
-        protected abstract string Sign { get; } protected virtual float SignY => 7.6f; public abstract IEnumerator Play();
+        protected abstract string Sign { get; } /// <summary>Титр: название места и строчка под ним.</summary>
+        protected abstract string Name { get; } protected abstract string About { get; } protected virtual float SignY => 7.6f; public abstract IEnumerator Play();
 
         protected Gig(Round g, LevelItem e, bool beside = false)
         {
@@ -24,14 +25,14 @@ namespace Mamalyga.Game
             if (beside) { g.Track.Lane(m, O.x - 3.4f, O.x + 3.4f, O.y + 0.045f, O.z - 6, O.z + 1); g.Track.Lane(m, O.x - e.Side * 5.6f - 2.2f, O.x - e.Side * 5.6f + 2.2f, O.y + 0.043f, O.z - 5, O.z - 3); }
             else
             {
-                P.Street(m, e.Z - 4, O.z, e.Side); var r = new MeshB(); P.Turnoff(r, e.Z, e.Len, e.Side, out var board); Kit.Obj("turnoff", Root, r.ToMesh("turnoff"), Kit.Clay); // указатель у дороги и такая же разметка на полосе — как на настоящих съездах
-                new Label(Root, Sign, board + new Vector3(0, 0.14f, 0), 0.92f, Color.white, Palette.Hex(0x2466D8), 0.02f, false, 1); new Label(Root, Loc.T("50 м", "50 m"), board + new Vector3(0, -0.50f, 0), 0.26f, Color.white, Palette.Hex(0x2466D8), 0.02f, false, 1);
-                var pa = new Label(Root, Sign, new Vector3(e.Side * 2.35f, 0.03f, e.Z - 2.6f), 1.5f, new Color(1, 1, 1, 0.82f), new Color(1, 1, 1, 0), 0.0f, false, 0); pa.tr.localRotation = Quaternion.Euler(90, 0, 0); pa.tr.localScale = new Vector3(1, 1.5f, 1);
+                P.Street(m, e.Z - 4, O.z, e.Side); var r = new MeshB(); P.Turnoff(r, e.Z, e.Len, e.Side, out var board); Kit.Obj("turnoff", Root, r.ToMesh("turnoff"), Kit.Clay); 
+                new Label(Root, Sign, board + new Vector3(0, 0.12f, 0), 0.62f, Color.white, Palette.Hex(0x2466D8), 0.02f, false, 1); new Label(Root, Name, board + new Vector3(0, -0.36f, 0), 0.21f, Color.white, Palette.Hex(0x2466D8), 0.02f, false, 1, -0.98f);
+                var w = new MeshB(); MeshB l0 = new MeshB(), l1 = new MeshB(); P.Festoon(w, l0, l1, e.Z, e.Len, e.Side); Kit.Obj("festoon", Root, w.ToMesh("festoon"), Kit.Clay); _lamps = new[] { Kit.Obj("lamps", Root, l0.ToMesh("lamps0"), Kit.Clay, Vector3.zero, false), Kit.Obj("lamps", Root, l1.ToMesh("lamps1"), Kit.Clay, Vector3.zero, false) }; // к месту ведут огни и дорожка мамалыги, а не стрелки
             }
             Kit.Obj("street", Root, m.ToMesh("street"), Kit.ClaySee);
         }
         public virtual IEnumerator Leave() { Playing = false; yield break; } public void Close() { Playing = false; H.Release(); H.Look = H.LookTilt = 0; Root.gameObject.SetActive(false); } public virtual void Invite() { }
-        public virtual bool Near => O.z - G.Z < 78 && O.z - G.Z > -26; bool _on = true; public virtual void Tick() { bool nr = Near; if (nr != _on) { _on = nr; Root.gameObject.SetActive(nr); } if (!nr) return; }
+        public virtual bool Near => O.z - G.Z < 78 && O.z - G.Z > -26; bool _on = true; readonly GameObject[] _lamps; public virtual void Tick() { bool nr = Near; if (nr != _on) { _on = nr; Root.gameObject.SetActive(nr); } if (!nr) return; if (_lamps != null) { int k = (int)(Clock.Now * 1.6f) % 2; _lamps[0].SetActive(k == 0); _lamps[1].SetActive(k == 1); } }
 
         protected Vector3 W(float x, float y, float z) => O + new Vector3(x, y, z);
         /// <summary>Герой бежит или идёт в точку (в координатах здания).</summary>
@@ -39,13 +40,27 @@ namespace Mamalyga.Game
         protected static IEnumerator Walk(Body b, Vector3 to, float speed, Clip clip) { b.Play(clip, 0.12f, clip == Clip.Walk ? speed / 2.6f : 1); while (true) { var d = to - b.tr.position; d.y = 0; float step = speed * Clock.Dt; if (d.magnitude <= step + 0.02f) { b.tr.position = to; break; } b.tr.position += d.normalized * step; Turn(b, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 14); yield return null; } }
         protected static void Turn(Body b, float yaw, float rate) => b.tr.rotation = Quaternion.Slerp(b.tr.rotation, Quaternion.Euler(0, yaw, 0), Ease.K(rate, Clock.Dt));
         protected static IEnumerator Face(Body b, float yaw, float dur = 0.18f) { float t = 0; while (t < dur) { t += Clock.Dt; Turn(b, yaw, 20); yield return null; } b.tr.rotation = Quaternion.Euler(0, yaw, 0); }
+        /// <summary>Приход на место, снятый как в кино: титр, проезд сбоку на уровне пояса мимо столбиков, склейка — и дом встаёт над героем. Пришёл пешком, до двери пара шагов — просто мягкий наезд.</summary>
+        protected IEnumerator Arrive(float x, float z, float speed = 7.8f, float height = 2.6f)
+        {
+            G.Hud.Place(Name, About); float sd = E.Side, far = O.z + z - H.tr.position.z, t = 0; bool cut = false, deep = far > 8; H.Play(Clip.Run, 0.1f); var seq = new Seq(); seq.Start(Go(x, z, speed)); if (!deep) C.Shot(W(sd * 1.6f, 2.2f, -9.2f), W(0, height * 0.72f, -0.5f), W(sd * 0.5f, 2.7f, -8.4f), W(0, height * 0.66f, -0.5f), 54, 50, 1.4f, false, 5);
+            while (true)
+            {
+                seq.Tick(); if (!seq.Busy) break; t += Clock.Dt; var p = H.tr.position; if (deep)
+                {
+                    float left = O.z + z - p.z; if (left > far * 0.52f) { C.Set(p + new Vector3(-sd * 2.9f, 1.15f, 1.9f - 1.1f * t), p + new Vector3(0, 0.98f, 0.5f), 50, 12); if (t <= Clock.Dt * 1.5f) C.Snap(); }
+                    else { float k = Ease.InOut(1 - left / (far * 0.52f)); C.Set(p + new Vector3(sd * Mathf.Lerp(0.62f, 0.35f, k), Mathf.Lerp(0.75f, 1.9f, k), -Mathf.Lerp(3.4f, 4.6f, k)), new Vector3(O.x, O.y + Mathf.Lerp(height, height * 0.8f, k), O.z + 1), 62, 12); if (!cut) { cut = true; C.Snap(); Sfx.Play("whoosh", 0.35f, 0.7f); } }
+                }
+                yield return null;
+            }
+        }
         protected static IEnumerator Later(float t, IEnumerator e) { yield return t; yield return e; }
     }
 
     // ===================================================================== ПВЗ
     public sealed class PvzGig : Gig
     {
-        protected override string Sign => "📦"; readonly PvzShift _shift; readonly GameObject _cut; readonly Transform _front, _dl, _dr, _laser; readonly GameObject _scanner; readonly Body[] _cust; readonly GameObject[] _phone; readonly Transform[] _boxes = new Transform[3]; readonly Label[] _boxNum = new Label[3]; float _door; readonly GameObject _apron;
+        protected override string Sign => "📦"; protected override string Name => Loc.T("ПВЗ", "PICKUP"); protected override string About => Loc.T("смена 24/8. очередь уже есть", "24/8 shift. there's a queue already"); readonly PvzShift _shift; readonly GameObject _cut; readonly Transform _front, _dl, _dr, _laser; readonly GameObject _scanner; readonly Body[] _cust; readonly GameObject[] _phone; readonly Transform[] _boxes = new Transform[3]; readonly Label[] _boxNum = new Label[3]; float _door; readonly GameObject _apron;
         static readonly Color Blue = Palette.Hex(0x2F7BF2); public int Step; public float LaserOffset; public Vector3 BoxPos(int i) => _boxes[i].position; public PvzOrder Order => _shift.Current;
 
         public PvzGig(Round g, LevelItem e) : base(g, e)
@@ -73,15 +88,14 @@ namespace Mamalyga.Game
         }
         void View(int v)
         {
-            if (v == 0) C.Set(W(0, 2.75f, -4.2f), W(0.02f, 1.32f, 4.5f), 54, 4.5f); // общий план: стеллаж, стойка, клиент
-            else if (v == 1) C.Set(W(0.12f, 1.95f, -0.5f), W(0.10f, 1.72f, 5), 52, 6); // код
-            else C.Set(W(-1.25f, 1.72f, 1.55f), W(-1.58f, 1.48f, 6), 54, 6); // полка
+            if (v == 0) C.Shot(W(-0.35f, 2.80f, -4.5f), W(0.02f, 1.32f, 4.5f), W(0.30f, 2.55f, -3.9f), W(0.02f, 1.34f, 4.5f), 54, 52, 6, false, 4.5f); // общий план: стеллаж, стойка, клиент
+            else if (v == 1) C.Shot(W(-0.10f, 1.92f, -0.8f), W(0.10f, 1.72f, 5), W(0.22f, 1.97f, -0.2f), W(0.10f, 1.73f, 5), 53, 50, 5, false, 6); // код
+            else C.Shot(W(-1.12f, 1.76f, 1.45f), W(-1.58f, 1.48f, 6), W(-1.36f, 1.68f, 1.75f), W(-1.60f, 1.48f, 6), 54, 53, 5, false, 6); // полка
         }
 
         public override IEnumerator Play()
         {
-            Playing = true; foreach (var c in _cust) c.go.SetActive(true); H.Play(Clip.Run, 0.1f); var run = Go(0, -0.6f, 9.5f); bool more = true; var seq = new Seq(); seq.Start(run); bool ding = false;
-            while (more) { seq.Tick(); more = seq.Busy; var p = H.tr.position; C.Set(p + new Vector3(0, 3.2f, -6.2f), new Vector3(O.x, O.y + 2.1f, p.z + 4), 58, 5); if (!ding && O.z - p.z < 7) { ding = true; Sfx.Play("notif", 0.6f); } yield return null; }
+            Playing = true; foreach (var c in _cust) c.go.SetActive(true); var seq = new Seq(); yield return Arrive(0, -0.6f, 8.2f, 3.0f); Sfx.Play("notif", 0.6f);
             G.Hud.Say("pvz_in", 3); G.App.Give(Feat.Pvz); _apron.SetActive(true); View(0); seq.Start(Go(-0.35f, 3.9f, 6)); float t = 0; while (seq.Busy) { seq.Tick(); t += Clock.Dt; if (t > 0.28f && !_inside) { _inside = true; _cut.SetActive(true); foreach (Transform c in _front) { var r = c.GetComponent<MeshRenderer>(); if (r && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; else c.gameObject.SetActive(false); } } yield return null; }
             yield return Go(0.62f, 4.95f, 5); seq.Start(Enter(0)); yield return Face(H, 180, 0.16f); H.Play(Clip.Stand, 0.12f);
             // взял сканер
@@ -91,7 +105,7 @@ namespace Mamalyga.Game
                 while (seq.Busy) { seq.Tick(); HoldScanner(0); yield return null; } var o = _shift.Current; var c = _cust[i]; G.Hud.Say(o.Hello, 2);
                 yield return Scan(i, o, c); yield return Pick(i, o, c, seq);
             }
-            _held = false; H.Release(); _scanner.transform.position = W(0.62f, 1.28f, 3.85f); H.Play(Clip.Cheer, 0.15f); int pw = G.St.AddPower(0.22f * _shift.Orders.Count, 4); Fx.Text(H.HeadPos + new Vector3(0, 0.45f, -0.5f), "+" + pw + " 💪", Ui.Gold, 0.9f, 1.3f); Fx.Confetti(H.HeadPos, 50, 6, 1); Sfx.Play("win", 0.7f); Haptics.Medium(); H.Feel(Mood.Happy, 2); yield return 1.0f;
+            _held = false; H.Release(); _scanner.transform.position = W(0.62f, 1.28f, 3.85f); H.Play(Clip.Cheer, 0.15f); C.Shot(W(-1.0f, 1.25f, 0.9f), W(0.55f, 1.55f, 4.9f), W(1.25f, 1.75f, 1.1f), W(0.62f, 1.62f, 4.9f), 54, 48, 1.3f); int pw = G.St.AddPower(0.22f * _shift.Orders.Count, 4); Fx.Text(H.HeadPos + new Vector3(0, 0.45f, -0.5f), "+" + pw + " 💪", Ui.Gold, 0.9f, 1.3f); Fx.Confetti(H.HeadPos, 50, 6, 1); Sfx.Play("win", 0.7f); Haptics.Medium(); H.Feel(Mood.Happy, 2); yield return 1.0f;
         }
         public override Vector3 Out => W(0, 0, -2.6f);
         /// <summary>Шторка: вышел на улицу, фасад снова на месте.</summary>
@@ -114,7 +128,7 @@ namespace Mamalyga.Game
                 ph.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 0, nape ? 0 : -5)); HoldScanner(1); if (t > 0.35f) { float ly = Mathf.Sin((t - 0.35f) * speed) * amp; _laser.gameObject.SetActive(true); _laser.position = new Vector3(at.x, at.y + 0.02f * s + ly, at.z - 0.10f); LaserOffset = ly / 0.17f; if (!hint) { hint = true; G.Hud.Gest(Gesture.Tap, 2); } }
                 if (t > 0.45f && Touch1.Down) { if (PvzShift.Scan(LaserOffset, out bool perfect)) { _perfect = perfect; break; } Sfx.Play("error", 0.8f); C.Shake(0.3f); G.Hud.Say("scan_bad", 3); Haptics.Light(); c.Punch(2); } yield return null;
             }
-            Sfx.Play("beep"); Haptics.Medium(); G.App.Learn(2, 0.5f); G.Hud.Gest(Gesture.None); G.Hud.Say(_perfect ? "scan_best" : "scan_ok", 3); Fx.Spark(ph.transform.position + Vector3.back * 0.2f, 14, Palette.Hex(0x57E08A), 4); C.Punch(-5); _laser.gameObject.SetActive(false); c.Punch(3); Step = 0; yield return 0.42f; c.LookTilt = 0;
+            Sfx.Play("beep"); Haptics.Medium(); G.App.Learn(2, 0.5f); G.Hud.Gest(Gesture.None); G.Hud.Say(_perfect ? "scan_best" : "scan_ok", 3); if (_perfect) Clock.Slow(0.35f, 0.35f); Fx.Spark(ph.transform.position + Vector3.back * 0.2f, 14, Palette.Hex(0x57E08A), 4); C.Punch(-5); _laser.gameObject.SetActive(false); c.Punch(3); Step = 0; yield return 0.42f; c.LookTilt = 0;
         }
         bool _perfect;
 
@@ -136,7 +150,8 @@ namespace Mamalyga.Game
                 {
                     G.Hud.Say("box_bad", 3); Sfx.Play("bad", 0.8f); Haptics.Medium(); c.Punch(4); t = 0; while (t < 0.55f) { t += Clock.Dt; c.Look = Mathf.Sin(t * 26) * 34; Carried(H, box); yield return null; } c.Look = 0; H.Release(); from = box.position; t = 0; var home = BoxHome(pick); while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.32f); box.position = Vector3.Lerp(from, home, t) + Vector3.up * (1.2f * t * (1 - t) * 4 * 0.5f); box.rotation = Quaternion.Euler(0, 360 * t, 0); yield return null; } Sfx.Play("thud", 0.5f); H.Play(Clip.Stand, 0.1f); _held = true; continue;
                 }
-                // отдал
+                // отдал: через плечо клиента, с медленным наездом — видно обоих и коробку между ними
+                C.Shot(W(0.80f, 1.92f, -0.5f), W(-0.10f, 1.32f, 4.6f), W(0.55f, 1.76f, 0), W(-0.06f, 1.34f, 4.5f), 56, 51, 1.3f); Clock.Slow(0.6f, 0.3f);
                 from = box.position; t = 0; while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.32f); box.position = Vector3.Lerp(from, Carry(c), Ease.InOut(t)) + Vector3.up * (1.2f * t * (1 - t)); Moves.Hold(c, box.position, 0.40f, t); Moves.Hold(H, box.position, 0.40f, 1 - t); yield return null; } H.Release();
                 int coins = _shift.CoinReward(_perfect); G.AddCoins(coins); G.St.Served++; Sfx.Play("good", 0.8f); Haptics.Medium(); Fx.Text(c.HeadPos + new Vector3(0, 1.35f, 0), "+" + coins * G.CoinWorth + " " + Loc.Mama, Ui.Gold, 0.85f, 1.1f); Fx.Confetti(box.position + Vector3.up * 0.4f, 16, 4, 0.4f); G.Hud.Say(i == _cust.Length - 1 ? o.Bye : "box_ok", 3); H.Punch(2); c.Punch(3);
                 seq.Start(Gone(c, box)); if (i + 1 < _cust.Length) seq.Start(Later(0.25f, Enter(i + 1))); seq.Start(Back()); if (i + 1 == _cust.Length) while (seq.Busy) { seq.Tick(); yield return null; } yield break;
@@ -153,17 +168,17 @@ namespace Mamalyga.Game
     // ===================================================================== остановка: «НЕ ТРОГАЙ ЭКРАН»
     public sealed class BusGig : Gig
     {
-        protected override string Sign => "🚌"; protected override float SignY => 6.0f; readonly Transform _bus; public float Left = 5; public bool Waiting; Transform _ui;
+        protected override string Sign => "🚌"; protected override string Name => Loc.T("ОСТАНОВКА", "BUS STOP"); protected override string About => Loc.T("автобус через 2 метра", "next bus in 2 meters"); protected override float SignY => 6.0f; readonly Transform _bus; public float Left = 5; const float BusK = 4, Roof = 0.685f * BusK; public bool Waiting; Transform _ui;
         public BusGig(Round g, LevelItem e) : base(g, e)
         {
             var b = new MeshB(); P.Stop(b); Kit.Obj("stop", Root, b.ToMesh("stop"), Kit.Clay);
             new Label(Root, Loc.T("ОСТАНОВКА", "BUS STOP"), W(0, 3.85f, 0.2f), 0.46f, Color.white, Palette.Hex(0x1B55C8), 0.16f, false, 1); new Label(Root, Loc.T("автобус\nчерез 2 метра", "next bus\nin 2 meters"), W(1.18f, 2.02f, 1.72f), 0.125f, Palette.Hex(0x2B3440), Palette.Hex(0x2B3440), 0.01f, false, 1, 0.86f);
-            Solid(0, 1.9f, 2.0f, 0.2f); _bus = Kit.Obj("bus", Root, Places.Bus(), Kit.Clay, W(-14, 0, -1.6f)).transform;
+            Solid(0, 1.9f, 2.0f, 0.2f); _bus = Kit.Obj("bus", Root, Places.Bus(), Kit.Clay, W(0, 0, -2)).transform; _bus.localScale = Vector3.one * BusK; _bus.localRotation = Quaternion.Euler(0, e.Side > 0 ? 180 : 0, 0); _bus.gameObject.SetActive(false);
         }
         public override IEnumerator Play()
         {
-            Playing = true; H.Play(Clip.Run, 0.1f); var seq = new Seq(); seq.Start(Go(0, -0.4f, 9.5f)); while (seq.Busy) { seq.Tick(); var p = H.tr.position; C.Set(p + new Vector3(0, 3.4f, -6.4f), new Vector3(O.x, O.y + 1.9f, p.z + 4), 58, 5); yield return null; }
-            C.Set(W(0.2f, 2.5f, -7.6f), W(0, 1.75f, 1), 54, 4); yield return Go(0, 0.55f, 4, Clip.Walk); yield return Face(H, 180); H.Play(Clip.Sit, 0.2f); H.tr.position = W(0, 0.18f, 1.05f);
+            Playing = true; yield return Arrive(0, -0.4f);
+            C.Shot(W(0.9f, 2.7f, -8.2f), W(0, 1.75f, 1), W(-0.1f, 2.4f, -7.7f), W(0, 1.95f, 1), 54, 53, 6.5f, false, 4); yield return Go(0, 0.55f, 4, Clip.Walk); yield return Face(H, 180); H.Play(Clip.Sit, 0.2f); H.tr.position = W(0, 0.18f, 1.05f);
             G.Hud.Gest(Gesture.Release); float t = 0; while (Touch1.Held && t < 4) { t += Clock.Udt; yield return null; } G.Hud.Gest(Gesture.None); G.Hud.Say("bus_wait", 3);
             _ui = Ui.Group(Ui.Root, Vector2.zero, "bus-ui"); Ui.Stroke(_ui, Loc.T("НЕ ТРОГАЙ ЭКРАН", "DON'T TOUCH THE SCREEN"), new Vector2(0, Ui.Top - 225), 92, Color.white, Palette.Hex(0xC2334C), 60, 1000); var num = Ui.Stroke(_ui, "5", new Vector2(0, Ui.Top - 390), 230, Ui.Gold, Ui.Ink, 60); bool ok = true; int shown = 5, trap = 0; Left = 5; Waiting = true; t = 0;
             while (Left > 0)
@@ -174,8 +189,13 @@ namespace Mamalyga.Game
             }
             Waiting = false; Ui.Destroy(_ui); if (!ok) { Sfx.Play("fail", 0.7f); G.Hud.Say("bus_fail", 4); G.App.Give(Feat.BusFail); H.Feel(Mood.Sad, 3); H.tr.position = W(0, 0, 0.3f); H.Play(Clip.Sad, 0.2f); C.Shake(0.4f); int c = G.St.AddPower(0.05f, 1); Fx.Text(H.HeadPos + new Vector3(0, 0.6f, 0), "+" + c + Loc.T(" за попытку", " for trying"), Color.white, 0.6f, 1.3f); yield return 1.5f; yield break; }
             ToRoad = true; Sfx.Play("win", 0.8f); G.Hud.Say("bus_ok", 4); G.App.Give(Feat.Bus); H.Feel(Mood.Happy, 3); int pw = G.St.AddPower(0.6f, 6); G.AddCoins(15); H.tr.position = W(0, 0, 0.3f); H.Play(Clip.Cheer, 0.1f); Fx.Confetti(H.HeadPos, 60, 7, 2); Fx.Text(H.HeadPos + new Vector3(0, -0.75f, -0.8f), "+" + pw + " 💪  +" + 15 * G.CoinWorth + " " + Loc.Mama, Ui.Gold, 0.62f, 1.4f); Haptics.Heavy();
-            Sfx.Play("horn"); t = 0; while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.8f); _bus.position = W(Mathf.Lerp(-9, 0, Ease.Out(t)), 0, -1.6f); yield return null; } var a = H.tr.position; t = 0; while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.35f); H.tr.position = Vector3.Lerp(a, W(0, 0.64f, -1.6f), t) + Vector3.up * (4 * t * (1 - t)); H.tr.rotation = Quaternion.Euler(0, Mathf.Lerp(180, 90, t), 0); yield return null; }
-            H.Play(Clip.Stumble, 0.1f); _bus.GetComponent<MeshRenderer>(); Sfx.Play("horn", 0.7f, 1.2f); t = 0; while (t < 0.75f) { t += Clock.Dt; float x = 11 * t * t * 1.5f; _bus.position = W(x, 0.03f * Mathf.Abs(Mathf.Sin(t * 30)), -1.6f); H.tr.position = _bus.position + new Vector3(0, 0.64f, 0); yield return null; }
+            // автобус: влетает со стороны двора, клюёт носом, герой прыгает на крышу — и увозят его задним ходом
+            float sd = E.Side, shake = 0; void At_(float x, float nose) { _bus.position = W(sd * x, 0.03f * Mathf.Abs(Mathf.Sin(shake)), -2); _bus.rotation = Quaternion.Euler(0, sd > 0 ? 180 : 0, nose); } yield return 0.5f; _bus.gameObject.SetActive(true); At_(13, 0); Sfx.Play("horn"); C.Shot(W(-sd * 2.7f, 0.95f, -7.6f), W(sd * 2.2f, 1.5f, -1.5f), W(-sd * 1.9f, 1.25f, -7.9f), W(sd * 0.2f, 1.9f, -1.6f), 60, 56, 1.0f);
+            t = 0; while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.85f); shake = t * 40; At_(13 * (1 - Ease.Out(t)), -5 * Mathf.Sin(Mathf.Clamp01((t - 0.55f) / 0.45f) * Mathf.PI)); if (t > 0.5f && t - Clock.Dt / 0.85f <= 0.5f) { Sfx.Play("whoosh", 0.9f, 0.6f); C.Shake(0.45f); Fx.Dust(W(-sd * 2, 0, -3), 14, 5); Haptics.Medium(); } yield return null; }
+            shake = 0; At_(0, 0); var a = H.tr.position; H.Play(Clip.Tuck, 0.1f); Sfx.Play("jump"); Clock.Slow(0.45f, 0.45f); C.Shot(W(-sd * 1.9f, 1.25f, -7.9f), W(0, 2.2f, -1.6f), W(-sd * 1.2f, 1.7f, -8.4f), W(0, 3.3f, -2), 56, 54, 0.7f, false, 8);
+            t = 0; while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.55f); H.tr.position = Vector3.Lerp(a, W(0, Roof, -2), t) + Vector3.up * (4 * 1.5f * t * (1 - t)); H.tr.rotation = Quaternion.Euler(0, 180, 0); H.FlipX = 360 * Ease.InOut(t); yield return null; } H.FlipX = 0; H.Play(Clip.Cheer, 0.08f); H.Punch(6); Sfx.Play("thud"); C.Shake(0.5f); Haptics.Heavy(); Fx.Dust(W(0, Roof, -2), 8, 3);
+            t = 0; while (t < 0.45f) { t += Clock.Dt; float q = Mathf.Sin(t / 0.45f * Mathf.PI * 2) * (1 - t / 0.45f); _bus.localScale = new Vector3(BusK, BusK * (1 - 0.07f * q), BusK); H.tr.position = W(0, Roof * (1 - 0.07f * q), -2); yield return null; } _bus.localScale = Vector3.one * BusK;
+            H.Play(Clip.Stumble, 0.15f); Sfx.Play("horn", 0.8f, 1.2f); t = 0; int bp = 0; while (t < 1.15f) { t += Clock.Dt; if ((int)(t / 0.35f) >= bp) { bp++; Sfx.Play("beep", 0.5f, 0.8f); } shake = t * 34; float x = 4.6f * t * t; At_(x, 0); H.tr.position = _bus.position + Vector3.up * Roof; C.Set(W(sd * (x * 0.25f - 1.6f), 2.4f, -8.6f), H.tr.position + new Vector3(0, 0.1f, 0), 56, 9); G.App.Fade = Mathf.Clamp01((t - 0.8f) / 0.32f); yield return null; }
         }
         void Trap(string s, Vector2 at, Color c) { var g = Ui.Group(_ui, at, "trap"); Ui.Rect(g, new Vector2(0, -14), new Vector2(560, 160), 50, Color.Lerp(c, Color.black, 0.35f), 64); Ui.Rect(g, Vector2.zero, new Vector2(560, 160), 50, Color.Lerp(c, Color.white, 0.25f), c, 65); Ui.Stroke(g, s, new Vector2(0, 4), 74, Color.white, Color.Lerp(c, Color.black, 0.4f), 66, 520); Tween.Go(6, k => { if (g) { float t = k * 6, p = Ease.Back(Mathf.Min(1, t * 4)) * (1 + 0.06f * Sfx.Beat); g.localScale = new Vector3(p, p, 1); g.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 13) * 3); } }); }
         public override IEnumerator Leave() { H.tr.position = Out; H.LookTilt = 0; return base.Leave(); }
@@ -184,7 +204,7 @@ namespace Mamalyga.Game
     // ===================================================================== квас: держи — льётся, отпусти на черте
     public sealed class KvassGig : Gig
     {
-        protected override string Sign => "🥤"; protected override float SignY => 6.4f; readonly Drink _liq; readonly Transform _stream, _lo, _hi; readonly Transform _glass; public float Level, Target; public bool Pouring; const float GH = 1.5f; readonly Vector3 _gp;
+        protected override string Sign => "🥤"; protected override string Name => Loc.T("КВАС", "KVASS"); protected override string About => Loc.T("бочка с 1987 года. квас тоже", "the barrel is from 1987. so is the kvass"); protected override float SignY => 6.4f; readonly Drink _liq; readonly Transform _stream, _lo, _hi; readonly Transform _glass; public float Level, Target; public bool Pouring; const float GH = 1.5f; readonly Vector3 _gp;
         public KvassGig(Round g, LevelItem e) : base(g, e)
         {
             var b = new MeshB(); P.Kvass(b); Kit.Obj("kvass", Root, b.ToMesh("kvass"), Kit.Clay); new Label(Root, Loc.T("КВАС", "KVASS"), W(0, 4.12f, 0.84f), 0.86f, Color.white, Palette.Hex(0x9A4A00), 0.24f, false, 1);
@@ -195,14 +215,14 @@ namespace Mamalyga.Game
         static float Yl(float l) => 0.075f + 1.32f * l; void SetLevel(float l, float tilt = 0) { Level = l; _liq.Set(l, tilt); }
         public override IEnumerator Play()
         {
-            Playing = true; H.Play(Clip.Run, 0.1f); var seq = new Seq(); seq.Start(Go(-1.1f, -2.6f, 9.5f)); while (seq.Busy) { seq.Tick(); var p = H.tr.position; C.Set(p + new Vector3(0, 3.4f, -6.4f), new Vector3(O.x, O.y + 1.9f, p.z + 4), 58, 5); yield return null; }
+            Playing = true; yield return Arrive(-1.1f, -2.6f);
             C.Set(W(-0.1f, 2.7f, -7.9f), W(-0.14f, 1.95f, 0), 50, 5); yield return Go(-1.18f, -1.0f, 4, Clip.Walk); yield return Face(H, 130); H.Play(Clip.Stand, 0.15f); int good = 0; const int N = 3;
             for (int i = 0; i < N; i++)
             {
                 SetLevel(0); Target = G.R.Range(0.50f, 0.84f); float tol = 0.085f - 0.012f * i; _lo.localPosition = new Vector3(0, Yl(Target - tol), 0); _hi.localPosition = new Vector3(0, Yl(Target + tol), 0); _lo.gameObject.SetActive(true); _hi.gameObject.SetActive(true); G.Hud.Gest(Gesture.Hold, 4); Pouring = true; float t = 0; while (Touch1.Held && t < 1.5f) { t += Clock.Dt; yield return null; }
                 while (!Touch1.Down) { H.LookTilt = Mathf.Sin(Clock.Now * 4) * 4; yield return null; } float sp = 0.52f + 0.14f * i; _stream.gameObject.SetActive(true); G.Hud.Gest(Gesture.Release, 4); float gl = 0;
                 while (Touch1.Held && Level < 1.06f) { SetLevel(Level + sp * Clock.Dt); float len = 1.62f - Yl(Level); _stream.localScale = new Vector3(1 + 0.15f * Mathf.Sin(Clock.Now * 40), Mathf.Max(0.05f, len), 1); if ((gl -= Clock.Dt) < 0) { gl = 0.09f; Sfx.Play("gulp", 0.35f, 0.7f + Level); } yield return null; }
-                _stream.gameObject.SetActive(false); Pouring = false; G.App.Learn(4, 0.67f); G.Hud.Gest(Gesture.None); float e = Mathf.Abs(Level - Target); bool ok = e <= tol; if (ok) { good++; int c = e < tol * 0.4f ? 8 : 5; G.AddCoins(c); int pw = G.St.AddPower(0.10f, 2); Sfx.Play("good"); Haptics.Medium(); Fx.Text(_gp + new Vector3(0, 0.85f, -0.4f), "+" + pw + " 💪  +" + c * G.CoinWorth + " " + Loc.Mama, Ui.Gold, 0.52f, 1); Fx.Confetti(_gp + Vector3.up * 1.6f, 22, 5, 0.5f); G.Hud.Say("kvass_ok", 3); } else { Sfx.Play("bad", 0.7f); G.Hud.Say("kvass_bad", 3); if (Level > 1) { Fx.Spark(_gp + Vector3.up * GH, 26, Palette.Hex(0xC0702A), 5, 0.14f); C.Shake(0.4f); } }
+                _stream.gameObject.SetActive(false); Pouring = false; G.App.Learn(4, 0.67f); G.Hud.Gest(Gesture.None); float e = Mathf.Abs(Level - Target); bool ok = e <= tol; if (ok) { good++; if (e < tol * 0.4f) Clock.Slow(0.35f, 0.4f); C.Punch(-5); int c = e < tol * 0.4f ? 8 : 5; G.AddCoins(c); int pw = G.St.AddPower(0.10f, 2); Sfx.Play("good"); Haptics.Medium(); Fx.Text(_gp + new Vector3(0, 0.85f, -0.4f), "+" + pw + " 💪  +" + c * G.CoinWorth + " " + Loc.Mama, Ui.Gold, 0.52f, 1); Fx.Confetti(_gp + Vector3.up * 1.6f, 22, 5, 0.5f); G.Hud.Say("kvass_ok", 3); } else { Sfx.Play("bad", 0.7f); G.Hud.Say("kvass_bad", 3); if (Level > 1) { Fx.Spark(_gp + Vector3.up * GH, 26, Palette.Hex(0xC0702A), 5, 0.14f); C.Shake(0.4f); } }
                 _lo.gameObject.SetActive(false); _hi.gameObject.SetActive(false); yield return Swig(); C.Set(W(-0.1f, 2.7f, -7.9f), W(-0.14f, 1.95f, 0), 50, 3);
             }
             _lo.gameObject.SetActive(false); _hi.gameObject.SetActive(false); H.LookTilt = 0; if (good > 0) { G.Mutate(Mut.Belly); H.Play(Clip.Cheer, 0.15f); Fx.Text(H.HeadPos + new Vector3(0.6f, 0.6f, 0), good == N ? Loc.T("МАСТЕР КВАСА!", "KVASS MASTER!") : Loc.T("НАПИЛСЯ", "REFRESHED"), Color.white, 0.7f, 1.2f); Sfx.Play(good == N ? "win" : "boing", 0.8f); } yield return 0.8f; if (good == N) { G.Mutate(Mut.Drunk); G.App.Give(Feat.Kvass); }
@@ -210,10 +230,10 @@ namespace Mamalyga.Game
         /// <summary>Огромный стакан берут двумя руками и пьют до дна: край у губ, квас доходит до края и убывает.</summary>
         IEnumerator Swig()
         {
-            const float T = 2.0f, S = 0.50f; float l0 = Level, t = 0; int gulp = 0; H.Play(Clip.Stand, 0.15f); Vector3 h = H.HeadPos, fw = H.tr.forward, rt = H.tr.right; C.Shot(h + fw * 2.9f - rt * 1.3f + Vector3.up * 0.1f, h - Vector3.up * 0.25f, h + fw * 2.4f - rt * 0.9f + Vector3.up * 0.2f, h - Vector3.up * 0.15f, 48, 44, T, false, 5);
+            const float T = 2.0f, S = 0.50f; float l0 = Level, t = 0; int gulp = 0; bool back = false; H.Play(Clip.Stand, 0.15f); Vector3 h = H.HeadPos, fw = H.tr.forward, rt = H.tr.right; C.Shot(h + fw * 2.9f - rt * 1.3f + Vector3.up * 0.1f, h - Vector3.up * 0.25f, h + fw * 2.4f - rt * 0.9f + Vector3.up * 0.2f, h - Vector3.up * 0.15f, 48, 44, T, false, 5);
             while (t < T)
             {
-                t += Clock.Dt; float take = Ease.InOut(t / 0.36f), k = Ease.InOut((t - 0.18f) / 0.36f) * (1 - Ease.InOut((t - 1.55f) / 0.40f)), d = Mathf.Clamp01((t - 0.52f) / 0.98f), lv = l0 * (1 - d), put = Ease.InOut((t - 1.62f) / 0.36f), s = Mathf.Lerp(1, S, take * (1 - put)), tilt = Mathf.Lerp(6, Cup.Pour(lv, 0.47f, GH), Ease.InOut((t - 0.40f) / 0.3f)) * k; var q = H.tr.rotation * Quaternion.Euler(-tilt, 0, 0);
+                t += Clock.Dt; if (!back && t > 1.56f) { back = true; C.Set(W(-0.1f, 2.6f, -7.4f), W(-0.14f, 1.95f, 0), 50, 3); C.Snap(); } /* стакан едет на стол — уже общий план */ float take = Ease.InOut(t / 0.36f), k = Ease.InOut((t - 0.18f) / 0.36f) * (1 - Ease.InOut((t - 1.55f) / 0.40f)), d = Mathf.Clamp01((t - 0.52f) / 0.98f), lv = l0 * (1 - d), put = Ease.InOut((t - 1.62f) / 0.36f), s = Mathf.Lerp(1, S, take * (1 - put)), tilt = Mathf.Lerp(6, Cup.Pour(lv, 0.47f, GH), Ease.InOut((t - 0.40f) / 0.3f)) * k; var q = H.tr.rotation * Quaternion.Euler(-tilt, 0, 0);
                 var chest = H.tr.position + fw * (0.52f * H.Scale) + Vector3.up * (0.62f * H.Scale); var at = Cup.Mouth(H) - q * new Vector3(0, GH * s, -0.48f * s); var p = Vector3.Lerp(Vector3.Lerp(_gp, chest, take * (1 - put)), at, k); _glass.localScale = Vector3.one * s; _glass.SetPositionAndRotation(p, Quaternion.Slerp(Quaternion.identity, q, take * (1 - put))); SetLevel(lv, tilt); Moves.Hold(H, p + q * new Vector3(0, GH * s * 0.42f, 0) - fw * (0.10f * H.Scale), 0.46f * s, take * (1 - put)); H.LookTilt = Mathf.Lerp(0, -4 - tilt * 0.36f, k) + (d > 0 && d < 1 ? 1.5f * Mathf.Sin(d * Mathf.PI * 8) : 0); if (d > 0 && (int)(d * 5) + 1 > gulp && d < 1) { gulp++; Sfx.Play("gulp", 0.7f, 0.85f + 0.05f * gulp); H.Punch(1.2f); } yield return null;
             }
             H.Release(); H.LookTilt = 0; _glass.position = _gp; _glass.localScale = Vector3.one; _glass.rotation = Quaternion.identity; H.Play(Clip.Stand, 0.15f); H.Feel(Mood.Happy, 1);

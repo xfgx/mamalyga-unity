@@ -152,7 +152,7 @@ namespace Mamalyga.Game
         public void Valera()
         {
             int s = FreeSide(); var b = new Body(_world, RedView.Red, 1); b.Scale = 9; Kit.Obj("face", b.HeadT, Face.Plain(2), Kit.Clay, Vector3.zero, false); Hats.Make(b, Hat.Ushanka); b.tr.position = new Vector3(s * 14.5f, Track.GY - 0.2f, _g.Z + 78); b.tr.rotation = Quaternion.Euler(0, 180 + s * 8, 0); b.Play(Clip.Walk, 0, 0.42f); int step = 0; bool hi = false; _g.App.Give(Feat.Giant); _g.Hud.Say("giant", 3);
-            Add(b.tr, new Vector3(0, 0, _g.State == Mode.Run ? -1.5f : -5), 9, (a, dt) => { b.Tick(dt); int q = (int)(a.t * 1.15f); if (q != step) { step = q; Sfx.Play("thud", 0.8f, 0.45f); _g.App.Cam.Shake(0.32f); Fx.Dust(b.tr.position, 6, 6, 2); } if (!hi && a.t > 1.6f) { hi = true; b.Play(Clip.Wave, 0.4f, 0.7f); a.v = Vector3.zero; Fx.Text(b.HeadPos + new Vector3(-s * 2, 3.4f, 0), Loc.T("ПРИВЕТ, МАЛЕНЬКИЙ", "HELLO, TINY"), Color.white, 1.5f, 2.2f); Sfx.Voice(6); } if (a.t > 4.2f && b.Current == Clip.Wave) { b.Play(Clip.Walk, 0.4f, 0.42f); a.v = new Vector3(s * 2.5f, 0, -2); } });
+            Add(b.tr, new Vector3(0, 0, _g.State == Mode.Run ? -1.5f : -5), 9, (a, dt) => { b.Tick(dt); int q = (int)(a.t * 1.15f); if (q != step) { step = q; Sfx.Play("thud", 0.8f, 0.45f); _g.App.Cam.Shake(0.32f); Fx.Dust(b.tr.position, 6, 6, 2); } if (!hi && a.t > 1.6f) { hi = true; b.Play(Clip.Wave, 0.4f, 0.7f); a.v = Vector3.zero; Fx.Text(b.HeadPos + new Vector3(-s * 2, 3.4f, 0), Loc.T("ПРИВЕТ,\nМАЛЕНЬКИЙ", "HELLO,\nTINY"), Color.white, 1.3f, 2.2f); Sfx.Voice(6); } if (a.t > 4.2f && b.Current == Clip.Wave) { b.Play(Clip.Walk, 0.4f, 0.42f); a.v = new Vector3(s * 2.5f, 0, -2); } });
         }
         /// <summary>Дом подпрыгнул. Бывает.</summary>
         public void House()

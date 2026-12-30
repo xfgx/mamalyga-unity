@@ -29,9 +29,12 @@ namespace Mamalyga.Game
                     case ItemKind.Exit: { var g = Gig.Make(this, it); Gigs.Add(g); if (g is PvzGig) Gigs.Add(new BeerGig(this, it, true)); break; }
                     default: { var o = Obst.Make(this, it); if (o != null) _obs.Add(o); break; }
                 }
+            foreach (var g in Gigs) if (!g.Beside) Trail(g);
             _power = new Label(_root, "", Vector3.zero, 0.82f, Color.white, Palette.Hex(0x1A5FD0), 0.36f, false, 4); Hud = new Hud(new Captions(R), plan, app); Yard = new Yard(this); Adhd = new Adhd(this, _root, R); Hud.Show(false);
             for (int i = 0; i < app.Save.crewLvl; i++) AddLad(); _yaw = 180; Hero.Play(Clip.Idle, 0); Place(); Look(true); Tick();
         }
+        /// <summary>Приглашение вместо стрелок: дорожка мамалыги плавно уходит с полосы на мостки и повисает дугой до самого двора.</summary>
+        void Trail(Gig g) { var e = g.E; float s = e.Side; for (int i = 0; i < 6; i++) { float k = i / 5f; AddCoin(new Vector3(s * Mathf.Lerp(1.0f, Track.W + 0.45f, k * k * (3 - 2 * k)), 0, e.Z - 4.6f + i * 1.7f)); } var a = new Vector3(s * (Track.W + 0.45f), 0, e.Z + 4); var b = g.Landing; for (int i = 1; i <= 5; i++) { float t = i / 6.2f; var p = Vector3.Lerp(a, b, t); p.y = Mathf.Lerp(0, b.y, t) + 4 * 2.3f * t * (1 - t); AddCoin(p); } }
         public CoinView AddCoin(Vector3 p) { var c = new CoinView(_coinRoot, p, Plan.Law == Law.Gold ? 1.35f : 1); _coins.Add(c); return c; }
         public void Dress(int skin) { var d = SkinCatalog.All[skin]; Hero.Dress(d); if (_hat) Object.Destroy(_hat); _hat = Hats.Make(Hero, d.Hat); }
         public void Destroy() { Seq.Clear(); Hud.Destroy(); Adhd.Destroy(); Fx.Clear(); Clock.Reset(); Kit.Bend(0, 0, 0); Object.Destroy(_root.gameObject); }
@@ -85,7 +88,7 @@ namespace Mamalyga.Game
         void Look(bool snap)
         {
             if (State == Mode.Ready) { App.MenuCam(C, new Vector3(X, 0, Z), snap); return; } float side = 0; var e = Track.ExitAt(Z, 16); if (e != null) side = e.Side * 1.5f * Mathf.Clamp01((Z - e.Z + 16) / 12); float s = Mathf.Lerp(1, Hero.Scale, 0.5f), over = Mathf.Clamp(_over, 0, 1) * Mathf.Sign(TX) * 0.9f, still = Mathf.Clamp01((_stopT - 1.2f) / 1.5f), up = Mathf.Max(0, Y);
-            Vector3 p = new Vector3(X * 0.55f + side * 0.4f + over, Mathf.Lerp(7.4f * s, 5.0f * s, still) + up * 0.62f, Z - Mathf.Lerp(7.4f, 6.2f, still) * s - up * 0.35f), l = new Vector3(X * 0.42f + side + over, 0.7f + up * 0.55f, Z + Mathf.Lerp(5.8f, 2.4f, still)); float fov = _rideT > 0 ? 63 : 55; if (_lead > 0) { float k = Ease.InOut(1 - _lead / _leadAll); _lead -= Clock.Dt; p = Vector3.Lerp(new Vector3(X + 1.5f, 0.85f, Z - 3.1f * s), p, k); l = Vector3.Lerp(new Vector3(X, 1.25f * s, Z + 3), l, k); fov = Mathf.Lerp(48, fov, k); }
+            Vector3 p = new Vector3(X * 0.55f + side * 0.4f + over, Mathf.Lerp(6.7f * s, 4.4f * s, still) + up * 0.62f, Z - Mathf.Lerp(7.6f, 6.2f, still) * s - up * 0.35f), l = new Vector3(X * 0.42f + side + over, 0.8f + up * 0.55f, Z + Mathf.Lerp(6.4f, 2.4f, still)); float fov = _rideT > 0 ? 63 : 55; C.Roll = Mathf.Clamp(-_vx * 0.28f, -2.4f, 2.4f); { float bz = 0; foreach (var r in _reds) if (r.Item.Boss && !r.Done && r.Pos.z > Z) bz = Mathf.Max(bz, Mathf.Clamp01((20 - r.Pos.z + Z) / 16)); if (bz > 0) { float k = Ease.InOut(bz); p += new Vector3(X * 0.25f + 0.9f * k, -2.3f * k * s, 1.5f * k); l.y += 0.55f * k; fov -= 4 * k; } } // перед тренером камера опускается к плечу if (_lead > 0) { float k = Ease.InOut(1 - _lead / _leadAll); _lead -= Clock.Dt; p = Vector3.Lerp(new Vector3(X + 1.5f, 0.85f, Z - 3.1f * s), p, k); l = Vector3.Lerp(new Vector3(X, 1.25f * s, Z + 3), l, k); fov = Mathf.Lerp(48, fov, k); }
             _chase = Mathf.MoveTowards(_chase, Chase ? 1 : 0, Clock.Dt * 1.5f); Chase = false; if (_chase > 0) { float k = Ease.InOut(_chase); p = Vector3.Lerp(p, new Vector3(X * 0.45f, 9.6f * s, Z - 14.2f * s), k); l = Vector3.Lerp(l, new Vector3(X * 0.4f, 0.4f, Z + 1.4f), k); } // сзади катится шар — камера отъезжает, чтобы его было видно
             C.Set(p, l, fov, _lead > 0 ? 14 : 9); if (snap) C.Snap();
         }

@@ -65,8 +65,10 @@ namespace Mamalyga.Game
         {
             if (go || !_ground || _danceT > 0 || Mathf.Abs(Speed) > 0.3f) { if (go) { _stopT = 0; _stopSaid = false; } return; } if (Phoning) { _stopT = Mathf.Min(_stopT + dt, 5); return; } _stopT += dt; if (_stopT > 0.9f && !_stopSaid) { _stopSaid = true; _said = 0; Hud.Say("stop", 1); App.Give(Feat.Stop); } if (_stopSaid && (_said += dt) > 5.5f) { _said = -3; Hud.Say("stop_long", 1); if (R.Chance(0.5f)) Adhd.Pigeon(); }
         }
+        int _peek; float _peekT; // косится на место, мимо которого бежит
         void Pose(float dt)
         {
+            _peekT -= dt; if (_ph <= 0) Hero.Look = Mathf.Lerp(Hero.Look, _peekT > 0 ? _peek * 42 : 0, Ease.K(8, dt));
             if (_danceT > 0) { DancePose(dt); return; }
             float tilt = Mathf.Clamp(-_vx * 2.2f, -16, 16); _yaw = Mathf.LerpAngle(_yaw, _rev && Speed < -1 ? 180 - Mathf.Clamp(_vx * 5.5f, -30, 30) : _stopT > 0.5f ? Mathf.MoveTowardsAngle(_yaw, 180, 400 * dt) : Mathf.Clamp(_vx * 5.5f, -38, 38), Ease.K(_stopT > 0.5f ? 7 : 12, dt)); Hero.Wobble = new Vector2(Mathf.Lerp(Hero.Wobble.x, (_rev ? -tilt : tilt) + (_drunkT > 0 ? Mathf.Sin(Clock.Now * 6) * 12 : 0), Ease.K(10, dt)), 0); Hero.SpinY = _slipT > 0 ? _slipT * 800 : Mathf.Lerp(Hero.SpinY, 0, Ease.K(14, dt));
             if (_flatT > 0 || KickT > 0) return; if (_rideT > 0) { Hero.Play(Clip.Ride, 0.1f); return; } if (!_ground) { if (_flip > 0) Hero.Play(Clip.Tuck, 0.08f); else if (Vy < -3 && Y > 0.9f) Hero.Play(Clip.Fall, 0.2f); else if (Hero.Current != Clip.Jump && Hero.Current != Clip.Fall) Hero.Play(Clip.Jump, 0.1f); return; }
@@ -77,7 +79,7 @@ namespace Mamalyga.Game
         // ================================================================= край дороги: спрыгнуть можно почти везде
         void Exits()
         {
-            var e = Track.ExitAt(Z, 13); if (e != null && _seen.Add(e)) { Hud.Say(e.Gig == GigKind.Pvz ? "exit_pvz" : e.Gig == GigKind.Bus ? "exit_bus" : e.Gig == GigKind.Kvass ? "exit_kvass" : e.Gig == GigKind.Baba ? "exit_baba" : e.Gig == GigKind.Fish ? "exit_fish" : "exit_beer", 2); Hud.Gest(e.Side < 0 ? Gesture.Left : Gesture.Right, 13); } foreach (var g in Gigs) if (!g.Skipped && !g.Beside && Z > g.E.Z + g.E.Len) { g.Skipped = true; Hud.Gest(Gesture.None); }
+            var e = Track.ExitAt(Z, 13); if (e != null && _seen.Add(e)) { Hud.Say(e.Gig == GigKind.Pvz ? "exit_pvz" : e.Gig == GigKind.Bus ? "exit_bus" : e.Gig == GigKind.Kvass ? "exit_kvass" : e.Gig == GigKind.Baba ? "exit_baba" : e.Gig == GigKind.Fish ? "exit_fish" : "exit_beer", 2); _peek = e.Side; _peekT = 1.5f; Hero.Feel(Mood.Shock, 0.7f); } foreach (var g in Gigs) if (!g.Skipped && !g.Beside && Z > g.E.Z + g.E.Len) { g.Skipped = true; Hud.Gest(Gesture.None); }
             int s = TX > 0 ? 1 : -1; var zone = Track.ExitAt(Z); bool door = zone != null && zone.Side == s; if (_over > (door ? 0.28f : 0.5f) && _ground && _rideT <= 0 && _flatT <= 0) { _edgeT += Clock.Dt; if (!door && _edgeT > 0.12f && _seen.Add("edge" + (int)(Z / 40))) Hud.Say("edge", 1); } else _edgeT = Mathf.MoveTowards(_edgeT, 0, Clock.Dt * 2);
             if (_edgeT > (door ? 0.03f : 0.42f) && (door || Z < Plan.Length - 14) && !Plan.InGap(Z, 1)) { State = Mode.Leap; EndFun(); Hud.Gest(Gesture.None); App.Learn(13); App.Give(Feat.LeapOff); Seq.Start(LeapCo(s, door ? zone : null)); }
         }

@@ -30,10 +30,12 @@ namespace Mamalyga.Game
         }
         void Helmet(Transform t, string n) { var m = new MeshB(); var c = Color.white; c.a = 0.28f; m.Ball(Vector3.zero, 0.42f, c, 14); var b = Models.Get(n).bounds; Kit.Obj("helmet", t, m.ToMesh("helmet"), Kit.Flat, new Vector3(0, b.center.y + b.size.y * 0.36f, b.center.z + b.size.z * 0.36f), false); }
         bool Spot(float z0, float rad, float x0, float x1, out Vector3 p) { p = Vector3.zero; for (int i = 0; i < 7; i++) { float x = _r.Sign * _r.Range(x0, x1), z = z0 + _r.Range(0, 12); if (!_g.Track.Free(x, z, rad)) continue; _g.Track.Take(x, z, rad); p = new Vector3(x, Track.GY, z); return true; } return false; }
+        static Mesh _halo; /// <summary>Кольцо тёплого света: подсказывает, что отсюда подбросит, но не тычет пальцем.</summary>
+        static Mesh Halo { get { if (_halo) return _halo; var m = new MeshB(); m.Glow = 1; m.Torus(Vector3.zero, 0.86f, 0.022f, Palette.Hex(0xFFE7A6), 34, 6); return _halo = m.ToMesh("halo"); } }
         void Tramp(float x, float z)
         {
             var t = new Toy { Kind = K.Tramp, p = new Vector3(x, Track.GY, z), r = 1.35f }; t.tr = new GameObject("tramp").transform; t.tr.SetParent(_root, false); t.tr.localPosition = t.p; t.tr.localScale = Vector3.one * 1.3f; Kit.Obj("frame", t.tr, Pad.Frame, Kit.Clay); t.kids = new[] { Kit.Obj("net", t.tr, Pad.Net, Kit.Clay, new Vector3(0, 0.28f, 0)).transform, null };
-            var m = new MeshB(); m.Glow = 0.8f; for (int s = -1; s <= 1; s += 2) m.At(new Vector3(s * 0.26f, 0, 0), Quaternion.Euler(0, 0, s * 45)).Box(Vector3.zero, new Vector3(0.86f, 0.24f, 0.2f), 0.08f, Palette.Hex(0xFFE14A)); t.kids[1] = Kit.Obj("arrow", t.tr, m.ToMesh("arrow"), Kit.Clay, new Vector3(0, 2.2f, 0)).transform; _toys.Add(t);
+            t.kids[1] = Kit.Obj("halo", t.tr, Halo, Kit.Clay, new Vector3(0, 0.4f, 0), false).transform; _toys.Add(t);
         }
 
         public void Tick()
@@ -43,7 +45,7 @@ namespace Mamalyga.Game
                 float dz = t.p.z - _g.Z; bool on = dz < 66 && dz > -22; if (on != t.on) { t.on = on; t.tr.gameObject.SetActive(on || t == _pet); } if (!on && t != _pet) continue; t.cool -= dt; t.t += dt; float dx = t.p.x - h.x, d = Mathf.Sqrt(dx * dx + dz * dz); bool hit = roam && low && d < t.r + 0.35f && t.cool <= 0;
                 switch (t.Kind)
                 {
-                    case K.Tramp: { float bk = Mathf.Repeat(Clock.Now * 1.5f, 1); t.kids[1].localPosition = new Vector3(0, 1.7f + 0.9f * bk, 0); float s = Mathf.Sin(bk * Mathf.PI); t.kids[1].localScale = new Vector3(s, s, s); t.kids[0].localPosition = new Vector3(0, 0.28f - Mathf.Max(0, t.cool) * 0.25f * Mathf.Abs(Mathf.Sin(t.cool * 18)), 0); if (hit) { t.cool = 1; _g.UseTramp(t.p); } break; }
+                    case K.Tramp: { float bk = Mathf.Repeat(Clock.Now * 0.55f, 1); t.kids[1].localPosition = new Vector3(0, 0.36f + 1.1f * Ease.Out(bk), 0); float s = 1 - 0.75f * bk * bk; t.kids[1].localScale = new Vector3(s, 1 - bk, s); t.kids[0].localPosition = new Vector3(0, 0.28f - Mathf.Max(0, t.cool) * 0.25f * Mathf.Abs(Mathf.Sin(t.cool * 18)), 0); if (hit) { t.cool = 1; _g.UseTramp(t.p); } break; }
                     case K.Beast: { t.yaw += 14 * Mathf.Sin(t.t * 0.5f + t.p.x) * dt; float hop = Mathf.Max(0, t.cool - 0.4f); t.tr.position = t.p + Vector3.up * (Mathf.Abs(Mathf.Sin(hop * 9)) * 0.8f * Mathf.Min(1, hop * 2) + 0.03f * Mathf.Abs(Mathf.Sin(t.t * 2))); t.tr.rotation = Quaternion.Euler(0, t.yaw + (hop > 0 ? hop * 500 : 0), 3 * Mathf.Sin(t.t * 2)); if (hit) { t.cool = 1.4f; Sfx.Play("moo", 0.9f, t.snd == "cow" ? 1 : t.snd == "pig" ? 1.7f : 1.35f); _g.Hud.Say("toy", 1); Fx.Text(t.p + Vector3.up * 2.4f, t.snd == "pig" ? Loc.T("ХРЮ", "OINK") : t.snd == "sheep" ? Loc.T("БЕ", "BAA") : t.snd == "llama" ? Loc.T("ПФУ", "PTOO") : Loc.T("МУ", "MOO"), Color.white, 0.9f, 0.9f); _g.App.Give(Feat.Cow); if (!t.done) { t.done = true; _g.AddCoins(2); Sfx.Coin(); } Haptics.Light(); _g.PushBack(dx, dz); } break; }
                     case K.Car: { float al = t.cool - 0.2f; t.tr.position = t.p + new Vector3(al > 0 ? Mathf.Sin(t.t * 60) * 0.03f : 0, al > 0 ? Mathf.Abs(Mathf.Sin(t.t * 11)) * 0.10f : 0, 0); if (roam && low && d < 2.35f && t.cool <= 0) { t.cool = 2.6f; Sfx.Play("alarm", 0.7f); _g.Hud.Say("car", 1); _g.App.Give(Feat.Car); Fx.Text(t.p + Vector3.up * 2.2f, Loc.T("ВИУ-ВИУ", "WEE-WOO"), Palette.Hex(0xFFE14A), 0.9f, 1.4f); Haptics.Medium(); } break; }
                     case K.Dog: Dog(t, h, dt, hit); break;

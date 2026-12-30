@@ -32,7 +32,7 @@ namespace Mamalyga.Game
         {
             Clock.Tick(raw); Bot?.Tick(); Touch1.Tick(); if (Ui.Fit() && Round != null && Round.State == Mode.Ready && !_begun) BuildMenu(_tab);
             if (Phone.Over(Touch1.Start) && (Touch1.Held || Touch1.Up)) { Phone.Press(Touch1.Down, Touch1.Up); Touch1.Mute(); } else if ((Touch1.Down || Touch1.Up) && Ui.Press(Touch1.Pos, Touch1.Down, Touch1.Up, _pause ? _pause : _set)) Touch1.Eat(); Phone.Tick(); Player.Tick(); Ui.Tick(); Tween.Tick(); Sfx.Tick(); Cam.Lift = Round != null && Round.State == Mode.Ready ? 0 : 20 * (Phone.Rise + (Phone.Rise > 0 ? 60 : 0)) / Ui.H; Shader.SetGlobalFloat("_Beat", Sfx.Beat); Kit.SkyTick();
-            if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); Bars(Round.State == Mode.Gig && !Round.Adhd.Showing); Cam.Sway = Round.State == Mode.Gig || Round.State == Mode.Hang ? 1 : Round.State == Mode.Roam ? 0.45f : 0.25f; } _box?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
+            if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); Bars(Round.Cine && !Round.Adhd.Showing); Cam.Sway = Round.State == Mode.Gig || Round.State == Mode.Hang ? 1 : Round.State == Mode.Roam ? 0.45f : 0.25f; } _box?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
         }
         static bool AnyPressed() { foreach (var b in Ui.Buttons) if (b.Pressed) return true; return false; }
         void Update() => Step(Time.unscaledDeltaTime);
