@@ -26,7 +26,7 @@ namespace Preview
                 Body Put(int skin, float x, float y, float yaw, bool pose) { var b = new Body(root2, Color.white, 0, false); b.Dress(all[skin]); Hats.Make(b, all[skin].Hat); b.Play(Clip.Stand, 0); for (int q = 0; q < 60; q++) b.Tick(1 / 60f); if (pose) for (int i = 0; i < B.Count; i++) b.Bones[i].localRotation = Quaternion.identity; b.tr.position = new Vector3(x, y, 0); b.tr.rotation = Quaternion.Euler(0, yaw, 0); return b; }
                 void Snap(string n, float w, float hgt) { ct.position = new Vector3(0, 0, -60); ct.rotation = Quaternion.identity; app.Cam.C.farClipPlane = 200; app.Cam.C.backgroundColor = Palette.Hex(0xC9D2DE); app.Cam.C.fieldOfView = 2 * Mathf.Atan(Mathf.Max(hgt, w * Screen.height / Screen.width) / 2 / 60) * Mathf.Rad2Deg; Frame(n, out _); foreach (var g in GameObject.All.ToArray()) if (g.GetComponent<Renderer>() is Renderer q && !(q is null)) q.enabled = false; }
                 int cols = 7; for (int i = 0; i < all.Length; i++) { float x = (i % cols - (cols - 1) / 2f) * 2.1f, y = 1.55f - i / cols * 2.55f; Put(i, x - 0.48f, y, 200, false); Put(i, x + 0.48f, y, 20, false); new Label(root2, (i + 1) + ". " + all[i].Name.Ru, new Vector3(x, y - 0.17f, 0), 0.2f, Color.white, Palette.Hex(0x22315F), 0.3f, false, 1, -2f); } Snap("skins", 15.2f, 7.8f);
-                int sk = int.Parse(Arg(a, "-skin", "0")); for (int i = 0; i < 5; i++) Put(sk, (i - 2) * 1.5f, -0.85f, new[] { 180, 225, 270, 315, 0 }[i], true); Snap("hero", 7.7f, 2.2f); app.Bot.Done = true;
+                int sk = int.Parse(Arg(a, "-skin", "0")); for (int i = 0; i < 5; i++) Put(sk, (i - 2) * 1.5f, -0.85f, new[] { 180, 225, 270, 315, 0 }[i], true); Snap("hero", 7.7f, 2.2f); Parts(Path.Combine(o, "parts.json"), i => Put(i, 0, 0, 0, true)); app.Bot.Done = true;
             }
             if (Array.IndexOf(a, "-icon") >= 0) // иконка приложения: герой закрывается ладонями
             {
@@ -45,6 +45,27 @@ namespace Preview
             Console.WriteLine($"Кадров игры {f} ({f / 60f:F0} с), {sw.ElapsedMilliseconds} мс; снято {Index.Count}; максимум вызовов отрисовки {drawsMax}, треугольников {tris / 1000} тыс."); return app.Bot.Ok || max < 40000 ? 0 : 1;
         }
 
+        /// <summary>Лицо, обувь, шапки всех скинов (в позе покоя, координаты игры) и позы из клипов — для Tools/assets/make_blend.py.</summary>
+        static void Parts(string file, Func<int, Body> put)
+        {
+            var sb = new System.Text.StringBuilder(); var ci = System.Globalization.CultureInfo.InvariantCulture; string N(float v) => v.ToString("0.#####", ci); string L(IEnumerable<string> q) => "[" + string.Join(",", q) + "]"; string V3(Vector3 v) => N(v.x) + "," + N(v.y) + "," + N(v.z);
+            var all = Mamalyga.Core.SkinCatalog.All; sb.Append("{\"parts\":["); bool first = true; Body b = null;
+            for (int s = 0; s < all.Length; s++)
+            {
+                b = put(s); foreach (var g in GameObject.All.ToArray())
+                {
+                    if (!g.transform.IsChildOf(b.tr) || !g.activeInHierarchy || g.name == "label" || !(g.GetComponent<Renderer>() is MeshRenderer r) || r is null) continue; var m = g.GetComponent<MeshFilter>().sharedMesh; int bone = -1; for (var t = g.transform; t is not null && bone < 0; t = t.parent) bone = Array.FindIndex(b.Bones, x => ReferenceEquals(x, t));
+                    if (bone < 0) continue; var tint = r.sharedMaterial.P.C.TryGetValue("_Color", out var tc) ? tc : Color.white; var w = g.transform.W; var c = m.colors32; var u = m.uv; if (!first) sb.Append(","); first = false;
+                    sb.Append($"\n{{\"skin\":{s},\"name\":\"{g.name}\",\"bone\":{bone},\"v\":" + L(m.vertices.Select(v => V3(w.MultiplyPoint3x4(v)))) + ",\"n\":" + L(m.normals.Select(v => V3(g.transform.rotation * v))) + ",\"c\":" + L(c.Select((x, i) => { var k = u[i].x < -0.5f ? Color.white : tint; return N(x.r / 255f * k.r) + "," + N(x.g / 255f * k.g) + "," + N(x.b / 255f * k.b); })) + ",\"t\":" + L(m.triangles.Select(x => x.ToString())) + "}");
+                }
+            }
+            sb.Append("],\n\"skins\":" + L(all.Select(d => $"{{\"ru\":\"{d.Name.Ru}\",\"en\":\"{d.Name.En}\",\"body\":{d.Body},\"shirt\":{d.Shirt},\"shorts\":{d.Shorts},\"shoes\":{d.Shoes}}}")) + ",\n\"poses\":["); first = true;
+            void Pose(string n) { if (!first) sb.Append(","); first = false; sb.Append($"\n{{\"name\":\"{n}\",\"m\":" + L(b.Bones.Select(x => { var w = x.W; return L(new[] { V3(w.X), V3(w.Y), V3(w.Z), V3(w.T) }); })) + "}"); }
+            foreach (var (c, times) in new[] { (Clip.Idle, new[] { 0.3f }), (Clip.Run, new[] { 0, 0.08f, 0.16f, 0.24f, 0.32f, 0.40f }), (Clip.Leap, new[] { 0.2f }), (Clip.Fly, new[] { 0.3f }), (Clip.Tuck, new[] { 0.3f }), (Clip.Cheer, new[] { 0.2f, 0.5f }), (Clip.DanceA, new[] { 0.2f, 0.6f }), (Clip.DanceB, new[] { 0.3f }), (Clip.Kazachok, new[] { 0.2f, 0.5f }), (Clip.Floss, new[] { 0.2f, 0.5f }), (Clip.Robot, new[] { 0.4f }), (Clip.Climb, new[] { 0.3f }), (Clip.Sit, new[] { 0.5f }), (Clip.HandsFace, new[] { 1f }), (Clip.Ride, new[] { 0.4f }), (Clip.Salute, new[] { 0.5f }) })
+                foreach (float t in times) { b.Reset(); b.Play(c, 0, 1, true); for (int q = 0; q < 200; q++) b.Tick(1 / 60f); b.Time = t; b.Tick(0); Pose(c + "_" + N(t)); }
+            foreach (var (n, i, v) in new[] { ("BigHead", 0, 1.65f), ("BigHands", 1, 2.5f), ("BigFeet", 2, 2.1f), ("Buff", 3, 1.55f), ("Belly", 4, 2.6f), ("LongNeck", 5, 0.55f) }) { b.Reset(); b.MutGoal[i] = v; b.Play(Clip.Run, 0, 1, true); for (int q = 0; q < 200; q++) b.Tick(1 / 60f); b.Time = 0.16f; b.Tick(0); Pose("MUT_" + n); }
+            sb.Append("]}"); File.WriteAllText(file, sb.ToString());
+        }
         static unsafe void W<T>(BinaryWriter w, T[] v) where T : unmanaged { fixed (T* p = v) w.Write(new ReadOnlySpan<byte>(p, v.Length * sizeof(T))); }
         static void C(BinaryWriter w, Color c) { w.Write(c.r); w.Write(c.g); w.Write(c.b); w.Write(c.a); } static void V(BinaryWriter w, Vector3 v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); }
         static int Frame(string name, out long tris)

@@ -83,7 +83,7 @@ shirt = np.maximum(shirt, -ell((0, 1.075, .035), (.082, .075, .085)))  # выр�
 shorts = cut(core - .013, Y - .745, .575 - Y)
 for i in range(2): lg = cut(cone(P, *prims[9 + 7 * i][0]) - (.015 + .05 * np.clip(.62 - Y, 0, .3)), .425 - Y, Y - .70, (.009 - X * (1 if i else -1)) - 9 * np.clip(Y - .505, 0, 1)); shorts = np.minimum(shorts, smin(shorts, lg, .04))
 
-def build(F, target):
+def build(F, target, inset=0):  # inset — толщина одежды: живот под ней и над ней раздувается одинаково
     v, f, _, _ = marching_cubes(F, 0.0, spacing=(H, H, H)); v = v + lo; G = np.stack(np.gradient(F, H), -1); print("marching cubes", len(v), len(f))
     vv, ff = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - target / len(f), agg=4)
     g = ((vv - lo) / H).T
@@ -97,14 +97,14 @@ def build(F, target):
         if nm.endswith("L"): W[side > .02, b] = 0
         if nm.endswith("R"): W[side < -.02, b] = 0
     W[vv[:, 1] > 1.13] = 0; W[vv[:, 1] > 1.13, 3] = 1
-    bl = np.clip(1 - np.linalg.norm((vv - np.array([0, .78, .06])) / np.array([.17, .15, .16]), axis=1), 0, 1); bl = bl * bl * (3 - 2 * bl)
+    bl = np.clip(1 - np.linalg.norm((vv - nn * inset - np.array([0, .78, .06])) / np.array([.17, .15, .16]), axis=1), 0, 1); bl = bl * bl * (3 - 2 * bl)
     core = W[:, 0] + W[:, 1] + W[:, 2]; W[:, :3] *= (1 - bl)[:, None]; W[:, 4] = core * bl
     idx = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, idx, 1); w[w < .02 * w[:, :1]] = 0; w /= w.sum(1, keepdims=True)
     print("lod", target, "verts", len(vv), "tris", len(ff)); return vv, nn, idx, w, ff
 
 out = bytearray(struct.pack("<ii", 0x4D414D41, len(names)))
 for i in range(len(names)): out += struct.pack("<i3f", parent[i], *pos[i])
-lods = [build(F, 12000), build(F, 2600), build(shirt, 2600), build(shorts, 2200)]
+lods = [build(F, 12000), build(F, 2600), build(shirt, 2600, .034), build(shorts, 2200, .024)]
 out += struct.pack("<i", len(lods))
 for vv, nn, idx, w, ff in lods:
     out += struct.pack("<ii", len(vv), len(ff) * 3)
