@@ -6,7 +6,7 @@ namespace Mamalyga.Game
     public sealed class Cam
     {
         public readonly Camera C; Vector3 _pos, _look; float _fov = 60, _shake, _punch; public float Rate = 7; public bool Calm; Vector3 _tp, _tl; float _tf = 60;
-        public Cam(Transform parent) { var g = new GameObject("camera"); g.transform.SetParent(parent, false); C = g.AddComponent<Camera>(); C.clearFlags = CameraClearFlags.SolidColor; C.nearClipPlane = 0.25f; C.farClipPlane = 230; C.cullingMask = ~(1 << Ui.Layer); C.depth = 0; C.allowHDR = false; C.allowMSAA = true; }
+        public Cam(Transform parent) { var g = new GameObject("camera"); g.transform.SetParent(parent, false); C = g.AddComponent<Camera>(); C.clearFlags = CameraClearFlags.SolidColor; C.nearClipPlane = 0.5f; C.farClipPlane = 230; C.cullingMask = ~(1 << Ui.Layer); C.depth = 0; C.allowHDR = false; C.allowMSAA = true; }
         /// <summary>Вертикальный угол для портретного экрана: на узких телефонах дорога всё равно помещается целиком.</summary>
         static float Fit(float fov) { float a = C2(); return a < 0.5f ? 2 * Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * Mathf.Min(1.22f, 0.5f / a)) * Mathf.Rad2Deg : fov; }
         static float C2() => Screen.width / (float)Mathf.Max(1, Screen.height);

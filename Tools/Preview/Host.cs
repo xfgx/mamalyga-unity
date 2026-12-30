@@ -11,7 +11,8 @@ namespace Preview
     /// dotnet run -- -autotest -out папка [-levels N] [-w 540 -h 1200] [-video fps] [-from сек -to сек] [-startlevel N] [-frames макс]</summary>
     static class Host
     {
-        public static string Assets; static string _shot; static readonly Dictionary<long, int> Sent = new Dictionary<long, int>(); static readonly List<string> Index = new List<string>(); static FileStream _fs;
+        public static string Assets; public static float Now; /// <summary>Что и когда звучало — для sound.py.</summary>
+        public static readonly List<(float t, string clip, float vol, float pitch, bool loop)> Sounds = new List<(float, string, float, float, bool)>(); static string _shot; static readonly Dictionary<long, int> Sent = new Dictionary<long, int>(); static readonly List<string> Index = new List<string>(); static FileStream _fs;
         static string Arg(string[] a, string k, string d) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : d; }
         static int Main(string[] a)
         {
@@ -25,10 +26,13 @@ namespace Preview
             }
             var sw = System.Diagnostics.Stopwatch.StartNew(); int f = 0, vf = 0; int drawsMax = 0; long tris = 0; float acc = 0; for (; f < max && !app.Bot.Done; f++)
             {
-                app.Step(1 / 60f); float t = f / 60f; if (pause != "" && f == (int)(float.Parse(pause) * 60)) { app.Pause(); for (int q = 0; q < 30; q++) app.Step(1 / 60f); Frame("pause", out _); break; } string name = _shot; _shot = null; bool vid = false; if (fps > 0 && t >= from && t <= to) { acc += fps / 60f; if (acc >= 1) { acc -= 1; vid = true; } } if (t > to) break;
+                Now = f / 60f; app.Step(1 / 60f); float t = f / 60f; if (pause != "" && f == (int)(float.Parse(pause) * 60)) // остановить прогон и снять окно: -pauseat 9 -open pause|settings|ad
+                {
+                    string open = Arg(a, "-open", "pause"); if (open == "ad") app.Round.Adhd.Ad(); else if (open == "settings") typeof(App).GetMethod("Settings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(app, null); else app.Pause(); var bot = app.Bot; app.Bot = null; for (int q = 0; q < 40; q++) app.Step(1 / 60f); app.Bot = bot; Frame(open, out _); break;
+                } string name = _shot; _shot = null; bool vid = false; if (fps > 0 && t >= from && t <= to) { acc += fps / 60f; if (acc >= 1) { acc -= 1; vid = true; } } if (t > to) break;
                 if (name != null || vid) { int d = Frame(vid ? $"v{vf++:D5}" : name, out long tr); if (vid && name != null) { } if (d > drawsMax) { drawsMax = d; tris = tr; } } if (f % 30 == 0) GameObject.Sweep();
             }
-            File.WriteAllBytes(Path.Combine(o, "atlas.bin"), Texture2D.Last.Data); File.WriteAllText(Path.Combine(o, "index.json"), "{\"w\":" + Screen.width + ",\"h\":" + Screen.height + ",\"aw\":" + Texture2D.Last.width + ",\"ah\":" + Texture2D.Last.height + ",\"frames\":[" + string.Join(",", Index) + "]}"); _fs.Dispose();
+            File.WriteAllBytes(Path.Combine(o, "atlas.bin"), Texture2D.Last.Data); File.WriteAllText(Path.Combine(o, "index.json"), "{\"w\":" + Screen.width + ",\"h\":" + Screen.height + ",\"aw\":" + Texture2D.Last.width + ",\"ah\":" + Texture2D.Last.height + ",\"frames\":[" + string.Join(",", Index) + "]}"); _fs.Dispose(); File.WriteAllLines(Path.Combine(o, "sounds.tsv"), Sounds.Select(s => FormattableString.Invariant($"{s.t:F3}\t{Path.GetFileName(s.clip)}\t{s.vol:F2}\t{s.pitch:F3}\t{(s.loop ? 1 : 0)}")));
             Console.WriteLine($"Кадров игры {f} ({f / 60f:F0} с), {sw.ElapsedMilliseconds} мс; снято {Index.Count}; максимум вызовов отрисовки {drawsMax}, треугольников {tris / 1000} тыс."); return app.Bot.Ok || max < 40000 ? 0 : 1;
         }
 

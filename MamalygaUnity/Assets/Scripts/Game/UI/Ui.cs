@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace Mamalyga.Game
 {
-    /// <summary>Интерфейс на собственных сетках: ширина всегда 1080 единиц, начало координат — центр экрана.</summary>
+    /// <summary>Интерфейс на собственных сетках: ширина 1080 единиц (на планшетах больше, чтобы высота была не меньше 1920), начало координат — центр экрана.</summary>
     public static class Ui
     {
-        public const int Layer = 5; public static Camera Cam; public static Transform Root; public static float H = 1920, Top = 900, Bottom = -900;
+        public const int Layer = 5; public static Camera Cam; public static Transform Root; public static float W = 1080, H = 1920, Top = 900, Bottom = -900;
         public static readonly List<Btn> Buttons = new List<Btn>(); static int _sw, _sh;
         public static readonly Color Ink = Palette.Hex(0x12305F), Panel = Palette.Hex(0xF4FAFF), Gold = Palette.Hex(0xFFC62E), Red = Palette.Hex(0xE93B4E), Green = Palette.Hex(0x35C977), Cyan = Palette.Hex(0x19B4FF);
 
@@ -18,11 +18,11 @@ namespace Mamalyga.Game
         }
         public static bool Fit()
         {
-            if (_sw == Screen.width && _sh == Screen.height) return false; _sw = Screen.width; _sh = Screen.height; float px = 1080f / _sw; H = _sh * px; Cam.orthographicSize = H * 0.5f * 0.01f; Root.localScale = new Vector3(0.01f, 0.01f, 0.01f);
+            if (_sw == Screen.width && _sh == Screen.height) return false; _sw = Screen.width; _sh = Screen.height; W = Mathf.Max(1080f, 1920f * _sw / Mathf.Max(1, _sh)); float px = W / _sw; H = _sh * px; Cam.orthographicSize = H * 0.5f * 0.01f; Root.localScale = new Vector3(0.01f, 0.01f, 0.01f);
             var s = Screen.safeArea; Top = H * 0.5f - (_sh - s.yMax) * px - 30; Bottom = -H * 0.5f + s.yMin * px + 30; return true;
         }
-        public static Vector2 FromPx(Vector2 p) => new Vector2((p.x / Screen.width - 0.5f) * 1080, (p.y / Screen.height - 0.5f) * H);
-        public static Vector2 ToPx(Vector2 u) => new Vector2((u.x / 1080 + 0.5f) * Screen.width, (u.y / H + 0.5f) * Screen.height);
+        public static Vector2 FromPx(Vector2 p) => new Vector2((p.x / Screen.width - 0.5f) * W, (p.y / Screen.height - 0.5f) * H);
+        public static Vector2 ToPx(Vector2 u) => new Vector2((u.x / W + 0.5f) * Screen.width, (u.y / H + 0.5f) * Screen.height);
         /// <summary>Точка мира → координаты интерфейса.</summary>
         public static Vector2 FromWorld(Camera cam, Vector3 w) { var p = cam.WorldToScreenPoint(w); return FromPx(new Vector2(p.x, p.y)); }
 
