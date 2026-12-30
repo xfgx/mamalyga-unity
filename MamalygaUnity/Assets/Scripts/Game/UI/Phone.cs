@@ -9,7 +9,7 @@ namespace Mamalyga.Game
     {
         const float PW = 760, SW = 704, Shown = 690; const int Rows = 5, Bars = 13; static readonly Color Case = Palette.Hex(0x141A2E), Top = Palette.Hex(0x4B2FC9), Low = Palette.Hex(0x1B1147), Dim = Palette.Hex(0xB9AEF0), Pill = Palette.Hex(0x6A4DF0);
         static readonly int[] Art = { 0xFFC62E, 0xFF6FC4, 0x35C977, 0x19B4FF, 0xFF7A2E, 0xA05CFF, 0xE93B4E };
-        readonly App _a; readonly Transform _root; Transform _page, _cover; readonly Shape[] _eq = new Shape[Bars]; Label _by, _note; Btn _play; public bool Open { get; private set; } float _k, _t, _noteT; bool _list; int _pg;
+        readonly App _a; readonly Transform _root; Transform _page, _cover; readonly Shape[] _eq = new Shape[Bars]; Label _by, _note; Btn _play; public bool Open { get; private set; } float _k, _t, _noteT; bool _list; int _pg, _shown;
         /// <summary>0 — в кармане, 1 — перед носом.</summary>
         public float K => _k;
 
@@ -33,7 +33,7 @@ namespace Mamalyga.Game
         }
         void Now()
         {
-            int i = Player.Index; var it = Player.Now; bool own = it.Id.StartsWith(Playlist.Own); var c = Palette.Hex(Art[i % Art.Length]); var cv = Ui.Group(_page, new Vector2(-225, -218), "cover"); Ui.Rect(cv, Vector2.zero, new Vector2(200, 200), 40, Color.Lerp(c, Color.white, 0.25f), c, 203); _cover = Ui.Group(cv, Vector2.zero, "spin"); new Label(_cover, i == 0 ? "📺" : it.Id == Playlist.Other ? "📱" : own ? "❤" : i % 3 == 0 ? Loc.Mama : i % 3 == 1 ? "🎵" : "🪩", new Vector3(0, 4, 0), 130, Color.white, Color.Lerp(c, Ui.Ink, 0.55f), 0.16f, true, 205);
+            int i = _shown = Player.Index; var it = Player.Now; bool own = it.Id.StartsWith(Playlist.Own); var c = Palette.Hex(Art[i % Art.Length]); var cv = Ui.Group(_page, new Vector2(-225, -218), "cover"); Ui.Rect(cv, Vector2.zero, new Vector2(200, 200), 40, Color.Lerp(c, Color.white, 0.25f), c, 203); _cover = Ui.Group(cv, Vector2.zero, "spin"); new Label(_cover, i == 0 ? "📺" : it.Id == Playlist.Other ? "📱" : own ? "❤" : i % 3 == 0 ? Loc.Mama : i % 3 == 1 ? "🎵" : "🪩", new Vector3(0, 4, 0), 130, Color.white, Color.Lerp(c, Ui.Ink, 0.55f), 0.16f, true, 205);
             Ui.Text(_page, it.Title, new Vector2(-95, -165), 54, Color.white, 206, -420, -1); _by = Ui.Text(_page, it.By, new Vector2(-95, -220), 38, Dim, 206, -420, -1); _note = Ui.Text(_page, "", new Vector2(-95, -252), 40, Ui.Gold, 206, 400, -1); _note.Active = false; for (int b = 0; b < Bars; b++) { var m = new MeshB(); m.Round(0, 0, 20, 60, 10, Color.white, Color.white); _eq[b] = new Shape(_page, new Vector2(-84 + b * 33, -292), m, 205) { Tint = Color.Lerp(c, Color.white, 0.35f) }; }
             new Btn(_page, new Vector2(-215, -420), new Vector2(180, 130), "◀", Pill, () => Go(-1), 207, 70, null, 60); _play = new Btn(_page, new Vector2(0, -420), new Vector2(210, 150), Player.On ? "⏸" : "▶", Palette.Hex(0xFF4F9A), () => { Player.Toggle(); _play.Title.Set(Player.On ? "⏸" : "▶"); }, 207, 84, null, 70); new Btn(_page, new Vector2(215, -420), new Vector2(180, 130), "⏩", Pill, () => Go(1), 207, 70, null, 60);
             new Btn(_page, new Vector2(-172, -580), new Vector2(330, 108), Loc.T("ТРЕКИ", "TRACKS"), Palette.Hex(0x3A2A8C), () => { _list = true; _pg = Player.Index / Rows; Page(); }, 207, 50, null, 40); new Btn(_page, new Vector2(172, -580), new Vector2(330, 108), Loc.T("МОЯ МУЗЫКА", "MY MUSIC"), Ui.Green, Mine, 207, 50, null, 40);
@@ -67,7 +67,7 @@ namespace Mamalyga.Game
         public void Tick()
         {
             var st = _a.Round != null ? _a.Round.State : Mode.Dead; if (Open && st != Mode.Ready && st != Mode.Run && st != Mode.Roam) Show(false); if (Open && st == Mode.Ready && Touch1.Down && !Over(Touch1.Pos)) { Show(false); Touch1.Eat(); }
-            _k = Mathf.MoveTowards(_k, Open ? 1 : 0, Clock.Udt * 4.5f); if (_k <= 0) { if (_root.gameObject.activeSelf) _root.gameObject.SetActive(false); return; } _t += Clock.Udt; _root.localPosition = new Vector3(0, Mathf.Lerp(-Ui.H * 0.5f - 60, Ui.Bottom + Shown, Ease.Out(_k)), 0); if (_list || _by == null) return;
+            _k = Mathf.MoveTowards(_k, Open ? 1 : 0, Clock.Udt * 4.5f); if (_k <= 0) { if (_root.gameObject.activeSelf) _root.gameObject.SetActive(false); return; } _t += Clock.Udt; _root.localPosition = new Vector3(0, Mathf.Lerp(-Ui.H * 0.5f - 60, Ui.Bottom + Shown, Ease.Out(_k)), 0); if (_list || _by == null) return; if (_shown != Player.Index) Page(); // песня кончилась, заиграла следующая
             if (_noteT > 0 && (_noteT -= Clock.Udt) <= 0) Note(false); bool on = Player.On && Sfx.On && !Clock.Paused; float bt = Sfx.Beat; _cover.localRotation = Quaternion.Euler(0, 0, on ? Mathf.Sin(Sfx.BeatTime * Mathf.PI * 0.5f) * 11 : 0); float cs = 1 + (on ? 0.12f * bt : 0); _cover.localScale = new Vector3(cs, cs, 1);
             for (int i = 0; i < Bars; i++) if (_eq[i] != null) { float h = on ? 0.16f + 0.5f * bt * (0.5f + 0.5f * Mathf.Sin(i * 2.4f + (int)Sfx.BeatTime * 1.7f)) + 0.34f * Mathf.Abs(Mathf.Sin(_t * (2.2f + i % 4) + i)) : 0.12f; _eq[i].tr.localScale = new Vector3(1, h * 1.35f, 1); }
         }

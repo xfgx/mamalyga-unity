@@ -79,6 +79,6 @@ namespace Mamalyga.Game
         /// <summary>Дальше и назад. Если играет чужое приложение — нажимаем кнопки ему.</summary>
         public static void Step(int d) { if (Other) { OwnMusic.Key(d > 0 ? 87 : 88); return; } int from = Index; for (int k = 1; k < Items.Count; k++) { int i = (from + d * k + Items.Count * k) % Items.Count; if (Items[i].Id == Playlist.Other) continue; if (Select(i)) return; from = Index; } }
         public static void Toggle() { if (Other) OwnMusic.Key(85); else On = !On; }
-        public static void Tick() { if (!OwnMusic.Ended) return; OwnMusic.Ended = false; Step(1); }
+        public static void Tick() { if (!OwnMusic.Ended) return; OwnMusic.Ended = false; if (Now.Id.StartsWith(Playlist.Own) && Select(Index + 1 < Items.Count ? Index + 1 : FirstOwn)) return; Step(1); } // свои песни идут по кругу
     }
 }
