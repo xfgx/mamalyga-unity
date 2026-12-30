@@ -16,19 +16,19 @@ namespace Mamalyga.Game
         public Adhd(Round g, Transform world, Rng r) { _g = g; _r = r; _world = world; _ui = Ui.Group(Ui.Root, Vector2.zero, "adhd"); if (g.Plan.Number == 1) { _nextEvent = 7; _nextMission = 1000; } }
         public void Destroy() { Ui.Destroy(_ui); }
         /// <summary>Любое событие по номеру — для автоигрока и для мешка случайностей.</summary>
-        public const int Kinds = 14; /// <summary>На экране уже что-то висит: второе не лезет поверх.</summary>
+        public const int Kinds = 20; static bool OnScreen(int e) => e >= 9 && e <= 13 || e == 19; /// <summary>На экране уже что-то висит: второе не лезет поверх.</summary>
         public bool Showing => _ui.childCount > 0; bool Crowded => Showing || _g.Hud.Titled || _g.App.Toasting || _g.Phoning;
         public void Do(int e)
         {
-            switch (e) { case 0: Pigeon(); break; case 1: Chaser(); break; case 2: Balloon(); break; case 3: Flock(); break; case 4: BigPigeon(); break; case 5: Ufo(); break; case 6: Valera(); break; case 7: House(); break; case 8: _g.Rain(4.5f); break; case 9: Note(); break; case 10: Chat(); break; case 11: Errors(); break; case 12: Call(); break; default: Loading(); break; }
+            switch (e) { case 0: Pigeon(); break; case 1: Chaser(); break; case 2: Balloon(); break; case 3: Flock(); break; case 4: BigPigeon(); break; case 5: Ufo(); break; case 6: Valera(); break; case 7: House(); break; case 8: _g.Rain(4.5f); break; case 9: Note(); break; case 10: Chat(); break; case 11: Errors(); break; case 12: Call(); break; case 13: Loading(); break; case 14: Paracows(); break; case 15: Police(); break; case 16: Marathon(); break; case 17: GoldPigeon(); break; case 18: Launch(); break; default: Battery(); break; }
         }
 
         public void Tick()
         {
             TickBall(); TickActors(); bool run = _g.State == Mode.Run; if (!run && _g.State != Mode.Roam || _g.Dancing || run && _g.App.Fade > 0.05f) return; // под чёрным экраном ничего не начинается
             float dt = Clock.Dt; if ((_nextIdle -= dt) < 0) { _nextIdle = _r.Range(10, 17); _g.Hud.Say("idle", 0); }
-            if ((_nextEvent -= dt) < 0) { _nextEvent = Calm ? _r.Range(17, 26) : _g.Plan.Law == Law.Pigeons ? _r.Range(4, 6) : _r.Range(6, 9.5f); if (_bag.Count == 0) for (int i = 0; i < Kinds; i++) if ((!Calm || i < 8) && (_g.Plan.Number > 1 || i < 10)) _bag.Add(i); if (_g.Plan.Law == Law.Pigeons && _r.Chance(0.55f)) { if (_r.Chance(0.3f)) BigPigeon(); else Flock(); return; } int k = _r.Int(0, _bag.Count), e = _bag[k]; if (e >= 9 && (Crowded || run && !_g.Clear(11))) { _nextEvent = 0.7f; return; } _bag.RemoveAt(k); Do(e); }
-            if (run && !Calm && _g.Hud.Mission == null && (_nextMission -= dt) < 0 && !Crowded && _g.Clear(16)) { _nextMission = _r.Range(11, 17); int k; do k = _r.Int(0, 7); while (k == _lastM); _lastM = k; _g.Hud.StartMission(Mission.Make((MissionKind)k)); }
+            if ((_nextEvent -= dt) < 0) { _nextEvent = Calm ? _r.Range(17, 26) : _g.Plan.Law == Law.Pigeons ? _r.Range(4, 6) : _r.Range(6, 9.5f); if (_bag.Count == 0) for (int i = 0; i < Kinds; i++) if ((!Calm || i != 8 && !OnScreen(i)) && (_g.Plan.Number > 1 || i < 10 || i == 14)) _bag.Add(i); if (_g.Plan.Law == Law.Pigeons && _r.Chance(0.55f)) { if (_r.Chance(0.3f)) BigPigeon(); else Flock(); return; } int k = _r.Int(0, _bag.Count), e = _bag[k]; if (OnScreen(e) && (Crowded || run && !_g.Clear(11)) || (e == 16 || e == 17) && (!run || !_g.Clear(26) || _g.Aloft || _g.Beamed)) { _nextEvent = 0.7f; return; } _bag.RemoveAt(k); Do(e); }
+            if (run && !Calm && _g.Hud.Mission == null && (_nextMission -= dt) < 0 && !Crowded && _g.Clear(16)) { _nextMission = _r.Range(11, 17); int k; do k = _r.Int(0, Enum.GetValues(typeof(MissionKind)).Length); while (k == _lastM); _lastM = k; _g.Hud.StartMission(Mission.Make((MissionKind)k)); }
         }
 
         // ================================================================= экранное
@@ -116,9 +116,10 @@ namespace Mamalyga.Game
         /// <summary>Сторона, где сейчас нет съезда: большие штуки не закрывают двери.</summary>
         int FreeSide() { int s = _r.Sign; foreach (var e in _g.Track.Exits) if (e.Side == s && _g.Z > e.Z - 60 && _g.Z < e.Z + 70) return -s; return s; }
 
-        Transform Bird(Vector3 at, float scale)
+        static Mesh Dye(string id, bool gold, Mesh other) { var m = gold ? Slots.Paintable(id) : null; return m ? m : other; }
+        Transform Bird(Vector3 at, float scale, bool gold = false)
         {
-            var t = New("bird", at); var b = Kit.Obj("p", t, Hats.PigeonMesh(), Kit.Clay); b.transform.localScale = Vector3.one * 3.4f; Kit.Obj("wing", t, Toys.Wing(-1), Kit.Clay, new Vector3(-0.2f, 0.52f, -0.05f)); Kit.Obj("wing", t, Toys.Wing(1), Kit.Clay, new Vector3(0.2f, 0.52f, -0.05f)); t.localScale = Vector3.one * scale; return t;
+            var t = New("bird", at); var b = Kit.Obj("p", t, Dye("pigeon", gold, Hats.PigeonMesh()), Kit.Clay); b.transform.localScale = Vector3.one * 3.4f; Kit.Obj("wing", t, Dye("pigeon_wing_l", gold, Toys.Wing(-1)), Kit.Clay, new Vector3(-0.2f, 0.52f, -0.05f)); Kit.Obj("wing", t, Dye("pigeon_wing_r", gold, Toys.Wing(1)), Kit.Clay, new Vector3(0.2f, 0.52f, -0.05f)); t.localScale = Vector3.one * scale; return t;
         }
         static void Flap(Transform t, float time, float rate) { float w = Mathf.Sin(time * rate) * 48 + 8; t.GetChild(1).localRotation = Quaternion.Euler(0, 0, -w); t.GetChild(2).localRotation = Quaternion.Euler(0, 0, w); }
         public void Pigeon()
@@ -148,17 +149,68 @@ namespace Mamalyga.Game
             var bm = new MeshB(); var c0 = new Color(0.72f, 1, 0.86f, 0.55f); var c1 = new Color(0.72f, 1, 0.86f, 0.05f); bm.Lathe(new Vector3(0, -10, 0), new[] { new Vector2(2.7f, 0), new Vector2(1.0f, 9.8f) }, c0, 22, new[] { c1, c0 }); var beam = Kit.Obj("beam", t, bm.ToMesh("beam"), Kit.Flat, Vector3.zero, false); beam.SetActive(false); var cow = Models.Put("cow", _world, new Vector3(x, gy, _g.Z + 40), 60).transform; Sfx.Play("ufo", 0.6f); bool moo = false; float dz = 40; bool run = _g.State == Mode.Run;
             Add(t, Vector3.zero, 6.4f, (a, dt) => { if (!cow) return; dz -= dt * (run ? 4.6f : 0); float zz = _g.Z + dz, k = Ease.InOut(a.t / 1.3f), up = Mathf.Clamp01((a.t - 1.6f) / 2.4f), off = Mathf.Max(0, a.t - 4.5f); if (a.t < 0.1f || run && a.t < 1.6f) cow.position = new Vector3(x, gy, zz); if (run) cow.position = new Vector3(x, cow.position.y, zz); a.tr.position = new Vector3(Mathf.Lerp(x + s * 26, x, k) - s * off * off * 26, Mathf.Lerp(gy + 17, gy + 10, k) + off * off * 14, cow.position.z); a.tr.rotation = Quaternion.Euler(6 * Mathf.Sin(a.t * 5), a.t * 160, 6 * Mathf.Cos(a.t * 4)); beam.SetActive(a.t > 1.3f && a.t < 4.4f); if (up > 0) { if (!moo) { moo = true; Sfx.Play("moo", 0.8f, 1.3f); _g.Hud.Say("ufo", 3); _g.App.Give(Feat.Ufo); } cow.position = new Vector3(x, Mathf.Lerp(gy, gy + 9, up * up), cow.position.z); cow.rotation = Quaternion.Euler(up * 220, a.t * 190, up * 90); float q = 1 - 0.55f * up; cow.localScale = new Vector3(q, q, q); } if (up >= 1 && cow.gameObject.activeSelf) cow.gameObject.SetActive(false); if (a.t > 6.3f && cow) UnityEngine.Object.Destroy(cow.gameObject); });
         }
+        /// <summary>Сторона, которую видно вдали: дорога загибается в другую.</summary>
+        int OpenSide() => _g.Plan.BendX * Mathf.Sin(_g.Z * _g.Plan.BendFreq + 0.6f) > 0 ? -1 : 1;
         /// <summary>Большой Валера. Просто идёт. Он добрый.</summary>
         public void Valera()
         {
-            int s = FreeSide(); var b = new Body(_world, RedView.Red, 1); b.Scale = 9; Kit.Obj("face", b.HeadT, Face.Plain(2), Kit.Clay, Vector3.zero, false); Hats.Make(b, Hat.Ushanka); b.tr.position = new Vector3(s * 14.5f, Track.GY - 0.2f, _g.Z + 78); b.tr.rotation = Quaternion.Euler(0, 180 + s * 8, 0); b.Play(Clip.Walk, 0, 0.42f); int step = 0; bool hi = false; _g.App.Give(Feat.Giant); _g.Hud.Say("giant", 3);
-            Add(b.tr, new Vector3(0, 0, _g.State == Mode.Run ? -1.5f : -5), 9, (a, dt) => { b.Tick(dt); int q = (int)(a.t * 1.15f); if (q != step) { step = q; Sfx.Play("thud", 0.8f, 0.45f); _g.App.Cam.Shake(0.32f); Fx.Dust(b.tr.position, 6, 6, 2); } if (!hi && a.t > 1.6f) { hi = true; b.Play(Clip.Wave, 0.4f, 0.7f); a.v = Vector3.zero; Fx.Text(b.HeadPos + new Vector3(-s * 2, 3.4f, 0), Loc.T("ПРИВЕТ,\nМАЛЕНЬКИЙ", "HELLO,\nTINY"), Color.white, 1.3f, 2.2f); Sfx.Voice(6); } if (a.t > 4.2f && b.Current == Clip.Wave) { b.Play(Clip.Walk, 0.4f, 0.42f); a.v = new Vector3(s * 2.5f, 0, -2); } });
+            int s = OpenSide(); var b = new Body(_world, RedView.Red, 1); b.Scale = 9; Kit.Obj("face", b.HeadT, Face.Plain(2), Kit.Clay, Vector3.zero, false); Hats.Make(b, Hat.Ushanka); b.tr.position = new Vector3(s * 12.5f, Track.GY - 0.2f, _g.Z + 78); b.tr.rotation = Quaternion.Euler(0, 180 + s * 8, 0); b.Play(Clip.Walk, 0, 0.42f); int step = 0; bool hi = false; _g.App.Give(Feat.Giant); _g.Hud.Say("giant", 3);
+            Add(b.tr, new Vector3(0, 0, _g.State == Mode.Run ? -1.5f : -5), 9, (a, dt) => { b.Tick(dt); int q = (int)(a.t * 1.15f); if (q != step) { step = q; Sfx.Play("thud", 0.8f, 0.45f); _g.App.Cam.Shake(0.32f); Fx.Dust(b.tr.position, 6, 6, 2); } if (!hi && a.t > 1.6f) { hi = true; b.Play(Clip.Wave, 0.4f, 0.7f); a.v = Vector3.zero; Fx.Text(new Vector3(s * 0.5f, b.HeadPos.y + 3.4f, b.HeadPos.z), Loc.T("ПРИВЕТ,\nМАЛЕНЬКИЙ", "HELLO,\nTINY"), Color.white, 1.05f, 2.2f); Sfx.Voice(6); } if (a.t > 4.2f && b.Current == Clip.Wave) { b.Play(Clip.Walk, 0.4f, 0.42f); a.v = new Vector3(s * 2.5f, 0, -2); } });
         }
         /// <summary>Дом подпрыгнул. Бывает.</summary>
         public void House()
         {
             int s = FreeSide(); var t = New("house", new Vector3(s * 12.5f, Track.GY, _g.Z + 34)); Kit.Obj("house", t, Toys.House(), Kit.Clay); _g.Hud.Say("house", 2); int hop = -1;
             Add(t, new Vector3(0, 0, _g.State == Mode.Run ? 6.5f : 0), 5.4f, (a, dt) => { float f = a.t * 1.7f; int q = (int)f; float u = f - q, up = 4 * u * (1 - u); a.tr.position = new Vector3(a.tr.position.x, Track.GY + 2.4f * up + (up > 0.05f ? 0.9f * Mathf.Min(1, up * 3) : 0), a.tr.position.z); a.tr.rotation = Quaternion.Euler(0, 12 * Mathf.Sin(a.t * 3), (q % 2 == 0 ? 7 : -7) * up); float sq = 1 - 0.18f * Mathf.Max(0, 1 - up * 4); a.tr.localScale = new Vector3(2 - sq, sq, 2 - sq); if (q != hop) { hop = q; if (q > 0) { Sfx.Play("boing", 0.6f, 0.6f); Fx.Dust(a.tr.position, 8, 5, 1.6f); _g.App.Cam.Shake(0.2f); } } });
+        }
+        /// <summary>Десант: коровы на парашютах, на своих местах и без эмоций.</summary>
+        public void Paracows()
+        {
+            int s = FreeSide(); _g.Hud.Say("paracow", 2); Sfx.Play("moo", 0.7f, 1.2f); bool run = _g.State == Mode.Run; for (int i = 0; i < 5; i++)
+            {
+                var t = New("para", new Vector3(s * (6.5f + (i % 3) * 3.1f), 11 + i * 2.2f, _g.Z + 24 + i * 5)); Models.Put("cow", t, Vector3.zero, 180 + i * 37, 0.95f); var m = new MeshB(); var c = Palette.Hex(new[] { 0xE0313C, 0xFFC62E, 0x2FA7C9, 0x35C977, 0xB07CFF }[i]); m.Mat(Tx.Cloth); m.Lathe(new Vector3(0, 3.1f, 0), new[] { new Vector2(1.7f, 0), new Vector2(1.45f, 0.5f), new Vector2(0.85f, 0.95f), new Vector2(0, 1.12f) }, c, 14); m.Mat(Tx.None); for (int k = 0; k < 4; k++) { float a = k * Mathf.PI / 2 + 0.7f; m.Cyl(new Vector3(0, 1.45f, 0), new Vector3(Mathf.Cos(a) * 1.65f, 3.1f, Mathf.Sin(a) * 1.65f), 0.012f, 0.012f, 0.002f, Color.white, 4); } Kit.Obj("dome", t, m.ToMesh("dome"), Kit.Clay); float ph = i * 1.3f; bool down = false;
+                Add(t, new Vector3(0, -2.5f, run ? 5.5f : 0), 8.5f, (a, dt) => { if (down) return; a.tr.rotation = Quaternion.Euler(0, 0, 9 * Mathf.Sin(a.t * 1.7f + ph)); if (a.tr.position.y < Track.GY + 0.02f) { down = true; a.v = Vector3.zero; a.tr.position = new Vector3(a.tr.position.x, Track.GY, a.tr.position.z); a.tr.rotation = Quaternion.identity; a.tr.GetChild(1).localScale = new Vector3(1.2f, 0.16f, 1.2f); Fx.Dust(a.tr.position, 6, 3); Sfx.Play("moo", 0.3f, 1 + ph * 0.05f); } });
+            }
+        }
+        /// <summary>Полиция едет рядом и просит бежать помедленнее.</summary>
+        public void Police()
+        {
+            int s = FreeSide(); bool run = _g.State == Mode.Run; var t = New("police", new Vector3(s * 6.4f, Track.GY, _g.Z + 14)); Models.Put("cop", t, Vector3.zero, 0, 1.5f); var lights = new Transform[2]; for (int k = 0; k < 2; k++) { var m = new MeshB(); m.Glow = 1; m.Ball(Vector3.zero, new Vector3(0.24f, 0.17f, 0.17f), Palette.Hex(k == 0 ? 0xFF2B3D : 0x2F7BFF), 10); lights[k] = Kit.Obj("lamp", t, m.ToMesh("lamp"), Kit.Clay, new Vector3(k == 0 ? -0.4f : 0.4f, 1.9f, -0.1f), false).transform; } new Label(t, Loc.T("ГРАЖДАНИН, ПОМЕДЛЕННЕЕ", "SIR, SLOW DOWN"), new Vector3(-s * 0.6f, 3.6f, 0), 0.8f, Color.white, Palette.Hex(0x1548A8), 0.34f, false, 3, 5.4f); Sfx.Play("alarm", 0.35f, 1.4f); _g.Hud.Say("police", 2);
+            Add(t, Vector3.zero, 6.5f, (a, dt) => { float goal = _g.Z + (a.t < 4.6f ? 29 : 90), z = Mathf.MoveTowards(a.tr.position.z, goal, (run ? 22 : 9) * dt); a.tr.position = new Vector3(s * 6.4f, Track.GY + 0.04f * Mathf.Abs(Mathf.Sin(a.t * 17)), z); int b = Calm ? 0 : (int)(a.t * 3) % 2; for (int k = 0; k < 2; k++) lights[k].localScale = Vector3.one * (Calm || b == k ? 1.25f : 0.75f); });
+        }
+        /// <summary>Марафон: толпа с номерами обгоняет с двух сторон и уходит вперёд. Кто-то из них — курьер.</summary>
+        public void Marathon()
+        {
+            _g.Hud.Say("marathon", 2); Sfx.Play("whistle", 0.5f); for (int i = 0; i < 8; i++)
+            {
+                int n = i; float x = (i % 2 == 0 ? -1 : 1) * (2.1f + (i / 2 % 2) * 0.95f); var b = Round.MakeLad(_world, i, 0.95f + 0.07f * (i % 3)); b.tr.position = new Vector3(x, 0, _g.Z - 9 - i * 1.7f); b.Play(i == 5 ? Clip.Kazachok : Clip.Run, 0, 1.2f); b.Time = i * 0.3f; new Label(b.tr, (17 + i * 31 % 80).ToString(), new Vector3(0, 1.02f, -0.24f), 0.26f, Palette.Hex(0x1B2440), Color.white, 0.4f, false, 2);
+                Add(b.tr, new Vector3(0, 0, 15.5f + 0.5f * (n % 3)), 5.5f, (a, dt) => { b.Tick(dt); foreach (var g in _g.Gaps) { float d = a.tr.position.z - g.Z; if (d > -1 && d < g.Len + 1) { float u = Mathf.Clamp01((d + 1) / (g.Len + 2)); a.tr.position = new Vector3(a.tr.position.x, 4 * 1.6f * u * (1 - u), a.tr.position.z); return; } } a.tr.position = new Vector3(a.tr.position.x, 0, a.tr.position.z); });
+            }
+        }
+        /// <summary>Золотой голубь удирает по дороге и сорит мамалыгой. Догнал — твоё.</summary>
+        public void GoldPigeon()
+        {
+            var t = Bird(new Vector3(_g.X > 0 ? -1.8f : 1.8f, 1.1f, _g.Z + 13), 1.25f, true); var gold = new MeshB(); gold.Glow = 0.75f; gold.Torus(new Vector3(0, 0.95f, 0), 0.34f, 0.045f, Ui.Gold, 20, 6); var tint = new MaterialPropertyBlock(); tint.SetColor("_Color", new Color(2.5f, 1.65f, 0.28f)); foreach (var q in t.GetComponentsInChildren<MeshRenderer>()) q.SetPropertyBlock(tint); Kit.Obj("gold", t, gold.ToMesh("gold"), Kit.Clay); _gold = t; float drop = 0.2f; bool got = false; _g.Hud.Say("goldbird", 4); Sfx.Play("coo", 0.9f, 1.5f); Sfx.Play("win", 0.4f, 1.4f);
+            Add(t, Vector3.zero, 9, (a, dt) =>
+            {
+                Flap(a.tr, a.t, 24); var p = a.tr.position; if (got) { a.tr.position = p + new Vector3(3, 9, 6) * dt; return; } if (_g.State != Mode.Run) { a.tr.position = p + new Vector3(0, 6, 9) * dt; return; } float gap = p.z - _g.Z, v = Mathf.Lerp(3.5f, 11.5f, Mathf.Clamp01((9 - gap) / 7)) * (a.t > 6.5f ? 1.9f : 1); if (!_g.Phoning) p.z += v * dt; p.x = 2.3f * Mathf.Sin(a.t * 1.7f); p.y = 1.0f + 0.25f * Mathf.Sin(a.t * 7); if (a.t > 6.5f) p.y += 7 * (a.t - 6.5f); a.tr.position = p; a.tr.rotation = Quaternion.Euler(0, 40 * Mathf.Cos(a.t * 1.7f), 0); if (!Calm) Fx.Spark(p, 1, Ui.Gold, 2, 0.10f);
+                if ((drop -= dt) < 0 && a.t < 6.5f && !_g.Plan.InGap(p.z, 1)) { drop = 0.34f; _g.AddCoin(new Vector3(p.x, 0, p.z)); } if (a.t < 6.6f && Mathf.Abs(p.z - _g.Z) < 1.5f && Mathf.Abs(p.x - _g.X) < 1.2f && _g.Y < 2.4f) { got = true; _g.AddCoins(25); Fx.Confetti(p, 40, 7); Fx.Text(p + Vector3.up, "+" + 25 * _g.CoinWorth + " " + Loc.Mama, Ui.Gold, 1.2f, 1.2f); Sfx.Play("win", 0.8f, 1.2f); Haptics.Heavy(); _g.Hud.Say("goldbird_ok", 4); }
+            });
+        }
+        Transform _gold; /// <summary>Где золотой голубь — для автоигрока.</summary>
+        public Vector3? Gold => _gold ? _gold.position : (Vector3?)null;
+        /// <summary>Сосед запускает ракету со двора. Она почти взлетает.</summary>
+        public void Launch()
+        {
+            int s = OpenSide(); bool run = _g.State == Mode.Run; var t = New("rocket", new Vector3(s * 8.6f, Track.GY, _g.Z + 58)); if (Slots.Has("rocket")) Kit.Obj("r", t, Slots.Solo("rocket"), Kit.Clay).transform.localScale = Vector3.one * 1.3f; else Kit.Obj("r", t, Toys.House(), Kit.Clay); var f = new MeshB(); f.Glow = 1; f.Lathe(Vector3.zero, new[] { new Vector2(0.02f, -4), new Vector2(0.6f, -2), new Vector2(0.8f, -0.8f), new Vector2(0.5f, 0) }, Palette.Hex(0xFFB347), 12); var fire = Kit.Obj("fire", t, f.ToMesh("fire"), Kit.Clay, new Vector3(0, 0.4f, 0), false).transform; _g.Hud.Say("launch", 2); Sfx.Play("cannon", 0.4f, 0.6f); float puff = 0;
+            Add(t, new Vector3(0, 0, run ? 6.5f : 0), 7, (a, dt) => { float up = Mathf.Max(0, a.t - 0.9f), p = a.tr.position.x; fire.localScale = new Vector3(1, 0.7f + 0.4f * Mathf.PerlinNoise(a.t * 13, 0), 1); a.tr.position = new Vector3(p + (up > 2.2f ? s * 5 * (up - 2.2f) * dt : 0), Track.GY + 1.5f * up * up, a.tr.position.z); a.tr.rotation = Quaternion.Euler(0, a.t * 40, up > 2.2f ? -s * 16 * (up - 2.2f) : 1.2f * Mathf.Sin(a.t * 30)); if ((puff -= dt) < 0 && a.t < 2.4f) { puff = 0.09f; Fx.Dust(new Vector3(p, Track.GY + 0.2f, a.tr.position.z), 6, 8, 2.4f); } });
+        }
+        /// <summary>«Осталось 1 %». Телефон врёт. Наверное.</summary>
+        public void Battery()
+        {
+            if (Calm) return; var g = Ui.Group(_ui, new Vector2(0, 260), "battery"); Ui.Pane(g, Vector2.zero, new Vector2(700, 360), 56, 58, true); new Label(g, "🔋", new Vector3(0, 98, 0), 110, Color.white, Color.clear, 0, true, 62); var t = Ui.Text(g, Loc.T("Остался 1 %", "1% battery left"), new Vector2(0, 8), 56, Color.white, 62, 620); bool done = false; Action close = () => { if (done) return; done = true; Tween.Go(0.2f, k => { if (g) g.localScale = new Vector3(1 - k, 1 - k, 1); }, () => { if (g) Ui.Destroy(g); }); };
+            new Btn(g, new Vector2(-160, -100), new Vector2(290, 92), Loc.T("ПОТЕРПИТ", "IT'LL HOLD"), Ui.Green, () => { _g.AddCoins(3); Sfx.Coin(); close(); }, 62, 42, null, 30); new Btn(g, new Vector2(160, -100), new Vector2(290, 92), Loc.T("ПОДУТЬ", "BLOW ON IT"), Ui.Dim, () => { _g.AddCoins(5); Sfx.Play("good", 0.6f); t.Set(Loc.T("Стало 2 %. Спасибо", "It's 2% now. Thanks")); Tween.Go(0.01f, k => { }, close, 0.9f); }, 62, 42, null, 30);
+            Sfx.Play("notif", 0.6f, 0.7f); Haptics.Light(); Tween.Go(0.22f, k => { if (g && !done) { float q = Ease.Back(k); g.localScale = new Vector3(q, q, 1); } }); Tween.Go(0.01f, k => { }, close, 3.4f);
         }
         public void Chaser()
         {

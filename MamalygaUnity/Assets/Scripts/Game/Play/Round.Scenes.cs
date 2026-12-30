@@ -24,7 +24,7 @@ namespace Mamalyga.Game
         /// <summary>Тап в такт — мамалыга. Мимо — просто смешно.</summary>
         void Beat()
         {
-            App.Learn(14, 0.34f); float f = Sfx.BeatTime % 1; bool ok = Sfx.FreeBeat || Mathf.Min(f, 1 - f) < 0.3f; Hero.Punch(ok ? 5 : 2); if (!ok) { _combo = 0; Sfx.Play("pop", 0.4f, 0.7f); return; } _danceHits++; _combo++; AddCoins(1); Sfx.Play("clink", 0.5f, 1 + 0.05f * Mathf.Min(_combo, 10)); Haptics.Light(); C.Punch(2); Fx.Spark(Hero.HeadPos, 8, new[] { Ui.Gold, Ui.Cyan, Palette.Hex(0xFF6FC4) }[_danceHits % 3], 6, 0.15f); if (_combo % 4 == 0) Fx.Text(Hero.HeadPos + Vector3.up, Loc.T("В ТАКТ ×", "ON BEAT ×") + _combo, Ui.Gold, 0.9f, 0.6f);
+            App.Learn(14, 0.34f); float f = Sfx.BeatTime % 1; bool ok = Sfx.FreeBeat || Mathf.Min(f, 1 - f) < 0.3f; Hero.Punch(ok ? 5 : 2); if (!ok) { _combo = 0; Sfx.Play("pop", 0.4f, 0.7f); return; } _danceHits++; App.Task(TaskKind.Beats); _combo++; AddCoins(1); Sfx.Play("clink", 0.5f, 1 + 0.05f * Mathf.Min(_combo, 10)); Haptics.Light(); C.Punch(2); Fx.Spark(Hero.HeadPos, 8, new[] { Ui.Gold, Ui.Cyan, Palette.Hex(0xFF6FC4) }[_danceHits % 3], 6, 0.15f); if (_combo % 4 == 0) Fx.Text(Hero.HeadPos + Vector3.up, Loc.T("В ТАКТ ×", "ON BEAT ×") + _combo, Ui.Gold, 0.9f, 0.6f);
         }
 
         // ================================================================= вис

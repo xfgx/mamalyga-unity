@@ -60,7 +60,7 @@ namespace Mamalyga.Game
         void Enter(Gig g) { _auto = null; Active = g; g.Played = true; if (!g.Beside) g.E.Used = true; State = Mode.Gig; Speed = 0; Hero.FlipX = 0; Hero.Wobble = Vector2.zero; Hud.Joy(false, _joy, _joy); Hud.Gest(Gesture.None); Seq.Start(GigCo(g)); }
         IEnumerator GigCo(Gig g)
         {
-            yield return g.Play(); bool more = false; foreach (var o in Gigs) if (o != g && o.E == g.E && !o.Played) more = true;
+            float h0 = Hero.MutGoal[0], h1 = Hero.MutGoal[1]; if (g is RaceGig || g is PenaltyGig) { Hero.MutGoal[0] = Mathf.Min(h0, 1.3f); Hero.MutGoal[1] = Mathf.Min(h1, 1.3f); } /* камера близко: огромная голова закрыла бы её */ yield return g.Play(); Hero.MutGoal[0] = h0; Hero.MutGoal[1] = h1; Visited++; App.Task(TaskKind.Places); bool more = false; foreach (var o in Gigs) if (o != g && o.E == g.E && !o.Played) more = true;
             if (!more) { yield return App.FadeTo(1, 0.42f); if (g.ToRoad) g.Close(); else { var q = g.Leave(); while (q.MoveNext()) { } } App.HideIris(); Hero.Release(); Hero.Look = Hero.LookTilt = 0; X = g.Out.x; Z = g.Out.z; Active = null; yield return ReturnCo(); yield break; } // дел тут больше нет — сразу на дорогу
             yield return g.Leave(); Hero.Release(); Hero.Look = Hero.LookTilt = 0; X = g.Out.x; Y = Track.GY; Z = g.Out.z; _yaw = 180; Place(); Active = null; ToRoam(null); foreach (var o in Gigs) if (o != g && o.E == g.E && !o.Played) o.Invite();
         }

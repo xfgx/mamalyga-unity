@@ -1,11 +1,13 @@
 """Свои объёмные иконки вместо эмодзи: каждая собрана из простых форм и отрендерена в Blender (Cycles), потом сложена в общий лист.
 usage: make_icons.py render <папка кадров> [номер/всего] [имя,имя…]   — Python с bpy 4.2; части можно вести параллельно
        make_icons.py logo <Nunito-Black.ttf: fonttools varLib.instancer Nunito[wght].ttf wght=1000 --remove-overlaps> <папка кадров>, затем packlogo <папка кадров> <logo.bytes>
+       make_icons.py magnets <снимки на чёрном> <снимки на белом> <папка кадров>
        make_icons.py pack <папка кадров> <icons.bytes> [лист.png]      — Python с pillow и numpy
 Формат icons.bytes: int число, int сторона клетки, int клеток в ряду, затем число × [int код символа, int 1 — цветная / 0 — белая, красится текстом], int длина PNG, PNG."""
 import sys, math, pathlib, struct
 CELL, COLS = 192, 8
-NAMES = dict(home="🏠", shirt="👕", bolt="⚡", gem="💎", cup="🏆", note="🎵", gear="⚙", mama="\ue000", arm="💪", magnet="🧲", spring="🦘", lads="🤝", speaker="🔊", vibro="📳", brain="🧠", lock="🔒", tv="📺", phone="📱", heart="❤", disco="🪩", battery="🔋", boot="👢", hand="👆", palm="✋", parcel="📦", beer="🍺", granny="👵", rod="🎣", bus="🚌", kvass="🥤", bell="🔔", moai="🗿", clown="🤡", pigeon="🐦", down="👇", eye="👁", corn="🌽", alien="👽", gift="🎁", bubbles="🫧", balloon="🎈", crown="👑", fire="🔥", sand="⏳", pray="🙏", spiral="🌀")
+NAMES = dict(home="🏠", shirt="👕", bolt="⚡", gem="💎", cup="🏆", note="🎵", gear="⚙", mama="\ue000", arm="💪", magnet="🧲", spring="🦘", lads="🤝", speaker="🔊", vibro="📳", brain="🧠", lock="🔒", tv="📺", phone="📱", heart="❤", disco="🪩", battery="🔋", boot="👢", hand="👆", palm="✋", parcel="📦", beer="🍺", granny="👵", rod="🎣", bus="🚌", kvass="🥤", bell="🔔", moai="🗿", clown="🤡", pigeon="🐦", down="👇", eye="👁", corn="🌽", alien="👽", gift="🎁", bubbles="🫧", balloon="🎈", crown="👑", fire="🔥", sand="⏳", pray="🙏", spiral="🌀", board="📋", flag="🏁", map="🗺", medal="🏅", fridge="\ue030")
+MAGNETS = "bench bin dog playground pigeon booth sunflower well haystack pig izba_log cow parcel_a scooter crate van bus pvz lollipop popcorn_cart balloon teacups jumping_house circus_tent solar_panel moon_dome glow_mushroom ring_planet ufo rocket".split()  # порядок как в Core/Goodies.cs, код — U+E010 + номер
 FLAT = dict(left="◀", right="▶", pause="⏸", next="⏩", close="❌")
 
 def render(out, part, only):
@@ -145,6 +147,21 @@ def render(out, part, only):
         def gift(): box((0, 0, -.32), (1.35, 1.2, .98), M(0x8A4DFF, .35), .06); box((0, 0, .22), (1.52, 1.36, .28), M(0x9D68FF, .35), .06); box((0, 0, -.10), (.28, 1.38, 1.0), M(0xFFC021, .3), .04); [tor((s * .30, -.05, .56), .22, .085, M(0xFFC021, .3), (math.pi / 2, s * .5, 0), 1.25) for s in (-1, 1)]; ball((0, -.05, .46), .14, M(0xE89A0C, .3))
         def bubbles(): [(ball(p, r, M(0x9FE4FF, .03, a=.22, e=.12)), ball((p[0] - r * .38, p[1] - r * .75, p[2] + r * .42), r * .15, M(W, .1, e=3)), ball((p[0] + r * .4, p[1] - r * .75, p[2] - r * .42), r * .08, M(0xFFC6F4, .1, e=2))) for p, r in (((-.30, 0, .12), .66), ((.62, -.1, .50), .30), ((.50, -.2, -.44), .42), ((-.55, -.2, -.74), .20))]
         def balloon(): blob([((0, 0, .32), (.62, .62, .66)), ((0, 0, -.12), (.40, .40, .44))], M(0xFF3B4C, .12, sss=.1), it=14); lathe([(0, 0), (.13, -.14), (0, -.12)], M(0xD82438, .3), (0, 0, -.50)); tube([(0, 0, -.6), (.10, 0, -.8), (-.08, 0, -.98), (.04, 0, -1.2)], .022, M(W, .4)); ball((-.26, -.52, .56), (.08, .05, .16), M(W, .1, e=1.5), (0, .5, 0))
+        def board(): box((0, .05, -.04), (1.36, .16, 1.76), M(0xB9793F, .5), .09); box((0, -.06, -.10), (1.12, .06, 1.44), M(W, .5), .02); box((0, -.10, .80), (.62, .18, .20), M(ST, .2, .8), .05); tor((0, -.08, .92), .12, .045, M(ST, .2, .8), rot=R90); [(tube([(-.42, -.12, z + .02), (-.34, -.12, z - .08), (-.18, -.12, z + .13)], .045, M(0x23B85F, .3), smooth=False), box((.18, -.10, z + .02), (.52, .03, .09), M(0xA9B4C8, .5), .01)) for z in (.38, -.06, -.50)]
+        def flag():
+            cyl((-.74, 0, 0), .06, 2.0, M(ST, .25, .7), .03); ball((-.74, 0, 1.03), .10, gold()); n, m = 5, 4
+            for i in range(n):
+                for j in range(m):
+                    bm = bmesh.new(); f = lambda u, v: (-.68 + 1.5 * u, .16 * math.sin(u * 6.2) * (.3 + u), .92 - 1.08 * v - .06 * math.sin(u * 6.2)); g = [[bm.verts.new((*f((i + a / 4) / n, (j + b / 2) / m),)) for b in range(3)] for a in range(5)]
+                    for a in range(4):
+                        for b in range(2): bm.faces.new((g[a][b], g[a][b + 1], g[a + 1][b + 1], g[a + 1][b]))
+                    r = bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.05); mesh(bm, M(0x20263A, .5) if (i + j) % 2 else M(W, .5))
+        def map():
+            for k in range(3):
+                x0, x1, y0, y1 = -.99 + .66 * k, -.33 + .66 * k, .12 * (-1) ** k, -.12 * (-1) ** k; bm = bmesh.new(); vs = [bm.verts.new(q) for q in ((x0, y0, -.74), (x1, y1, -.74), (x1, y1, .74), (x0, y0, .74))]; bm.faces.new(vs); bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.05); mesh(bm, M((0xBFE58A, 0xF6E3B0, 0xA8DDF2)[k], .6))
+            tube([(-.80, -.12, -.46), (-.40, -.16, -.10), (-.05, -.16, -.34), (.24, -.16, .02)], .045, M(RED, .4)); lathe([(0, -.42), (.07, -.30), (.27, .10), (.27, .22), (.18, .36), (0, .42)], M(RED, .2), (.40, -.24, .42), seg=32); ball((.40, -.44, .60), .11, M(W, .3))
+        def medal(): [ext([(s * .10, .98), (s * .66, .98), (s * .30, .0), (s * -.12, .0)], .08, M(c, .5), .02, (0, .06 + .05 * (s > 0), 0)) for s, c in ((-1, BLU), (1, RED))]; lathe([(0, -.10), (.60, -.10), (.68, -.04), (.68, .04), (.60, .10), (.54, .06), (0, .06)], gold(), (0, 0, -.38), R90); ext([((.34 if i % 2 == 0 else .15) * math.sin(math.pi * i / 5) * 1.0, (.34 if i % 2 == 0 else .15) * math.cos(math.pi * i / 5)) for i in range(10)], .08, M(0xFFF0B8, .25), .02, (0, -.12, -.38), r=.02)
+        def fridge(): box((0, 0, -.02), (1.16, .92, 1.96), M(0xEAF2F8, .22), .14); box((0, -.40, .56), (1.10, .20, .74), M(0xF6FBFF, .2), .09); box((0, -.40, -.42), (1.10, .20, 1.14), M(0xF6FBFF, .2), .09); [cyl((-.40, -.55, z), .045, h, M(ST, .2, .8), .03) for z, h in ((.56, .40), (-.18, .56))]; ball((.18, -.52, -.12), (.17, .06, .17), M(0xFFC021, .3)); box((.22, -.52, -.62), (.26, .06, .26), M(RED, .3), .05, (0, .2, 0)); lathe([(0, -.03), (.13, -.03), (.13, .03), (0, .03)], M(0x23B85F, .3), (-.08, -.52, .56), R90)
         def crown():
             n = 5; o = lathe([(.74, -.50), (.80, -.5), (.84, .1), (.78, .1)], gold(), seg=60, fn=lambda r, t, z: (r * math.cos(t) * (1 + .06 * (z > 0)), r * math.sin(t) * (1 + .06 * (z > 0)), z if z < 0 else z + .52 * abs(((t * n / (2 * math.pi) * 2 + .5) % 2) - 1) ** 1.2)); tor((0, 0, -.50), .78, .085, gold())
             for i in range(n): a = 2 * math.pi * (i + .25 + .5 * 0) / n; q = 2 * math.pi * ((i * 2 + 1.5 + .0) / (2 * n)); [ball((.88 * math.cos(b), .88 * math.sin(b), .66), .10, M(0xFFE7A0, .15, .4)) for b in (2 * math.pi * (i - .25) / n,)]; [ball((.82 * math.cos(b), .82 * math.sin(b), -.22), (.12, .12, .14), M((RED, 0x35C8FF, 0x3FD46B)[i % 3], .06, e=.15)) for b in (2 * math.pi * (i + .25) / n,)]
@@ -162,7 +179,7 @@ def render(out, part, only):
         if flip:
             bpy.context.view_layer.update()
             for o in [o for o in sc.objects if o.type in ("MESH", "CURVE")]: o.matrix_world = Matrix.Rotation(math.pi, 4, "Y") @ o.matrix_world
-    VIEW = dict(gem=(-14, 16), disco=(0, 8), mama=(-8, 38), spiral=(-16, 6), eye=(-18, 6), crown=(-10, 14), hand=(-14, 6), palm=(-14, 6), down=(-14, 6), pigeon=(14, 10), rod=(-10, 8), parcel=(-32, 26), gift=(-32, 24), home=(-28, 16), bus=(28, 16), magnet=(-20, 10), bubbles=(0, 0), brain=(-24, 18), phone=(-20, 8), lads=(-6, 6), pray=(-26, 8), clown=(-14, 6), granny=(-14, 6), moai=(-28, 8), alien=(-14, 6))
+    VIEW = dict(board=(-18, 8), flag=(-10, 6), map=(-16, 22), medal=(-14, 6), fridge=(-30, 12), gem=(-14, 16), disco=(0, 8), mama=(-8, 38), spiral=(-16, 6), eye=(-18, 6), crown=(-10, 14), hand=(-14, 6), palm=(-14, 6), down=(-14, 6), pigeon=(14, 10), rod=(-10, 8), parcel=(-32, 26), gift=(-32, 24), home=(-28, 16), bus=(28, 16), magnet=(-20, 10), bubbles=(0, 0), brain=(-24, 18), phone=(-20, 8), lads=(-6, 6), pray=(-26, 8), clown=(-14, 6), granny=(-14, 6), moai=(-28, 8), alien=(-14, 6))
     names = [n for n in NAMES if not only or n in only][part[0] - 1::part[1]]
     for n in names:
         bpy.ops.wm.read_factory_settings(use_empty=True); MT.clear(); sc = bpy.context.scene; sc.view_settings.view_transform = "Standard"; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 20; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.cycles.transparent_max_bounces = 12; sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = CELL * 2; sc.render.threads_mode = "FIXED"; sc.render.threads = max(1, 4 // part[1]); w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.80, .87, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .62
@@ -225,13 +242,21 @@ def flat(n):
 def pack(src, dst, sheet):
     import io, numpy as np
     from PIL import Image
-    al = [(n, c, 1) for n, c in NAMES.items()] + [(n, c, 0) for n, c in FLAT.items()]; rows = math.ceil(len(al) / COLS); A = Image.new("RGBA", (COLS * CELL, rows * CELL), (0, 0, 0, 0)); head = struct.pack("<3i", len(al), CELL, COLS)
+    al = [(n, c, 1) for n, c in NAMES.items()] + [("mag_" + n, chr(0xE010 + i), 1) for i, n in enumerate(MAGNETS)] + [(n, c, 0) for n, c in FLAT.items()]; rows = math.ceil(len(al) / COLS); A = Image.new("RGBA", (COLS * CELL, rows * CELL), (0, 0, 0, 0)); head = struct.pack("<3i", len(al), CELL, COLS)
     for i, (n, c, col) in enumerate(al):
         im = Image.open(src / f"{n}.png").convert("RGBA") if col else flat(n)
         if col: a = np.asarray(im).astype(float); p = a[..., :3] * a[..., 3:] / 255; q = np.dstack([p, a[..., 3]]).reshape(CELL, 2, CELL, 2, 4).mean((1, 3)); al_ = np.maximum(q[..., 3:], 1e-3); rgb = np.where(q[..., 3:] > .5, q[..., :3] * 255 / al_, 0); im = Image.fromarray(np.clip(np.dstack([rgb, q[..., 3]]), 0, 255).astype(np.uint8), "RGBA"); im = bleed(im)
         A.paste(im, (i % COLS * CELL, i // COLS * CELL)); head += struct.pack("<2i", ord(c), col)
     b = io.BytesIO(); A.save(b, "PNG", optimize=True); dst.write_bytes(head + struct.pack("<i", len(b.getvalue())) + b.getvalue()); print("иконок", len(al), "лист", A.size, "байт", dst.stat().st_size)
     if sheet: bg = Image.new("RGBA", A.size, (22, 30, 50, 255)); bg.alpha_composite(A); bg.convert("RGB").save(sheet)
+CROP = dict(sunflower=.55, lollipop=.6)  # высокие и тонкие: на магните только верх, иначе не разглядеть
+def magnets(black, white, dst):
+    """магниты: каждая модель снята предпросмотром на чёрном и на белом (Preview -models … -bg 000000 / FFFFFF), отсюда честная прозрачность; вокруг — белая кромка наклейки и тень"""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from scipy.ndimage import distance_transform_edt as edt
+    for n in MAGNETS:
+        k, w = (np.asarray(Image.open(d / f"m_{n}.png").convert("RGB")).astype(float) for d in (black, white)); a = np.clip(1 - (w - k).mean(2) / 255, 0, 1); rgb = np.clip(k / np.maximum(a, .02)[..., None], 0, 255); a[a < .03] = 0; ys, xs = np.where(a > .3); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; im = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA").crop((x0, y0, x1, y0 + round((y1 - y0) * CROP.get(n, 1)))); S = CELL * 2; q = (S - 44) / max(im.size); im = im.resize((max(1, round(im.width * q)), max(1, round(im.height * q))), Image.LANCZOS); C = Image.new("RGBA", (S, S), (0, 0, 0, 0)); C.paste(im, ((S - im.width) // 2, (S - im.height) // 2)); c = np.asarray(C).astype(float); al = c[..., 3] / 255; d = edt(al < .5); rim = np.clip(11.5 - d, 0, 1); rgb = c[..., :3] * al[..., None] + 255 * (1 - al[..., None]); Image.fromarray(np.dstack([np.clip(rgb * 1.04, 0, 255), np.maximum(al, rim) * 255]).astype(np.uint8), "RGBA").save(dst / f"mag_{n}.png")
 def bleed(im):
     """цвет под прозрачным краем — соседний, иначе вокруг иконки тёмная кайма"""
     import numpy as np
@@ -242,4 +267,5 @@ def bleed(im):
 if sys.argv[1] == "render": out = pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True); render(out, tuple(map(int, (sys.argv[3] if len(sys.argv) > 3 else "1/1").split("/"))), sys.argv[4].split(",") if len(sys.argv) > 4 else None)
 elif sys.argv[1] == "logo": logo(sys.argv[2], pathlib.Path(sys.argv[3]), ["МАМАЛЫГА", "MAMALYGA"][int(sys.argv[4]):int(sys.argv[4]) + 1] if len(sys.argv) > 4 else ["МАМАЛЫГА", "MAMALYGA"])
 elif sys.argv[1] == "packlogo": pack_logo(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]))
+elif sys.argv[1] == "magnets": magnets(*map(pathlib.Path, sys.argv[2:5]))
 else: pack(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else None)

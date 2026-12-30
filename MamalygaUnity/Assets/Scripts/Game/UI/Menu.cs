@@ -23,6 +23,12 @@ namespace Mamalyga.Game
         }
         public void Close() { var m = _root; foreach (var b in Ui.Buttons) if (b.tr && b.tr.IsChildOf(m)) b.Enabled = false; Tween.Go(0.22f, k => { if (m) m.localScale = new Vector3(1 + 0.35f * k, 1 + 0.35f * k, 1); }, () => { if (m) Ui.Destroy(m); }); }
         public void Destroy() { if (_root) Ui.Destroy(_root); }
+        /// <summary>Спрятать целиком: идёт распаковка.</summary>
+        public void Hide(bool on) { if (_root) _root.gameObject.SetActive(!on); }
+        public void Refresh() { if (Tab == Tab.Home) Again(); }
+        /// <summary>Красный кружок с числом: есть что забрать.</summary>
+        public static void Badge(Transform g, Vector2 at, int n, int order) { Ui.Rect(g, at, new Vector2(56, 56), 28, Ui.Red, order); Ui.Text(g, n > 9 ? "9+" : n.ToString(), at + new Vector2(0, 1), 38, Color.white, order + 2, -48); }
+        public Vector2 PillAt(int i) => new Vector2(-292 + 292 * i, Ui.Bottom + 492);
 
         void Tabs()
         {
@@ -49,7 +55,7 @@ namespace Mamalyga.Game
         {
             float t = Ui.Top; _logo = Logo.Make(_page, new Vector2(0, t - 235), 900, 23).tr; Ui.Air(_page, Loc.T("УРОВЕНЬ ", "LEVEL ") + S.level + "  ·  " + LevelGenerator.Name(R.Plan.District), new Vector2(0, t - 372), 48, Color.white, 23, -900); Ui.Air(_page, LevelGenerator.Name(R.Plan.Law), new Vector2(0, t - 430), 40, Ui.Gold, 23, -900);
             var tips = Loc.A("если страшно, беги быстрее|с дороги можно спрыгнуть. почти везде|палец отпустил — постоял, подумал|свайп вниз — передумал|на людей можно прыгать. вежливо|голуби знают больше, чем говорят|донат не помогает. проверяли|батут всегда рядом|второй тап в воздухе — сальто|мамалыгу режут ниткой|пацаны прикроют один раз", "if it's scary, run faster|you can jump off the road. almost anywhere|let go and he'll stop to think|swipe down to change your mind|you can jump on people. politely|pigeons know more than they say|donating doesn't help. we checked|there's always a trampoline nearby|tap in mid-air for a flip|mamalyga is cut with thread|the lads will cover you once");
-            Ui.Air(_page, tips[(S.runs * 3 + S.level) % tips.Length], new Vector2(0, Ui.Bottom + 468), 38, Ui.Soft, 23, -960); new Btn(_page, Play, new Vector2(860, 176), Loc.T("ПОГНАЛИ!", "LET'S GO!"), Ui.Main, _a.Begin, 27, 104, null, 60).Pulse = true;
+            Ui.Air(_page, tips[(S.runs * 3 + S.level) % tips.Length], new Vector2(0, Ui.Bottom + 588), 38, Ui.Soft, 23, -960); var goods = Loc.A("ПОДАРОК|ДЕЛА|МАГНИТЫ", "GIFT|TASKS|MAGNETS"); for (int i = 0; i < 3; i++) { int left = i == 0 ? Gifts.Ready(S, _a.Today) ? 1 : 0 : i == 1 ? Tasks.Waiting(S) : S.parcels; var b = new Btn(_page, PillAt(i), new Vector2(276, 116), "", Ui.Glass, i == 0 ? _a.Gift : i == 1 ? _a.Chores : (Action)_a.Magnets, 23, 40, null, 58); new Label(b.tr, i == 0 ? "🎁" : i == 1 ? "📋" : App.FridgeIcon, new Vector3(-88, 2, 0), 80, Color.white, Color.clear, 0, true, 28); Ui.Text(b.tr, goods[i], new Vector2(-36, 1), 36, Color.white, 28, -152, -1); if (left > 0) { Badge(b.tr, new Vector2(116, 46), left, 29); b.Pulse = true; } } new Btn(_page, Play, new Vector2(860, 176), Loc.T("ПОГНАЛИ!", "LET'S GO!"), Ui.Main, _a.Begin, 27, 104, null, 60).Pulse = true;
         }
 
         // ================================================================= скины: листай, герой сразу переодевается
@@ -99,7 +105,7 @@ namespace Mamalyga.Game
         public void Say(string s, float dur = 0) { _say.Active = true; _say.Set(s); _sayT = dur > 0 ? dur : 1.4f + s.Length * 0.045f; Sfx.Voice(2 + s.Length / 4); }
         void Poke()
         {
-            var h = R.Hero; _pokes++; h.Punch(9); h.Feel(_pokes % 4 == 3 ? Mood.Angry : Mood.Shock, 0.9f); Sfx.Play("boing", 0.6f, 0.9f + 0.05f * (_pokes % 6)); Haptics.Light(); h.Play(_pokes % 3 == 0 ? Clip.Stumble : _pokes % 3 == 1 ? Clip.Push : Clip.HandsFace, 0.08f, 1, true); _emote = 0.9f; Say(R.Hud.Line("poke")); if (_pokes == 10) { _a.Give(Feat.Poke); h.Play(Clip.Kazachok, 0.15f); _emote = 5; Fx.Confetti(h.HeadPos, 60, 7, 1.4f); }
+            var h = R.Hero; _pokes++; _a.Task(TaskKind.Poke); h.Punch(9); h.Feel(_pokes % 4 == 3 ? Mood.Angry : Mood.Shock, 0.9f); Sfx.Play("boing", 0.6f, 0.9f + 0.05f * (_pokes % 6)); Haptics.Light(); h.Play(_pokes % 3 == 0 ? Clip.Stumble : _pokes % 3 == 1 ? Clip.Push : Clip.HandsFace, 0.08f, 1, true); _emote = 0.9f; Say(R.Hud.Line("poke")); if (_pokes == 10) { _a.Give(Feat.Poke); h.Play(Clip.Kazachok, 0.15f); _emote = 5; Fx.Confetti(h.HeadPos, 60, 7, 1.4f); }
         }
         public void Tick(bool blocked)
         {

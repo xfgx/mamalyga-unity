@@ -55,7 +55,7 @@ namespace Mamalyga.Core
         static readonly int[] Base = { 50, 50, 80, 70, 600 }; static readonly double[] Grow = { 1.22, 1.22, 1.5, 1.45, 3.0 }; public static readonly int[] Max = { 999, 999, 10, 8, 3 };
         public static int UpgradeCost(Up u, int lvl) => (int)(Math.Round(Base[(int)u] * Math.Pow(Grow[(int)u], Math.Min(lvl, 70)) / 5) * 5);
         public static float Income(int lvl) => 1f + 0.12f * lvl;
-        public static int Payout(int coins, int mult, int incomeLvl) => (int)Math.Round(coins * mult * Income(incomeLvl));
+        public static int Payout(int coins, int mult, int incomeLvl, float bonus = 1) => (int)Math.Round(coins * mult * Income(incomeLvl) * bonus);
         public static float MagnetRadius(int lvl) => lvl <= 0 ? 0 : 1.0f + 0.28f * lvl;
         public static float JumpSpeed(int lvl) => 8.6f + 0.42f * lvl;
     }

@@ -84,6 +84,14 @@ namespace Mamalyga.Game
             var a = Get(id); if (a == null) return null; string key = scale == Vector3.one ? id : id + scale; if (Solos.TryGetValue(key, out var m) && m) return m; var b = new MeshB(); foreach (var q in a.Parts.Values) foreach (var x in q) Lay(b, x, Vector3.zero, Quaternion.identity, scale, Color.white, 0, Dyed.Contains(id)); return Solos[key] = b.ToMesh(id);
         }
 
+        /// <summary>Предмет, который весь красится цветом материала: золотой голубь, силуэт магнита.</summary>
+        public static Mesh Paintable(string id) { var a = Get(id); if (a == null) return null; if (Solos.TryGetValue("paint:" + id, out var m) && m) return m; var b = new MeshB(); foreach (var q in a.Parts.Values) foreach (var x in q) Lay(b, x, Vector3.zero, Quaternion.identity, Vector3.one, Color.white, 0, true); return Solos["paint:" + id] = b.ToMesh("paint-" + id); }
+        /// <summary>Одна именованная часть предмета отдельной сеткой.</summary>
+        public static Mesh Part(string id, string part)
+        {
+            var a = Get(id); string key = id + "__" + part; if (a == null || !a.Parts.TryGetValue(key, out var ps)) return Solo(id); if (Solos.TryGetValue("part:" + key, out var m) && m) return m; var b = new MeshB(); foreach (var x in ps) Lay(b, x, Vector3.zero, Quaternion.identity, Vector3.one, Color.white, 0, Dyed.Contains(key)); return Solos["part:" + key] = b.ToMesh(key);
+        }
+
         static readonly Dictionary<string, List<(Mesh, int)>> Suits = new Dictionary<string, List<(Mesh, int)>>();
         /// <summary>Персонаж на нашем скелете: по сетке на картинку.</summary>
         public static List<(Mesh mesh, int tex)> Skin(string id)

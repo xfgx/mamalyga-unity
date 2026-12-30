@@ -7,7 +7,7 @@ from scipy.ndimage import distance_transform_edt as edt
 EM, SPREAD, SS = 54, 9, 5
 W, HT = 1024, 1600
 txt = "".join(chr(c) for c in range(32, 127)) + "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + "«»—–…№×÷°±•·’“”₽"
-emo = "👆📦🔊🔇🏆🔥💀👍👎🐦🎉⭐❤🧠📱🔔✨💪😎👑🥖🚌🥤🤡🗿👀🎁🔁✅❌🎲🙂😐😡💬⚡📳🎵🧢🛑⏸▶🔒🌽🍺🎣👵🛹🛒⚙🏠◀🧲🦘👕💰💳📺👽🐄🐶⚽🎤🕺💃🏗🎡🏘🏪🌃🚀🔧📷🌀❄💤👂🧦🍲🧵😭😱🤔🥳😴🥶🤯🙏👋🤝🥁🪩🛸🐷📈🍀💎🧾🫧🐟👢🥟🧅🧄🚗⏩🔋☁🌙☀🌧🚪🍞🎈👑👁⏳✋👇👉👈"
+emo = "👆📦🔊🔇🏆🔥💀👍👎🐦🎉⭐❤🧠📱🔔✨💪😎👑🥖🚌🥤🤡🗿👀🎁🔁✅❌🎲🙂😐😡💬⚡📳🎵🧢🛑⏸▶🔒🌽🍺🎣👵🛹🛒⚙🏠◀🧲🦘👕💰💳📺👽🐄🐶⚽🎤🕺💃🏗🎡🏘🏪🌃🚀🔧📷🌀❄💤👂🧦🍲🧵😭😱🤔🥳😴🥶🤯🙏👋🤝🥁🪩🛸🐷📈🍀💎🧾🫧🐟👢🥟🧅🧄🚗⏩🔋☁🌙☀🌧🚪🍞🎈👑👁⏳✋👇👉👈🎯📋🏅🏁🥇🥈🥉🗺🧹🐮🚦🪂🏐🎪🥾⏰🎖"
 def load(path, wght, size):
     f = ImageFont.truetype(path, size); f.set_variation_by_axes([wght]); return f
 fT, fE = load(sys.argv[1], 900, EM * SS), load(sys.argv[2], 700, int(EM * SS * .86))

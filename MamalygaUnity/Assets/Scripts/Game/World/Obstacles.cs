@@ -13,12 +13,12 @@ namespace Mamalyga.Game
         public void Tick(float dt) { float d = I.Z - G.Z; bool on = d < 74 && d > -Behind - I.Len; if (on != _on) { _on = on; T.gameObject.SetActive(on); } if (on) { Cool -= dt; Run(dt); } }
         public static Obst Make(Round g, LevelItem i)
         {
-            string id = i.Kind == ItemKind.Pendulum ? new[] { "pendulum_slipper", "pendulum_glove", "pendulum_pan" }[Mathf.Clamp(i.N, 0, 2)] : i.Kind == ItemKind.Pad ? "trampoline" : i.Kind == ItemKind.Quiz ? "quiz" : i.Kind == ItemKind.Boulder ? "boulder" : i.Kind == ItemKind.Scooter ? "scooter" : i.Kind == ItemKind.Puddle ? "puddle" : i.Kind == ItemKind.Disco ? "disco" : i.Kind == ItemKind.Wall ? "parcel_wall" : i.Kind == ItemKind.Ball ? "football" : "";
+            string id = i.Kind == ItemKind.Pendulum ? new[] { "pendulum_slipper", "pendulum_glove", "pendulum_pan" }[Mathf.Clamp(i.N, 0, 2)] : i.Kind == ItemKind.Pad ? "trampoline" : i.Kind == ItemKind.Quiz ? "quiz" : i.Kind == ItemKind.Boulder ? "boulder" : i.Kind == ItemKind.Scooter && i.N == 0 ? "scooter" : i.Kind == ItemKind.Puddle ? "puddle" : i.Kind == ItemKind.Disco ? "disco" : i.Kind == ItemKind.Wall ? "parcel_wall" : i.Kind == ItemKind.Ball ? "football" : "";
             if (id == "") return New(g, i); Slots.Begin(id); var o = New(g, i); Slots.End(id, new Vector3(0, 0, i.Z), stretch: i.Kind == ItemKind.Disco ? i.Len / 8.88f : 1); return o;
         }
         static Obst New(Round g, LevelItem i)
         {
-            switch (i.Kind) { case ItemKind.Pendulum: return new Pendulum(g, i); case ItemKind.Cross: return new Crosser(g, i); case ItemKind.Pad: return new Pad(g, i); case ItemKind.Quiz: return new QuizGate(g, i); case ItemKind.Boulder: return new Boulder(g, i); case ItemKind.Scooter: return new Scooter(g, i); case ItemKind.Puddle: return new Puddle(g, i); case ItemKind.Disco: return new DiscoFloor(g, i); case ItemKind.Wall: return new Wall(g, i); case ItemKind.Ball: return new Ball(g, i); } return null;
+            switch (i.Kind) { case ItemKind.Pendulum: return new Pendulum(g, i); case ItemKind.Cross: return new Crosser(g, i); case ItemKind.Pad: return new Pad(g, i); case ItemKind.Quiz: return new QuizGate(g, i); case ItemKind.Boulder: return new Boulder(g, i); case ItemKind.Scooter: return new Scooter(g, i); case ItemKind.Puddle: return new Puddle(g, i); case ItemKind.Disco: return new DiscoFloor(g, i); case ItemKind.Wall: return new Wall(g, i); case ItemKind.Ball: return new Ball(g, i); case ItemKind.Traffic: return new Traffic(g, i); case ItemKind.Watch: return new Watch(g, i); case ItemKind.Fly: return new Fly(g, i); case ItemKind.Beam: return new Beam(g, i); case ItemKind.Belt: return new Belt(g, i); case ItemKind.Drop: return new Drop(g, i); case ItemKind.Chief: return new Chief(g, i); } return null;
         }
     }
 
@@ -97,8 +97,8 @@ namespace Mamalyga.Game
     public sealed class Scooter : Obst
     {
         bool _done; readonly Transform _s; public static Mesh Model => Toys.Scooter();
-        public Scooter(Round g, LevelItem i) : base(g, i, "scooter") { T.localPosition = new Vector3(i.X, 0, i.Z); _s = Kit.Obj("s", T, Model, Kit.Clay).transform; var m = new MeshB(); m.Glow = 0.5f; m.Torus(new Vector3(0, 0.02f, 0), 0.95f, 0.035f, Palette.Hex(0x7BE0A0), 30, 6); Kit.Obj("ring", T, m.ToMesh("ring"), Kit.Clay); }
-        protected override void Run(float dt) { if (_done) return; _s.localPosition = new Vector3(0, 0.25f + 0.12f * Mathf.Sin(Clock.Now * 5), 0); _s.localRotation = Quaternion.Euler(0, Clock.Now * 120, 0); if (Near && Mathf.Abs(G.Z - I.Z) < 1 && Mathf.Abs(G.X - I.X) < 1.5f && G.Y < 1.4f) { _done = true; T.gameObject.SetActive(false); G.Ride(3.4f); } }
+        public Scooter(Round g, LevelItem i) : base(g, i, "scooter") { T.localPosition = new Vector3(i.X, 0, i.Z); _s = i.N == 0 ? Kit.Obj("s", T, Model, Kit.Clay).transform : Round.Mount(i.N, T).transform; var m = new MeshB(); m.Glow = 0.5f; m.Torus(new Vector3(0, 0.02f, 0), 0.95f, 0.035f, Palette.Hex(0x7BE0A0), 30, 6); Kit.Obj("ring", T, m.ToMesh("ring"), Kit.Clay); }
+        protected override void Run(float dt) { if (_done) return; _s.localPosition = new Vector3(0, I.N == 0 ? 0.25f + 0.12f * Mathf.Sin(Clock.Now * 5) : 0.1f * Mathf.Abs(Mathf.Sin(Clock.Now * 6)), 0); _s.localRotation = Quaternion.Euler(0, I.N == 0 ? Clock.Now * 120 : 14 * Mathf.Sin(Clock.Now * 3), 0); if (Near && Mathf.Abs(G.Z - I.Z) < 1 && Mathf.Abs(G.X - I.X) < 1.5f && G.Y < 1.4f) { _done = true; T.gameObject.SetActive(false); G.Ride(I.N == 0 ? 3.4f : 3.0f, I.N); } }
     }
 
     public sealed class Puddle : Obst

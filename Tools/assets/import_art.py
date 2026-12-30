@@ -203,6 +203,34 @@ def rawmesh(o, M):
     c = colours(me); col = np.ones((len(L), 4)) if c is None else c[0][L if c[1] == "CORNER" else V]; idx = np.arange(n * 3).reshape(-1, 3)
     if np.linalg.det(W[:3, :3]) > 0: idx = idx[:, [0, 2, 1]]  # перевод осей зеркалит, порядок вершин надо вернуть; у зеркального объекта он уже обратный
     return dict(p=p[V][idx.ravel()].reshape(-1, 3, 3), n=nn[L][idx.ravel()].reshape(-1, 3, 3), uv=uv[idx.ravel()].reshape(-1, 3, 2), c=col[idx.ravel()].reshape(-1, 3, 4), m=mi, vi=V[idx.ravel()].reshape(-1, 3), li=L[idx.ravel()].reshape(-1, 3), me=me, has=c is not None)
+def mend(r):
+    """Осколки развёртки: одиночные треугольники посреди гладкой поверхности, уехавшие на картинке в чужое место (видны клиньями другого цвета). Если продолжение развёртки двух и более соседей сходится — ставим треугольник на место."""
+    k = np.round(r["p"], 4); u = r["uv"]; n = len(k)
+    if n < 20: return 0
+    pt = [[tuple(k[i, j]) for j in range(3)] for i in range(n)]; ut = [[tuple(np.round(u[i, j], 4)) for j in range(3)] for i in range(n)]; E = {}; par = list(range(n)); N = np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0]); L = np.linalg.norm(N, axis=1); N /= np.maximum(L, 1e-12)[:, None]
+    def find(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for i in range(n):
+        for j in range(3): E.setdefault(frozenset((pt[i][j], pt[i][(j + 1) % 3])), []).append((i, j))
+    same = lambda i, j, q, w: dict(zip(pt[i], ut[i])).get(pt[i][j]) == dict(zip(pt[q], ut[q])).get(pt[i][j]) and dict(zip(pt[i], ut[i])).get(pt[i][(j + 1) % 3]) == dict(zip(pt[q], ut[q])).get(pt[i][(j + 1) % 3])
+    for l in E.values():
+        for x in range(1, len(l)):
+            if same(*l[0], *l[x]): par[find(l[0][0])] = find(l[x][0])
+    root = [find(i) for i in range(n)]; size = np.bincount(root, minlength=n); done = 0
+    def go(q, pts):  # продолжить развёртку треугольника q на точки
+        a = np.c_[k[q], np.zeros(3)]; e1, e2 = k[q, 1] - k[q, 0], k[q, 2] - k[q, 0]; g = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]]); d = np.linalg.det(g)
+        if abs(d) < 1e-14: return None
+        v = pts - k[q, 0]; w = np.linalg.solve(g, np.stack([v @ e1, v @ e2])); return u[q, 0] + w[0][:, None] * (u[q, 1] - u[q, 0]) + w[1][:, None] * (u[q, 2] - u[q, 0])
+    for _ in range(3):
+        todo = []
+        for i in range(n):
+            if size[root[i]] > 6 or L[i] < 1e-9: continue
+            v = [go(q, k[i]) for j in range(3) for q, w in E[frozenset((pt[i][j], pt[i][(j + 1) % 3]))] if q != i and size[root[q]] > 40 and N[i] @ N[q] > .7]; v = [x for x in v if x is not None]
+            if len(v) >= 2 and max(np.abs(v[0] - x).max() for x in v) < .004: todo.append((i, np.mean(v, 0)))
+        if not todo: break
+        for i, x in todo: u[i] = x; q = next(q for j in range(3) for q, w in E[frozenset((pt[i][j], pt[i][(j + 1) % 3]))] if q != i and size[root[q]] > 40); root[i] = root[q]; done += 1
+    return done
 def sheets(r):
     """тонкие листы, ткань, трава: дублировать изнанку. Коробки и наклейки на стенах не трогаем"""
     F = r["vi"]; n = len(F); key = np.round(r["p"].reshape(-1, 3) * 2000).astype(np.int64); _, w = np.unique(key, axis=0, return_inverse=True); W = w.ravel().reshape(-1, 3); par = np.arange(W.max() + 1)
@@ -257,7 +285,8 @@ def pieces(id, parts, size, limit, weights=None):
         for o, M in l:
             r = rawmesh(o, M)
             if r is None: continue
-            sheets(r) if weights is None else None; mats = list(o.data.materials) or [None]; r["m"] = np.minimum(r["m"], len(mats) - 1); w = weights(o) if weights else None
+            if weights is None: nm_ = mend(r); nm_ and print(f"  {o.name}: осколков развёртки на место {nm_}"); sheets(r)
+            mats = list(o.data.materials) or [None]; r["m"] = np.minimum(r["m"], len(mats) - 1); w = weights(o) if weights else None
             for k in np.unique(r["m"]):
                 f = r["m"] == k; s, glow = kinds[mats[k].name if mats[k] else None]; n = int(f.sum()); c = r["c"][f].copy(); lay = np.zeros((n, 3, 3)); lay[..., 0] = glow; lay[..., 2] = 1
                 if o.get("baked"): s = ("image", im, False, False)

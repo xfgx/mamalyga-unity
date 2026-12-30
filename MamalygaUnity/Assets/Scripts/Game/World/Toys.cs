@@ -40,6 +40,8 @@ namespace Mamalyga.Game
             else { m.At(c, Quaternion.Euler(0, 0, 90)); Pan(m); m.Reset(); }
         });
         /// <summary>Домашний тапок: подошва вниз, носок на +Z, длина 1.75.</summary>
+        /// <summary>Тапок отдельно, в натуральную величину: сорок третий размер.</summary>
+        public static Mesh SlipperToy() => Get("slipper-toy", m => { m.At(Vector3.zero, Quaternion.identity, 0.30f); Slipper(m); m.Reset(); });
         static void Slipper(MeshB m)
         {
             var so = Sole(0.86f, 1.75f); m.Mat(Tx.Leather, -1, 0.5f); Slab(m, so, -0.10f, 0.0f, C(0x3A2B22), C(0x2F241D), C(0x3A2B22)); for (int i = 0; i < 9; i++) m.Box(new Vector3(0, -0.105f, -0.72f + i * 0.18f), new Vector3(0.58f - 0.03f * Mathf.Abs(i - 5), 0.02f, 0.07f), 0, C(0x241B16)); m.Mat(Tx.Cloth, -1, 0.7f); var ins = Sole(0.78f, 1.64f); Slab(m, ins, 0.0f, 0.035f, C(0xE6D3AE), C(0xCDB88F), C(0xCDB88F));

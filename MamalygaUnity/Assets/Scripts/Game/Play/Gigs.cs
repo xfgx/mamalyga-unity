@@ -14,9 +14,9 @@ namespace Mamalyga.Game
 
         public static Gig Make(Round g, LevelItem e, bool beside = false)
         {
-            string id = beside ? "garage" : e.Gig == GigKind.Pvz ? "pvz" : e.Gig == GigKind.Bus ? "bus_stop" : e.Gig == GigKind.Baba ? "grandma_yard" : e.Gig == GigKind.Fish ? "pond" : e.Gig == GigKind.Beer ? "garage" : "kvass"; string way = beside ? null : "turnoff"; Slots.Begin(id, way); var q = beside ? new BeerGig(g, e, true) : New(g, e); Slots.End(id, q.O, way, new Vector3(0, 0, e.Z), e.Side, 1, e.Len); return q;
+            string id = beside ? "garage" : e.Gig == GigKind.Pvz ? "pvz" : e.Gig == GigKind.Bus ? "bus_stop" : e.Gig == GigKind.Baba ? "grandma_yard" : e.Gig == GigKind.Fish ? "pond" : e.Gig == GigKind.Beer ? "garage" : e.Gig == GigKind.Kvass ? "kvass" : "attraction"; string way = beside ? null : "turnoff"; Slots.Begin(id, way); var q = beside ? new BeerGig(g, e, true) : New(g, e); Slots.End(id, q.O, way, new Vector3(0, 0, e.Z), e.Side, 1, e.Len); return q;
         }
-        static Gig New(Round g, LevelItem e) => e.Gig == GigKind.Pvz ? new PvzGig(g, e) : e.Gig == GigKind.Bus ? (Gig)new BusGig(g, e) : e.Gig == GigKind.Baba ? new BabaGig(g, e) : e.Gig == GigKind.Fish ? new FishGig(g, e) : e.Gig == GigKind.Beer ? new BeerGig(g, e, false) : new KvassGig(g, e);
+        static Gig New(Round g, LevelItem e) => e.Gig == GigKind.Pvz ? new PvzGig(g, e) : e.Gig == GigKind.Bus ? (Gig)new BusGig(g, e) : e.Gig == GigKind.Baba ? new BabaGig(g, e) : e.Gig == GigKind.Fish ? new FishGig(g, e) : e.Gig == GigKind.Beer ? new BeerGig(g, e, false) : e.Gig == GigKind.Crane ? new CraneGig(g, e) : e.Gig == GigKind.Race ? new RaceGig(g, e) : e.Gig == GigKind.Penalty ? new PenaltyGig(g, e) : e.Gig == GigKind.Shells ? new ShellsGig(g, e) : e.Gig == GigKind.Range ? new RangeGig(g, e) : e.Gig == GigKind.Bounce ? new BounceGig(g, e) : e.Gig == GigKind.Club ? new ClubGig(g, e) : e.Gig == GigKind.Rocket ? new RocketGig(g, e) : new KvassGig(g, e);
         /// <summary>Где герой оказывается после, и у какой точки начинается.</summary>
         public virtual Vector3 Out => W(0, 0, -3.4f); public virtual bool At(float x, float z) => Mathf.Abs(x - O.x) < 2.0f && z > O.z - 2.2f && z < O.z + 1.2f;
         protected void Solid(float x, float z, float w, float d) => G.Track.Solids.Add(new Track.Solid { X = O.x + x, Z = O.z + z, W = w, D = d });

@@ -47,11 +47,11 @@ namespace Mamalyga.Game
     {
         public static bool Down, Held, Up; public static Vector2 Pos, Delta, Start; public static float HeldTime; static bool _was; static Vector2 _last; static float _moved;
         public static bool Tap; // короткое касание без движения
-        public static bool Synthetic, SynHeld; public static Vector2 SynPos;
+        public static bool Synthetic, SynHeld, SynHeldLast; public static Vector2 SynPos;
         public static float Dx => Delta.x / Mathf.Max(1, Screen.width);
         public static void Tick()
         {
-            bool h; Vector2 p; if (Synthetic) { h = SynHeld; p = SynPos; } else if (Input.touchCount > 0) { var t = Input.GetTouch(0); h = t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled; p = t.position; } else { h = Input.GetMouseButton(0); p = Input.mousePosition; }
+            SynHeldLast = Synthetic && SynHeld; bool h; Vector2 p; if (Synthetic) { h = SynHeld; p = SynPos; } else if (Input.touchCount > 0) { var t = Input.GetTouch(0); h = t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled; p = t.position; } else { h = Input.GetMouseButton(0); p = Input.mousePosition; }
             Down = h && !_was; Up = !h && _was; Held = h; if (Down) { _last = Start = p; HeldTime = 0; _moved = 0; } Delta = h || Up ? p - _last : Vector2.zero; if (Up && !Synthetic && Input.touchCount == 0 && !h) Delta = Vector2.zero;
             _moved += Delta.magnitude; if (h || Up) { _last = p; Pos = p; } if (h) HeldTime += Clock.Udt; Tap = Up && HeldTime < 0.35f && _moved < Screen.width * 0.05f; _was = h;
         }

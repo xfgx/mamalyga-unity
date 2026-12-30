@@ -6,8 +6,10 @@ namespace Mamalyga.Core
     [Serializable]
     public sealed class SaveData
     {
-        public int version = 3, coins, level = 1, powerLvl, incomeLvl, magnetLvl, jumpLvl, crewLvl, skin, skinsOwned = 1, seed = 1, runs, bestMult, nothing, hints, spins; public long feats;
+        public int version = 4, coins, level = 1, powerLvl, incomeLvl, magnetLvl, jumpLvl, crewLvl, skin, skinsOwned = 1, seed = 1, runs, bestMult, nothing, hints, spins; public long feats;
         public bool sound = true, haptics = true, calm; public string lang = "", track = "", trackName = "", trackBy = ""; public bool phoneSeen; // "" — по языку телефона
+        // плюшки: рекорды мест, подарок дня, дела на сегодня, магниты, посылки, опыт
+        public int hints2, chiefs, giftDay, giftStep, taskDay, parcels, parcelStep, opened, dull, xp, lastDay; public bool taskBonus; public int[] best = new int[LevelGenerator.Places], taskKind = { -1, -1, -1 }, taskGoal = new int[Tasks.Count], taskProg = new int[Tasks.Count], taskPaid = new int[Tasks.Count], magnets = new int[30];
         public bool Owns(int i) => (skinsOwned & (1 << i)) != 0;
         public int OwnedCount { get { int c = 0; for (int i = 0; i < SkinCatalog.All.Length; i++) if (Owns(i)) c++; return c; } }
         public int Lvl(Up u) => u == Up.Power ? powerLvl : u == Up.Income ? incomeLvl : u == Up.Magnet ? magnetLvl : u == Up.Jump ? jumpLvl : crewLvl;
@@ -15,13 +17,15 @@ namespace Mamalyga.Core
         public bool Has(Feat f) => (feats & (1L << (int)f)) != 0;
         public int FeatCount { get { int c = 0; for (int i = 0; i < Feats.All.Length; i++) if ((feats & (1L << i)) != 0) c++; return c; } }
         /// <summary>Подсказку показываем, пока игрок не сделал действие дважды: 2 бита на действие.</summary>
-        public int Learned(int action) => (hints >> (action * 2)) & 3;
-        public void Learn(int action) { int v = Learned(action); if (v < 3) hints += 1 << (action * 2); }
+        public int Learned(int action) => action < 16 ? (hints >> (action * 2)) & 3 : (hints2 >> ((action - 16) * 2)) & 3;
+        public void Learn(int action) { int v = Learned(action); if (v >= 3) return; if (action < 16) hints += 1 << (action * 2); else hints2 += 1 << ((action - 16) * 2); }
         public void Fix()
         {
-            coins = Math.Max(0, coins); level = Math.Max(1, level); powerLvl = Math.Max(0, powerLvl); incomeLvl = Math.Max(0, incomeLvl); magnetLvl = Lim(magnetLvl, Up.Magnet); jumpLvl = Lim(jumpLvl, Up.Jump); crewLvl = Lim(crewLvl, Up.Crew); skinsOwned |= 1; if (lang != "ru" && lang != "en") lang = ""; track ??= ""; trackName ??= ""; trackBy ??= ""; if (!Playlist.Valid(track)) track = ""; version = 3;
+            coins = Math.Max(0, coins); level = Math.Max(1, level); powerLvl = Math.Max(0, powerLvl); incomeLvl = Math.Max(0, incomeLvl); magnetLvl = Lim(magnetLvl, Up.Magnet); jumpLvl = Lim(jumpLvl, Up.Jump); crewLvl = Lim(crewLvl, Up.Crew); skinsOwned |= 1; if (lang != "ru" && lang != "en") lang = ""; track ??= ""; trackName ??= ""; trackBy ??= ""; if (!Playlist.Valid(track)) track = ""; version = 4;
+            best = Size(best, LevelGenerator.Places); magnets = Size(magnets, 30); taskGoal = Size(taskGoal, Tasks.Count); taskProg = Size(taskProg, Tasks.Count); taskPaid = Size(taskPaid, Tasks.Count); if (taskKind == null || taskKind.Length != Tasks.Count) { taskKind = new[] { -1, -1, -1 }; taskDay = 0; } giftStep = Math.Max(0, giftStep) % Gifts.All.Length; parcels = Math.Max(0, parcels); xp = Math.Max(0, xp);
             if (skin < 0 || skin >= SkinCatalog.All.Length || !Owns(skin)) skin = 0;
         }
+        static int[] Size(int[] a, int n) { if (a != null && a.Length == n) return a; var b = new int[n]; if (a != null) Array.Copy(a, b, Math.Min(n, a.Length)); return b; } // старое сохранение могло не знать про новые места
         static int Lim(int v, Up u) => Math.Max(0, Math.Min(v, Economy.Max[(int)u]));
     }
 
@@ -78,7 +82,7 @@ namespace Mamalyga.Core
     }
 
     /// <summary>Достижения: за всё подряд. Смысла столько же, сколько в жизни.</summary>
-    public enum Feat { Step, Stop, Reverse, Jump, LeapOff, Fall, Pvz, Beer, Baba, Bus, BusFail, Kvass, Fish, Boot, Dance, Poke, Dog, Cow, Car, Flock, Ufo, Giant, Flat, Crew, Scooter, Mult10, Mult1, Donate, Nothing, Lang, Quiz, Skin, Ad, Dead, Boss, Statue, Dj, OwnSong }
+    public enum Feat { Step, Stop, Reverse, Jump, LeapOff, Fall, Pvz, Beer, Baba, Bus, BusFail, Kvass, Fish, Boot, Dance, Poke, Dog, Cow, Car, Flock, Ufo, Giant, Flat, Crew, Scooter, Mult10, Mult1, Donate, Nothing, Lang, Quiz, Skin, Ad, Dead, Boss, Statue, Dj, OwnSong, Builder, Cowboy, Striker, Eye, Sniper, Sky, Star, Cosmos, Roof, Ghost, Balloons, Taken, Rider, Rush, Chief, Shelf, Regular }
     public static class Feats
     {
         static (Tx n, Tx d) F(string ru, string en, string dRu, string dEn) => (new Tx(ru, en), new Tx(dRu, dEn));
@@ -89,6 +93,8 @@ namespace Mamalyga.Core
             F("Танцор", "Dancer", "танцевал посреди работы", "danced in the middle of work"), F("Не тыкай", "Stop Poking", "потыкал героя десять раз", "poked the hero ten times"), F("Собака", "Dog", "теперь она с тобой", "it's yours now"), F("Му", "Moo", "потрогал корову", "touched a cow"), F("Сигнализация", "Car Alarm", "разбудил двор", "woke up the block"), F("Голубиный пастух", "Pigeon Herder", "распугал голубей", "scared the pigeons"), F("Контакт", "Contact", "видел НЛО. никто не поверит", "saw a UFO. no one will believe you"), F("Валера", "Valera", "видел большого Валеру", "saw big Valera"), F("Коврик", "Rug", "раскатан мамалыгой", "flattened by mamalyga"), F("Толпой", "Squad", "бежал не один", "didn't run alone"), F("Самокатчик", "Scooter Menace", "сбил всех", "ran everyone over"),
             F("×10", "×10", "улетел дальше некуда", "flew as far as it goes"), F("×1", "×1", "и так тоже можно", "that's one way to do it"), F("Меценат", "Patron", "задонатил. зря", "donated. pointlessly"), F("Владелец ничего", "Owner of Nothing", "купил ничего", "bought nothing"), F("Полиглот", "Polyglot", "сменил язык", "switched the language"), F("Эрудит", "Scholar", "ответил. правильно ли — неясно", "answered. correctness unclear"), F("Модник", "Fashionista", "купил скин за мамалыгу", "bought a skin with mamalyga"), F("Рекламная пауза", "Ad Break", "закрыл рекламу", "closed an ad"), F("Лицом в пол", "Face to Floor", "проиграл красиво", "lost beautifully"), F("Начальник", "The Boss", "уволил начальника", "fired the boss"), F("Поклонник", "Worshipper", "нашёл памятник мамалыге", "found the mamalyga monument"),
             F("Диджей", "DJ", "сменил трек прямо на бегу", "changed the track mid-run"), F("Мой плейлист", "My Playlist", "принёс свою музыку", "brought your own music"),
+            F("Прораб", "Foreman", "сдал башню из чего попало", "built a tower out of anything"), F("Ковбой", "Cowboy", "первый на корове", "first place on a cow"), F("Нападающий", "Striker", "забил бабушке пять", "scored five on grandma"), F("Глаз-алмаз", "Eagle Eye", "четыре горшка подряд", "four pots in a row"), F("Снайпер", "Sniper", "тапком в яблочко", "bullseye with a slipper"), F("Выше крыш", "Above It All", "сорок метров на батуте", "forty meters on a trampoline"), F("Звезда", "The Star", "перетанцевал пацана", "out-danced the lad"), F("Космонавт", "Cosmonaut", "на квасе в космос", "to space on kvass"),
+            F("По крышам", "Roof Hopper", "оттолкнулся от машины", "bounced off a car"), F("Невидимка", "Invisible", "прошёл, пока смотрели", "walked past while they watched"), F("На шариках", "Up, Up", "улетел на шариках", "flew away on balloons"), F("Похищенный", "Abducted", "покатался на НЛО", "took a UFO ride"), F("Наездник", "Rider", "сел на то, что бегало", "rode whatever was running"), F("Раж", "The Rush", "наелся до скорости света", "ate his way to light speed"), F("Тапком по начальству", "Slipper Justice", "победил главного", "beat the big one"), F("Полка", "Full Shelf", "собрал полку магнитов", "filled a magnet shelf"), F("Свой человек", "One of Us", "зашёл в третий день", "came back on a third day"),
         };
     }
 }

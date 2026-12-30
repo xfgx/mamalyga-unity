@@ -44,7 +44,9 @@ namespace Mamalyga.Game
 
         /// <summary>Нет ли впереди важного на ближайшие метры (чтобы задания не мешали выбору).</summary>
         public bool Clear(float ahead) { foreach (var i in Plan.Items) if (i.Kind != ItemKind.Coins && i.Kind != ItemKind.Red && !(i.Kind == ItemKind.Exit && i.Used) && i.Z + i.Len > Z - 2 && i.Z < Z + ahead) return false; return true; }
-        public void AddCoins(int n) { St.Coins += n * CoinWorth; }
+        public void AddCoins(int n) { St.Coins += n * CoinWorth; App.Task(TaskKind.Coins, n); }
+        public int Visited; float _idle; /// <summary>Сколько мест посетил за забег.</summary>
+        void Loiter(float dt) { if (State != Mode.Run && State != Mode.Roam || Mathf.Abs(Speed) > 0.4f || Phoning) { _idle = 0; return; } _idle += dt; if (_idle < 1) return; _idle -= 1; App.Task(TaskKind.Stand); }
 
         // ================================================================= кадр
         float _rise;
@@ -57,7 +59,7 @@ namespace Mamalyga.Game
         }
         void Timers(float dt)
         {
-            _hurtT -= dt; _drunkT -= dt; _backT -= dt; _slipT -= dt; _slowT -= dt; KickT -= dt; _moonT -= dt; if (_flatT > 0) { _flatT -= dt; Hero.Flat = Mathf.Clamp01(_flatT * 5); if (_flatT <= 0) { Hero.Flat = 0; Hero.Punch(-8); Sfx.Play("boing"); Hero.Play(Clip.Run, 0.1f); } } if (_ghostT > 0) { _ghostT -= dt; bool vis = _ghostT < 0 || _ghostT < 1 && (int)(_ghostT * 12) % 2 == 0; Hero.Skin = vis; } DanceTick(dt); RideTick(dt);
+            _hurtT -= dt; _drunkT -= dt; _backT -= dt; _slipT -= dt; _slowT -= dt; KickT -= dt; _moonT -= dt; if (_flatT > 0) { _flatT -= dt; Hero.Flat = Mathf.Clamp01(_flatT * 5); if (_flatT <= 0) { Hero.Flat = 0; Hero.Punch(-8); Sfx.Play("boing"); Hero.Play(Clip.Run, 0.1f); } } if (_ghostT > 0) { _ghostT -= dt; bool vis = _ghostT < 0 || _ghostT < 1 && (int)(_ghostT * 12) % 2 == 0; Hero.Skin = vis; } DanceTick(dt); RideTick(dt); FeverTick(dt); Loiter(dt);
         }
         /// <summary>Мир изгибается только на дороге: повороты и холмы плавно сменяются по ходу.</summary>
         void Bending(float dt)
@@ -70,11 +72,11 @@ namespace Mamalyga.Game
         /// <summary>Правая рука держит телефон сбоку от головы (так его видно и со спины), взгляд — в экран, под ноги не смотрит никто.</summary>
         void PhoneTick(float dt)
         {
-            bool hand = Phoning && _danceT <= 0 && _rideT <= 0 && _flatT <= 0 && _flip <= 0; if (Phoning && !_phSaid && State != Mode.Ready) { _phSaid = true; Hud.Say("phone", 1); } if (!Phoning) _phSaid = false; float was = _ph; _ph = Mathf.MoveTowards(_ph, hand ? 1 : 0, Mathf.Max(dt, Clock.Udt) * 5); if (_ph <= 0) { if (was > 0) { Hero.Hands[1].On = false; Hero.LookTilt = 0; Hero.Look = 0; if (_phone) _phone.SetActive(false); } return; }
+            bool hand = Phoning && _danceT <= 0 && _rideT <= 0 && _flatT <= 0 && _flip <= 0 && !Up; if (Phoning && !_phSaid && State != Mode.Ready) { _phSaid = true; Hud.Say("phone", 1); } if (!Phoning) _phSaid = false; float was = _ph; _ph = Mathf.MoveTowards(_ph, hand ? 1 : 0, Mathf.Max(dt, Clock.Udt) * 5); if (_ph <= 0) { if (was > 0) { Hero.Hands[1].On = false; Hero.LookTilt = 0; Hero.Look = 0; if (_phone) _phone.SetActive(false); } return; }
             if (!_phone) { _phone = Kit.Obj("phone", _root, RedView.Player(), Kit.Clay); } _phone.SetActive(_ph > 0.35f); float s = Hero.Scale; var t = Hero.tr; var at = t.TransformPoint(new Vector3(0.66f, 1.22f, 0.24f)); Hero.ReachTo(1, at, t.rotation * new Vector3(0.7f, -1, -0.1f), Ease.InOut(_ph)); Hero.LookTilt = 9 * _ph; Hero.Look = 34 * _ph;
             _phone.transform.localScale = Vector3.one * (0.80f * s); _phone.transform.position = Hero.HandT(1).position + t.rotation * new Vector3(0, 0.20f, 0.02f) * s; _phone.transform.rotation = t.rotation * Quaternion.Euler(24, 20, -8);
         }
-        void Place() { Hero.tr.position = new Vector3(X, Y + (_rideT > 0 ? 0.20f : 0), Z); Hero.tr.rotation = Quaternion.Euler(0, _yaw + (_backT > 0 ? 180 : 0), 0); }
+        void Place() { Hero.tr.position = new Vector3(X, Y + RideY, Z); Hero.tr.rotation = Quaternion.Euler(0, _yaw + (_backT > 0 ? 180 : 0), 0); if (_rideT > 0 && _scoot) _scoot.transform.SetPositionAndRotation(new Vector3(X, Y + (_mount > 0 ? RideY - Mounts[_mount].seat : 0), Z), Quaternion.Euler(_mount > 0 && _ground ? 7 * Mathf.Sin(Clock.Now * 12) : 0, _yaw, 0)); }
         void Number(float dt)
         {
             if (St.Power != _shownPower) { if (_shownPower >= 0) _powerPop = 1; _shownPower = St.Power; _power.Set(St.Power.ToString()); if (!St.Dead) Grow(); } _powerPop = Mathf.MoveTowards(_powerPop, 0, dt * 3.5f); Kit.See(new Vector3(X, Y + 0.9f, Z), State == Mode.Roam || State == Mode.Leap); bool on = State == Mode.Run || State == Mode.Hang || State == Mode.Leap; _power.Active = on; if (!on) { Fx.Avoid = new Vector3(0, -99, 0); return; }
@@ -88,7 +90,7 @@ namespace Mamalyga.Game
         void Look(bool snap)
         {
             if (State == Mode.Ready) { App.MenuCam(C, new Vector3(X, 0, Z), snap); return; } float side = 0; var e = Track.ExitAt(Z, 16); if (e != null) side = e.Side * 1.5f * Mathf.Clamp01((Z - e.Z + 16) / 12); float s = Mathf.Lerp(1, Hero.Scale, 0.5f), over = Mathf.Clamp(_over, 0, 1) * Mathf.Sign(TX) * 0.9f, still = Mathf.Clamp01((_stopT - 1.2f) / 1.5f), up = Mathf.Max(0, Y);
-            Vector3 p = new Vector3(X * 0.55f + side * 0.4f + over, Mathf.Lerp(6.7f * s, 4.4f * s, still) + up * 0.62f, Z - Mathf.Lerp(7.6f, 6.2f, still) * s - up * 0.35f), l = new Vector3(X * 0.42f + side + over, 0.8f + up * 0.55f, Z + Mathf.Lerp(6.4f, 2.4f, still)); float fov = _rideT > 0 ? 63 : 55; C.Roll = Mathf.Clamp(-_vx * 0.28f, -2.4f, 2.4f); { float bz = 0; foreach (var r in _reds) if (r.Item.Boss && !r.Done && r.Pos.z > Z) bz = Mathf.Max(bz, Mathf.Clamp01((20 - r.Pos.z + Z) / 16)); if (bz > 0) { float k = Ease.InOut(bz); p += new Vector3(X * 0.25f + 0.9f * k, -2.3f * k * s, 1.5f * k); l.y += 0.55f * k; fov -= 4 * k; } } // перед тренером камера опускается к плечу if (_lead > 0) { float k = Ease.InOut(1 - _lead / _leadAll); _lead -= Clock.Dt; p = Vector3.Lerp(new Vector3(X + 1.5f, 0.85f, Z - 3.1f * s), p, k); l = Vector3.Lerp(new Vector3(X, 1.25f * s, Z + 3), l, k); fov = Mathf.Lerp(48, fov, k); }
+            Vector3 p = new Vector3(X * 0.55f + side * 0.4f + over, Mathf.Lerp(6.7f * s, 4.4f * s, still) + up * 0.62f, Z - Mathf.Lerp(7.6f, 6.2f, still) * s - up * 0.35f), l = new Vector3(X * 0.42f + side + over, 0.8f + up * 0.55f, Z + Mathf.Lerp(6.4f, 2.4f, still)); float fov = _rideT > 0 ? 63 : 55; C.Roll = Mathf.Clamp(-_vx * 0.28f, -2.4f, 2.4f); { float bz = 0; foreach (var r in _reds) if (r.Item.Boss && !r.Done && r.Pos.z > Z) bz = Mathf.Max(bz, Mathf.Clamp01((20 - r.Pos.z + Z) / 16)); if (bz > 0) { float k = Ease.InOut(bz); p += new Vector3(X * 0.25f + 0.9f * k, -2.3f * k * s, 1.5f * k); l.y += 0.55f * k; fov -= 4 * k; } } /* перед тренером камера опускается к плечу */ if (_lead > 0) { float k = Ease.InOut(1 - _lead / _leadAll); _lead -= Clock.Dt; p = Vector3.Lerp(new Vector3(X + 1.5f, 0.85f, Z - 3.1f * s), p, k); l = Vector3.Lerp(new Vector3(X, 1.25f * s, Z + 3), l, k); fov = Mathf.Lerp(48, fov, k); }
             _chase = Mathf.MoveTowards(_chase, Chase ? 1 : 0, Clock.Dt * 1.5f); Chase = false; if (_chase > 0) { float k = Ease.InOut(_chase); p = Vector3.Lerp(p, new Vector3(X * 0.45f, 9.6f * s, Z - 14.2f * s), k); l = Vector3.Lerp(l, new Vector3(X * 0.4f, 0.4f, Z + 1.4f), k); } // сзади катится шар — камера отъезжает, чтобы его было видно
             C.Set(p, l, fov, _lead > 0 ? 14 : 9); if (snap) C.Snap();
         }
