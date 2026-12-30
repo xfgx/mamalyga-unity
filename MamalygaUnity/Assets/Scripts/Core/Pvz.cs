@@ -10,7 +10,7 @@ namespace Mamalyga.Core
     /// <summary>Смена в ПВЗ: пикнуть код в нужный момент → взять коробку с нужным номером → отдать.</summary>
     public sealed class PvzShift
     {
-        public readonly List<PvzOrder> Orders = new List<PvzOrder>(); public int Index, Mistakes, Perfect;
+        public readonly List<PvzOrder> Orders = new List<PvzOrder>(); public int Index, Mistakes;
         public PvzOrder Current => Index < Orders.Count ? Orders[Index] : null;
         public bool Done => Index >= Orders.Count;
 

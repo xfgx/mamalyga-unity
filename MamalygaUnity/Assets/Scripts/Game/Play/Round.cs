@@ -44,9 +44,11 @@ namespace Mamalyga.Game
         public void AddCoins(int n) { St.Coins += n * CoinWorth; }
 
         // ================================================================= кадр
+        float _rise;
         public void Tick()
         {
             float dt = Clock.Dt, z0 = Z, x0 = X; _coinsFrame = _jumpsFrame = 0; Timers(dt); if (State == Mode.Run) Run(dt); else if (State == Mode.Roam) Roam(dt); Seq.Tick(); if (State == Mode.Run || State == Mode.Flight || State == Mode.Roam) Fx.Drift = new Vector3(State == Mode.Roam ? X - x0 : 0, 0, Mathf.Clamp(Z - z0, -2, 2));
+            if (_rise < 1) { _rise = State == Mode.Ready ? 0 : Mathf.Min(1, _rise + dt * 2.2f); foreach (var g in _gates) g.Rise(_rise); foreach (var r in _reds) r.Hidden = _rise <= 0; }
             foreach (var g in _gates) if (g.Item.Z > Z - 8 && g.Item.Z < Z + 80) g.Tick(Z); bool calm = _danceT > 0 || _ghostT > 0; foreach (var r in _reds) r.Tick(Z, X, St.Power, calm, _danceT > 0); foreach (var c in _coins) c.Tick(Z); foreach (var s in _spins) s.Tick(); foreach (var o in _obs) o.Tick(dt); foreach (var g in Gigs) g.Tick(); Cannon.Tick(); Track.Tick(); Yard.Tick();
             Missions(dt); Adhd.Tick(); if (State == Mode.Run || State == Mode.Ready || State == Mode.Hang || State == Mode.Roam) Place(); LadsTick(dt); PhoneTick(dt); Hero.Tick(dt); Number(dt); if (State == Mode.Run || State == Mode.Ready) Look(false); Hud.Tick(St.Coins, Z / Plan.Length); Fx.Tick(); Bending(dt);
         }

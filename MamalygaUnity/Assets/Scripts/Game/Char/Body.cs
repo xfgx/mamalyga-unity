@@ -99,7 +99,6 @@ namespace Mamalyga.Game
         /// <summary>false — видны только одежда на вешалке характера: лицо, кроссовки и носки (режим «меня нет»).</summary>
         public bool Skin { set { if (_smr.enabled != value) { _smr.enabled = value; if (_shirt) _shirt.enabled = value; if (_shorts) _shorts.enabled = value; if (_back != null) _back.Active = _front.Active = value; } } }
         public float Flat; // 0..1 — раскатан
-        public float Flash { set => mat.SetFloat("_Flash", value); }
         public Vector3 HeadPos => Bones[B.Head].TransformPoint(new Vector3(0, 0.28f, 0));
         public Transform HeadT => Bones[B.Head];
         public Transform HandT(int side) => Bones[B.Hand + side * B.Side];

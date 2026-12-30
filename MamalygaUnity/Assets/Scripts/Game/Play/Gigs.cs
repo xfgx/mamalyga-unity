@@ -38,7 +38,6 @@ namespace Mamalyga.Game
         protected static IEnumerator Walk(Body b, Vector3 to, float speed, Clip clip) { b.Play(clip, 0.12f, clip == Clip.Walk ? speed / 2.6f : 1); while (true) { var d = to - b.tr.position; d.y = 0; float step = speed * Clock.Dt; if (d.magnitude <= step + 0.02f) { b.tr.position = to; break; } b.tr.position += d.normalized * step; Turn(b, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 14); yield return null; } }
         protected static void Turn(Body b, float yaw, float rate) => b.tr.rotation = Quaternion.Slerp(b.tr.rotation, Quaternion.Euler(0, yaw, 0), Ease.K(rate, Clock.Dt));
         protected static IEnumerator Face(Body b, float yaw, float dur = 0.18f) { float t = 0; while (t < dur) { t += Clock.Dt; Turn(b, yaw, 20); yield return null; } b.tr.rotation = Quaternion.Euler(0, yaw, 0); }
-        protected static IEnumerator Together(params IEnumerator[] es) { var s = new Seq(); foreach (var e in es) s.Start(e); while (s.Busy) { s.Tick(); if (s.Busy) yield return null; } }
         protected static IEnumerator Later(float t, IEnumerator e) { yield return t; yield return e; }
     }
 
@@ -103,7 +102,7 @@ namespace Mamalyga.Game
                 while (seq.Busy) { seq.Tick(); HoldScanner(0); yield return null; } var o = _shift.Current; var c = _cust[i]; G.Hud.Say(o.Hello, 2);
                 yield return Scan(i, o, c); yield return Pick(i, o, c, seq);
             }
-            _held = false; H.Release(); _scanner.transform.position = W(0.62f, 1.28f, 3.85f); H.Play(Clip.Cheer, 0.15f); int pw = G.St.AddPower(0.22f * _shift.Orders.Count, 4); Fx.Text(H.HeadPos + new Vector3(0, 0.6f, -0.4f), Loc.T("СМЕНА ОКОНЧЕНА", "SHIFT OVER"), Color.white, 0.72f, 1.3f); Fx.Text(H.HeadPos + new Vector3(0, 0.05f, -0.6f), "+" + pw + " 💪", Ui.Gold, 0.9f, 1.3f); Fx.Confetti(H.HeadPos, 50, 6, 1); Sfx.Play("win", 0.7f); Haptics.Medium(); H.Feel(Mood.Happy, 2); yield return 1.0f;
+            _held = false; H.Release(); _scanner.transform.position = W(0.62f, 1.28f, 3.85f); H.Play(Clip.Cheer, 0.15f); int pw = G.St.AddPower(0.22f * _shift.Orders.Count, 4); Fx.Text(H.HeadPos + new Vector3(0, 0.45f, -0.5f), "+" + pw + " 💪", Ui.Gold, 0.9f, 1.3f); Fx.Confetti(H.HeadPos, 50, 6, 1); Sfx.Play("win", 0.7f); Haptics.Medium(); H.Feel(Mood.Happy, 2); yield return 1.0f;
         }
         public override Vector3 Out => W(0, 0, -2.6f);
         /// <summary>Шторка: вышел на улицу, фасад снова на месте.</summary>

@@ -35,7 +35,6 @@ namespace Mamalyga.Game
         public static Material ClaySee { get { bool n = !Cache.ContainsKey("claysee"); var m = Get("claysee", "Mama/Clay"); if (n) m.EnableKeyword("SEE_ON"); return m; } }
         public static void See(Vector3 p, bool on) => Shader.SetGlobalVector("_See", new Vector4(p.x, p.y, p.z, on ? 1 : 0));
         public static Material NewClay(Color c, float gloss = 0.25f) { var m = new Material(Shader.Find("Mama/Clay")); m.SetColor("_Color", c); m.SetFloat("_Gloss", gloss); return m; }
-        public static Material ClayTint(Color c) { string k = "clay" + (Color32)c; bool n = !Cache.ContainsKey(k); var m = Get(k, "Mama/Clay"); if (n) { m.SetColor("_Color", c); m.SetFloat("_Gloss", 0.25f); } return m; }
         public static Material Flat { get { return Get("flat", "Mama/Flat"); } }
         public static Material FlatUi { get { bool n = !Cache.ContainsKey("flatui"); var m = Get("flatui", "Mama/Flat"); if (n) m.SetFloat("_ZTest", 8); return m; } }
         public static Material Soft { get { bool n = !Cache.ContainsKey("soft"); var m = Get("soft", "Mama/Flat"); if (n) { m.SetFloat("_Soft", 1); m.renderQueue = 2900; } return m; } }

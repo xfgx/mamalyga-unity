@@ -16,7 +16,8 @@ namespace Mamalyga.Game
         public Adhd(Round g, Transform world, Rng r) { _g = g; _r = r; _world = world; _ui = Ui.Group(Ui.Root, Vector2.zero, "adhd"); if (g.Plan.Number == 1) { _nextEvent = 7; _nextMission = 1000; } }
         public void Destroy() { Ui.Destroy(_ui); }
         /// <summary>Любое событие по номеру — для автоигрока и для мешка случайностей.</summary>
-        public const int Kinds = 14;
+        public const int Kinds = 14; /// <summary>На экране уже что-то висит: второе не лезет поверх.</summary>
+        public bool Showing => _ui.childCount > 0; bool Crowded => Showing || _g.Hud.Titled || _g.App.Toasting || _g.Phoning;
         public void Do(int e)
         {
             switch (e) { case 0: Pigeon(); break; case 1: Chaser(); break; case 2: Balloon(); break; case 3: Flock(); break; case 4: BigPigeon(); break; case 5: Ufo(); break; case 6: Valera(); break; case 7: House(); break; case 8: _g.Rain(4.5f); break; case 9: Note(); break; case 10: Chat(); break; case 11: Errors(); break; case 12: Call(); break; default: Loading(); break; }
@@ -24,9 +25,9 @@ namespace Mamalyga.Game
 
         public void Tick()
         {
-            TickBall(); TickActors(); bool run = _g.State == Mode.Run; if (!run && _g.State != Mode.Roam || _g.Dancing) return; float dt = Clock.Dt; if ((_nextIdle -= dt) < 0) { _nextIdle = _r.Range(7, 13); _g.Hud.Say("idle", 0); }
-            if ((_nextEvent -= dt) < 0) { _nextEvent = Calm ? _r.Range(17, 26) : _g.Plan.Law == Law.Pigeons ? _r.Range(4, 6) : _r.Range(6, 9.5f); if (_bag.Count == 0) for (int i = 0; i < Kinds; i++) if ((!Calm || i < 8) && (_g.Plan.Number > 1 || i < 10)) _bag.Add(i); if (_g.Plan.Law == Law.Pigeons && _r.Chance(0.55f)) { if (_r.Chance(0.3f)) BigPigeon(); else Flock(); return; } int k = _r.Int(0, _bag.Count), e = _bag[k]; if (e >= 9 && run && !_g.Clear(11)) { _nextEvent = 0.5f; return; } _bag.RemoveAt(k); Do(e); }
-            if (run && !Calm && _g.Hud.Mission == null && (_nextMission -= dt) < 0 && _g.Clear(16)) { _nextMission = _r.Range(11, 17); int k; do k = _r.Int(0, 7); while (k == _lastM); _lastM = k; _g.Hud.StartMission(Mission.Make((MissionKind)k)); }
+            TickBall(); TickActors(); bool run = _g.State == Mode.Run; if (!run && _g.State != Mode.Roam || _g.Dancing) return; float dt = Clock.Dt; if ((_nextIdle -= dt) < 0) { _nextIdle = _r.Range(10, 17); _g.Hud.Say("idle", 0); }
+            if ((_nextEvent -= dt) < 0) { _nextEvent = Calm ? _r.Range(17, 26) : _g.Plan.Law == Law.Pigeons ? _r.Range(4, 6) : _r.Range(6, 9.5f); if (_bag.Count == 0) for (int i = 0; i < Kinds; i++) if ((!Calm || i < 8) && (_g.Plan.Number > 1 || i < 10)) _bag.Add(i); if (_g.Plan.Law == Law.Pigeons && _r.Chance(0.55f)) { if (_r.Chance(0.3f)) BigPigeon(); else Flock(); return; } int k = _r.Int(0, _bag.Count), e = _bag[k]; if (e >= 9 && (Crowded || run && !_g.Clear(11))) { _nextEvent = 0.7f; return; } _bag.RemoveAt(k); Do(e); }
+            if (run && !Calm && _g.Hud.Mission == null && (_nextMission -= dt) < 0 && !Crowded && _g.Clear(16)) { _nextMission = _r.Range(11, 17); int k; do k = _r.Int(0, 7); while (k == _lastM); _lastM = k; _g.Hud.StartMission(Mission.Make((MissionKind)k)); }
         }
 
         // ================================================================= экранное
@@ -97,7 +98,7 @@ namespace Mamalyga.Game
         Transform _ball; float _ballT; readonly List<Transform> _bs = new List<Transform>(); readonly List<Vector2> _bv = new List<Vector2>(); const float RR = 150;
         public void Ball()
         {
-            if (_ball != null || Calm) return; _ballT = 15; _ball = Ui.Group(_ui, new Vector2(350, 250), "ball"); Ui.Rect(_ball, new Vector2(0, -8), new Vector2(360, 420), 40, new Color(0.03f, 0.08f, 0.25f, 0.88f), 50); var m = new MeshB(); m.RingXY(RR - 10, RR, Color.white); new Shape(_ball, new Vector2(0, -24), m, 51); Ui.Stroke(_ball, Loc.T("о, шарик", "ooh, a ball"), new Vector2(0, 164), 46, Color.white, Ui.Ink, 52); AddBall(new Vector2(0, 40), new Vector2(140, 0)); Tween.Go(0.3f, k => { if (_ball) { float s = Ease.Back(k); _ball.localScale = new Vector3(s, s, 1); } });
+            if (_ball != null || Calm) return; _ballT = 10; _ball = Ui.Group(_ui, new Vector2(350, 250), "ball"); Ui.Rect(_ball, new Vector2(0, -8), new Vector2(360, 420), 40, new Color(0.03f, 0.08f, 0.25f, 0.88f), 50); var m = new MeshB(); m.RingXY(RR - 10, RR, Color.white); new Shape(_ball, new Vector2(0, -24), m, 51); Ui.Stroke(_ball, Loc.T("о, шарик", "ooh, a ball"), new Vector2(0, 164), 46, Color.white, Ui.Ink, 52); AddBall(new Vector2(0, 40), new Vector2(140, 0)); Tween.Go(0.3f, k => { if (_ball) { float s = Ease.Back(k); _ball.localScale = new Vector3(s, s, 1); } });
         }
         void AddBall(Vector2 p, Vector2 v) { var c = new[] { Ui.Gold, Ui.Red, Ui.Cyan, Ui.Green, Palette.Hex(0xB07CFF) }[_bs.Count % 5]; var s = Ui.Rect(_ball, p, new Vector2(44, 44), 22, Color.Lerp(c, Color.white, 0.4f), c, 53); _bs.Add(s.tr); _bv.Add(v); }
         void TickBall()

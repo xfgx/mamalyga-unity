@@ -45,7 +45,7 @@ namespace Mamalyga.Core
     /// Соседние уровни всегда различаются районом, законом и скелетом, а сегмент внутри уровня не повторяется, пока не кончилась колода.</summary>
     public static class LevelGenerator
     {
-        public const float HalfWidth = 3.4f, Speed = 10.5f, PadAir = 1.15f;
+        public const float Speed = 10.5f, PadAir = 1.15f;
 
         public static int StartPower(int upgrade) => 5 + upgrade * 2;
         /// <summary>Прокачка, которую мы ждём от обычного игрока к этому уровню.</summary>

@@ -7,11 +7,11 @@ namespace Mamalyga.Game
     /// <summary>Чему учит полупрозрачный палец. Показывается, пока игрок не сделал это пару раз сам, и больше никогда.</summary>
     public enum Gesture { None, Hold, Tap, Left, Right, Up, Circle, Release, Stick }
 
-    /// <summary>Экран забега. Почти пустой, как в ролике: мамалыга, полоска пути и субтитры. Задание и номер заказа — маленькой плашкой, подсказки — жестом без слов.</summary>
+    /// <summary>Экран забега. Почти пустой: мамалыга, полоска пути и субтитры. Задание и номер заказа — маленькой плашкой, подсказки — жестом без слов.</summary>
     public sealed class Hud
     {
         public readonly Transform root; readonly Label _coins, _cap, _chipL, _mText, _hand, _t1, _t2; readonly Transform _bar, _coinPill, _mission, _dot, _mBar, _chip, _gest, _title; readonly Shape _ring, _trail; readonly Captions _lines; readonly App _app; float _capT, _capDur, _coinPop, _gT, _gA, _titleT = 99, _chipIn; int _capPri, _shown = -1; Gesture _g; bool _chipOn;
-        Mission _m; float _mIn, _shownP; const float BarW = 380; readonly Shape _joyBase, _joyKnob; float _joyA; readonly Btn _pause, _phone;
+        Mission _m; float _mIn, _shownP, _capY; const float BarW = 380; readonly Shape _joyBase, _joyKnob; float _joyA; readonly Btn _pause, _phone;
 
         public Hud(Captions lines, LevelPlan plan, App app)
         {
@@ -19,7 +19,7 @@ namespace Mamalyga.Game
             _coinPill = Ui.Group(root, new Vector2(-400, y)); Ui.Rect(_coinPill, Vector2.zero, new Vector2(236, 88), 44, glass, 20); new Label(_coinPill, Loc.Mama, new Vector3(-72, 2, 0), 78, Ui.Gold, Palette.Hex(0x7A4A00), 0.18f, true, 22); _coins = Ui.Stroke(_coinPill, "0", new Vector2(28, 2), 58, Color.white, Ui.Ink, 22, 150);
             var p = Ui.Group(root, new Vector2(0, y)); Ui.Rect(p, Vector2.zero, new Vector2(BarW + 14, 30), 15, glass, 20); _bar = Ui.Rect(p, Vector2.zero, new Vector2(BarW, 18), 9, Color.white, 21).tr; _dot = new Label(p, plan.Finale == Finale.Kick ? "👢" : "🏆", new Vector3(BarW * 0.5f + 6, 2, 0), 54, Ui.Gold, Palette.Hex(0x7A4A00), 0.2f, true, 23).tr;
             _pause = new Btn(root, new Vector2(472, y), new Vector2(92, 84), "⏸", new Color(0.24f, 0.55f, 0.95f), app.Pause, 20, 52, null, 32); _phone = new Btn(root, new Vector2(472, y - 112), new Vector2(92, 84), "📱", new Color(0.42f, 0.36f, 0.95f), app.Phone.Toggle, 20, 56, null, 32);
-            _cap = Ui.Stroke(root, "", new Vector2(0, Ui.Bottom + 300), 72, Color.white, Label.Ink, 60, 960, 0, 0.40f); _cap.Active = false;
+            _capY = Ui.Bottom + 300; _cap = Ui.Stroke(root, "", new Vector2(0, _capY), 72, Color.white, Label.Ink, 60, 960, 0, 0.40f); _cap.Active = false;
 
             _gest = Ui.Group(root, new Vector2(0, Ui.Bottom + 560), "gest"); var tr = new MeshB(); tr.Round(0, 0, 300, 16, 8, Color.white, Color.white); _trail = new Shape(_gest, new Vector2(0, 30), tr, 57); var rg = new MeshB(); rg.RingXY(70, 80, Color.white); _ring = new Shape(_gest, new Vector2(0, 30), rg, 57); _hand = new Label(_gest, "👆", Vector3.zero, 140, Color.white, Palette.Hex(0x1548A8), 0.20f, true, 59); _gest.gameObject.SetActive(false);
             var jb = new MeshB(); jb.RingXY(130, 142, Color.white); _joyBase = new Shape(root, Vector2.zero, jb, 40); var jk = new MeshB(); jk.Round(0, 0, 116, 116, 58, Color.white, Color.white); _joyKnob = new Shape(root, Vector2.zero, jk, 41); _joyBase.Active = _joyKnob.Active = false;
@@ -34,7 +34,7 @@ namespace Mamalyga.Game
         {
             if (_capT < _capDur - 0.25f && pri < _capPri) return; string s = _lines.Pick(key); _cap.Active = true; _cap.Set(s); _capT = 0; _capDur = dur > 0 ? dur : 1.05f + s.Length * 0.042f; _capPri = pri; Sfx.Voice(2 + s.Length / 4);
         }
-        public string Line(string key) => _lines.Pick(key); public string Caption => _cap.Active ? _cap.Text : ""; public bool Speaking => _cap.Active; public bool Titled => _title.gameObject.activeSelf || _mission.gameObject.activeSelf || _chip.gameObject.activeSelf;
+        public string Line(string key) => _lines.Pick(key); public string Caption => _cap.Active ? _cap.Text : ""; public bool Titled => _title.gameObject.activeSelf || _mission.gameObject.activeSelf || _chip.gameObject.activeSelf;
 
         /// <summary>Показать жест; learn — номер навыка: выученное больше не подсказываем.</summary>
         public void Gest(Gesture g, int learn = -1)
@@ -44,7 +44,7 @@ namespace Mamalyga.Game
         public Gesture Shown => _g;
         void GestTick(float dt)
         {
-            if (!_gest.gameObject.activeSelf) return; _gT += dt; _gA = Mathf.MoveTowards(_gA, _g == Gesture.None ? 0 : _gT > 0.45f ? 1 : 0, dt * 4); if (_g == Gesture.None && _gA <= 0) { _gest.gameObject.SetActive(false); return; } float t = _gT, a = 0.62f * _gA, k = 1; var p = Vector3.zero; float rs = 1, ra = 0;
+            if (!_gest.gameObject.activeSelf) return; if (_app.Phone.K > 0) _gA = 0; _gT += dt; _gA = Mathf.MoveTowards(_gA, _g == Gesture.None ? 0 : _gT > 0.45f ? 1 : 0, dt * 4); if (_g == Gesture.None && _gA <= 0) { _gest.gameObject.SetActive(false); return; } float t = _gT, a = 0.62f * _gA, k = 1; var p = Vector3.zero; float rs = 1, ra = 0;
             switch (_g)
             {
                 case Gesture.Hold: p.x = Mathf.Sin(t * 2.6f) * 135; k = 0.94f; break; case Gesture.Tap: { float f = Mathf.Repeat(t * 2.2f, 1); p.y = -26 * Mathf.Sin(Mathf.Min(1, f * 2) * Mathf.PI); rs = 0.5f + f; ra = 1 - f; break; }
@@ -68,12 +68,12 @@ namespace Mamalyga.Game
         {
             float dt = Clock.Udt; if (coins != _shown) { if (_shown >= 0) _coinPop = 1; _shown = coins; _coins.Set(coins.ToString()); } _coinPop = Mathf.MoveTowards(_coinPop, 0, dt * 5); float cp = 1 + 0.18f * _coinPop; _coinPill.localScale = new Vector3(cp, cp, 1);
             _shownP = Mathf.Lerp(_shownP, Mathf.Clamp01(progress), Ease.K(8, dt)); float w = Mathf.Max(0.05f, _shownP); _bar.localScale = new Vector3(w, 1, 1); _bar.localPosition = new Vector3(-BarW * 0.5f * (1 - w), 0, 0); float db = 1 + 0.12f * Sfx.Beat; _dot.localScale = new Vector3(db, db, 1);
-            if (_cap.Active) { _capT += dt; float s = Ease.Back(Mathf.Min(1, _capT * 9)); _cap.tr.localScale = new Vector3(s, s, 1); _cap.tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_capT * 21) * 2.2f * Mathf.Max(0, 1 - _capT * 3)); if (_capT > _capDur) _cap.Active = false; }
+            if (_cap.Active) { _capT += dt; float ph = _app.Phone.Rise; _cap.tr.localPosition = new Vector3(0, ph > 0 ? Mathf.Max(_capY, Ui.Bottom + ph + 105) : _capY, 0); /* над телефоном, а не под ним */ float s = Ease.Back(Mathf.Min(1, _capT * 9)); _cap.tr.localScale = new Vector3(s, s, 1); _cap.tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_capT * 21) * 2.2f * Mathf.Max(0, 1 - _capT * 3)); if (_capT > _capDur) _cap.Active = false; }
             var st = _app.Round != null ? _app.Round.State : Mode.Run; _phone.Active = st == Mode.Run || st == Mode.Roam; GestTick(dt); JoyTick(dt); if (_title.gameObject.activeSelf) { _titleT += dt; float s = _titleT < 0.3f ? Ease.Back(_titleT / 0.3f) : 1, al = Mathf.Clamp01((2.3f - _titleT) * 3); _title.localScale = new Vector3(s, s, 1); _t1.Alpha = _t2.Alpha = al; if (_titleT > 2.4f) _title.gameObject.SetActive(false); }
             _mIn = Mathf.MoveTowards(_mIn, _m != null ? 1 : 0, dt * 5); if (_mIn <= 0 && _mission.gameObject.activeSelf) _mission.gameObject.SetActive(false); float sh = _m != null && _m.Left < 1.5f ? Mathf.Sin(Clock.UNow * 50) * 4 : 0; _mission.localPosition = new Vector3(sh, Mathf.Lerp(Ui.Top + 200, Ui.Top - 172, Ease.Out(_mIn)), 0); if (_m != null) { float q = Mathf.Max(0.02f, _m.Progress01); _mBar.localScale = new Vector3(q, 1, 1); _mBar.localPosition = new Vector3(-260 * (1 - q), -29, 0); }
             _chipIn = Mathf.MoveTowards(_chipIn, _chipOn ? 1 : 0, dt * 6); if (_chip.gameObject.activeSelf) { _chip.localPosition = new Vector3(0, Mathf.Lerp(Ui.Top + 200, Ui.Top - 190, Ease.Out(_chipIn)), 0); if (_chipIn <= 0) _chip.gameObject.SetActive(false); }
         }
-        public void CaptionsOnly(float y) { foreach (Transform c in root) if (c != _cap.tr) c.gameObject.SetActive(false); _cap.tr.localPosition = new Vector3(0, y, 0); Show(true); }
+        public void CaptionsOnly(float y) { foreach (Transform c in root) if (c != _cap.tr) c.gameObject.SetActive(false); _capY = y; _cap.tr.localPosition = new Vector3(0, y, 0); Show(true); }
         public void Show(bool on) { if (root.gameObject.activeSelf != on) root.gameObject.SetActive(on); }
         public void Destroy() => Ui.Destroy(root);
     }

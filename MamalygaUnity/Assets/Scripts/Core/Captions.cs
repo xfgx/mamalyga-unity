@@ -62,7 +62,7 @@ namespace Mamalyga.Core
             L("giant", "это Валера. он добрый|не наступи!|соседи сверху вышли", "that's Valera. he's nice|don't step on us!|the upstairs neighbour is out");
             L("rain", "дождь из мамалыги|открой рот|синоптики врали", "it's raining mamalyga|open your mouth|the forecast lied");
             L("house", "дом подпрыгнул. бывает|ты это видел?", "the house just hopped. it happens|did you see that?");
-            L("chase", "ГДЕ МОЙ ЗАКАЗ?!|молодой человек!|вы ещё работаете?", "WHERE'S MY ORDER?!|excuse me!|are you still open?");
+            L("chase", "молодой человек!|вы ещё работаете?|я с утра жду!", "excuse me!|are you still open?|I've been waiting since morning!");
             L("mission_ok", "красавчик|есть!|а ты хорош", "nice one|yes!|you're good"); L("mission_fail", "ой, всё|забыли. проехали|а что было надо?", "oh, whatever|forget it. moving on|what was the task?");
             L("crew", "пацаны с тобой!|мы за тебя!|толпой веселее", "the lads are with you!|we got your back!|merrier in a crowd"); L("crew_hit", "это тебе за Серёгу!|разберёмся!|Толян пошёл", "this is for Serge!|we'll handle it!|Tolyan's going in");
             L("cannon", "это точно безопасно?|полезай|я не застрахован", "is this really safe?|get in|I'm not insured"); L("kick", "а это чья нога?|встань ровнее|волшебный пендель", "whose foot is that?|stand still|the magic kick");

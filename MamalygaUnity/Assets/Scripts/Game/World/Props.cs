@@ -26,6 +26,8 @@ namespace Mamalyga.Game
         /// <summary>Герой прошёл: выбранная панель лопается, вторая обижается и падает.</summary>
         public void Pick(int side) { Passed = true; _picked = side; _t = 0; var c = Kit.Pal.Gate; Fx.Shards(tr.position + new Vector3(side == 0 ? -Track.W * 0.5f : Track.W * 0.5f, 1.5f, 0), 3, 1.8f, c, 22); _panel[side].gameObject.SetActive(false); }
         public void Miss() { Passed = true; }
+        /// <summary>В меню ворот не видно: слова торчали бы из-за головы героя. На старте вырастают из дороги.</summary>
+        public void Rise(float k) { if (tr.gameObject.activeSelf != k > 0) tr.gameObject.SetActive(k > 0); tr.localScale = new Vector3(1, Mathf.Max(0.01f, Ease.Back(k)), 1); }
         public void Tick(float heroZ)
         {
             if (_picked >= 0) { _t += Clock.Dt; var p = _panel[1 - _picked]; float k = Mathf.Clamp01(_t / 0.55f); p.localRotation = Quaternion.Euler(-92 * k * k, 0, 0); return; }
@@ -49,16 +51,16 @@ namespace Mamalyga.Game
         static Mesh _ph;
         /// <summary>Телефон со штрихкодом: экран смотрит на –Z.</summary>
         static Mesh _mus; /// <summary>Телефон героя: на экране плеер.</summary>
-        public static Mesh Player() { if (_mus) return _mus; var m = new MeshB(); m.Box(Vector3.zero, new Vector3(0.32f, 0.60f, 0.05f), 0.024f, Palette.Hex(0xF4FAFF)); m.Glow = 1; m.Box(new Vector3(0, 0, -0.026f), new Vector3(0.28f, 0.55f, 0.004f), 0, Palette.Hex(0x4B2FC9)); m.Box(new Vector3(0, 0.12f, -0.029f), new Vector3(0.18f, 0.18f, 0.004f), 0, Palette.Hex(0xFFC62E)); m.Box(new Vector3(0, -0.05f, -0.029f), new Vector3(0.20f, 0.03f, 0.004f), 0, Color.white); m.Box(new Vector3(0, -0.16f, -0.029f), new Vector3(0.09f, 0.09f, 0.004f), 0, Palette.Hex(0xFF4F9A)); for (int s = -1; s <= 1; s += 2) m.Box(new Vector3(s * 0.09f, -0.16f, -0.029f), new Vector3(0.05f, 0.05f, 0.004f), 0, Palette.Hex(0xB9AEF0)); return _mus = m.ToMesh("player"); }
+        public static Mesh Player() { if (_mus) return _mus; var m = new MeshB(); m.Box(Vector3.zero, new Vector3(0.32f, 0.60f, 0.05f), 0.024f, Palette.Hex(0x3A2A8C)); m.Box(new Vector3(0.075f, 0.205f, 0.026f), new Vector3(0.13f, 0.13f, 0.012f), 0.004f, Palette.Hex(0x141A2E)); for (int s = -1; s <= 1; s += 2) m.Ball(new Vector3(0.075f, 0.205f + s * 0.031f, 0.034f), new Vector3(0.024f, 0.024f, 0.010f), Palette.Hex(0xB9D8FF), 10); m.Ball(new Vector3(0, -0.03f, 0.026f), new Vector3(0.055f, 0.055f, 0.006f), Palette.Hex(0xFFC62E), 14); m.Glow = 1; m.Box(new Vector3(0, 0, -0.026f), new Vector3(0.28f, 0.55f, 0.004f), 0, Palette.Hex(0x4B2FC9)); m.Box(new Vector3(0, 0.12f, -0.029f), new Vector3(0.18f, 0.18f, 0.004f), 0, Palette.Hex(0xFFC62E)); m.Box(new Vector3(0, -0.05f, -0.029f), new Vector3(0.20f, 0.03f, 0.004f), 0, Color.white); m.Box(new Vector3(0, -0.16f, -0.029f), new Vector3(0.09f, 0.09f, 0.004f), 0, Palette.Hex(0xFF4F9A)); for (int s = -1; s <= 1; s += 2) m.Box(new Vector3(s * 0.09f, -0.16f, -0.029f), new Vector3(0.05f, 0.05f, 0.004f), 0, Palette.Hex(0xB9AEF0)); return _mus = m.ToMesh("player"); }
         public static Mesh Phone()
         {
             if (_ph) return _ph; var m = new MeshB(); m.Box(Vector3.zero, new Vector3(0.30f, 0.58f, 0.045f), 0.022f, Palette.Hex(0x1A2238)); m.Glow = 1; m.Box(new Vector3(0, 0, -0.0235f), new Vector3(0.265f, 0.535f, 0.004f), 0, Color.white); float x = -0.095f; int[] w = { 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1 }; var ink = Palette.Hex(0x10141F);
             for (int i = 0; i < w.Length; i++) { float ww = w[i] * 0.0072f; if (x + ww > 0.1f) break; m.Box(new Vector3(x + ww * 0.5f, 0.02f, -0.0265f), new Vector3(ww, 0.20f, 0.003f), 0, ink); x += ww + 0.0085f; } m.Box(new Vector3(0, 0.235f, -0.0265f), new Vector3(0.08f, 0.018f, 0.003f), 0, ink); m.Box(new Vector3(0, -0.12f, -0.0265f), new Vector3(0.14f, 0.022f, 0.003f), 0, Palette.Hex(0x9AA6BD)); return _ph = m.ToMesh("phone");
         }
-        public bool Over; bool _dn; public bool InDance => _dn && !Item.Boss;
+        public bool Over, Hidden; bool _dn; public bool InDance => _dn && !Item.Boss;
         public void Tick(float heroZ, float heroX, int power, bool calm, bool dance)
         {
-            float d = Item.Z - heroZ; bool on = d < 72 && d > -14; if (Body.go.activeSelf != on) { Body.go.SetActive(on); _num.Active = on && !Done; if (_name != null) _name.Active = on && !Done; } if (!on) return;
+            float d = Item.Z - heroZ; bool on = !Hidden && d < 72 && d > -14; if (Body.go.activeSelf != on) { Body.go.SetActive(on); _num.Active = on && !Done; if (_name != null) _name.Active = on && !Done; } if (!on) return;
             float dt = Clock.Dt; _t += dt; bool dn = (Dancing || dance) && !Item.Boss; if (_dn && !dn) Body.Play(Clip.Cheer, 0.2f, 1.1f); _dn = dn;
             if (Done) { _v.y -= 22 * dt; Pos += _v * dt; Body.FlipX -= 620 * dt; Body.tr.position = Pos; Body.Tick(dt); return; }
             if (!Awake && d < 24) { Awake = true; Body.Play(Item.Boss ? Clip.Stand : Clip.Cheer, 0.2f, 1.1f); Body.Punch(3); if (Item.Boss) Sfx.Play("horn", 0.5f, 0.7f); } if (dn && !Done) { Body.Play(Item.N % 3 == 0 ? Clip.Floss : Item.N % 3 == 1 ? Clip.Twist : Clip.Kazachok, 0.2f); Body.Time = Sfx.BeatTime * 0.5f; }

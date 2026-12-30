@@ -31,7 +31,7 @@ namespace Mamalyga.Game
         public void Step(float raw)
         {
             Clock.Tick(raw); Bot?.Tick(); Touch1.Tick(); if (Ui.Fit() && Round != null && Round.State == Mode.Ready && !_begun) BuildMenu(_tab);
-            if (Phone.Over(Touch1.Start) && (Touch1.Held || Touch1.Up)) { Phone.Press(Touch1.Down, Touch1.Up); Touch1.Mute(); } else if ((Touch1.Down || Touch1.Up) && Ui.Press(Touch1.Pos, Touch1.Down, Touch1.Up, _pause ? _pause : _set)) Touch1.Eat(); Phone.Tick(); Player.Tick(); Ui.Tick(); Tween.Tick(); Sfx.Tick(); Cam.Lift = Round != null && Round.State == Mode.Ready ? 0 : 9.5f * Ease.InOut(Phone.K); Shader.SetGlobalFloat("_Beat", Sfx.Beat);
+            if (Phone.Over(Touch1.Start) && (Touch1.Held || Touch1.Up)) { Phone.Press(Touch1.Down, Touch1.Up); Touch1.Mute(); } else if ((Touch1.Down || Touch1.Up) && Ui.Press(Touch1.Pos, Touch1.Down, Touch1.Up, _pause ? _pause : _set)) Touch1.Eat(); Phone.Tick(); Player.Tick(); Ui.Tick(); Tween.Tick(); Sfx.Tick(); Cam.Lift = Round != null && Round.State == Mode.Ready ? 0 : 20 * (Phone.Rise + (Phone.Rise > 0 ? 60 : 0)) / Ui.H; Shader.SetGlobalFloat("_Beat", Sfx.Beat);
             if (Round != null) { if (Menu != null) { _tab = Menu.Tab; Menu.Tick(Busy || AnyPressed() || Round.Adhd.AdOpen); } Round.Tick(); } _box?.Tick(); Toasts(); if (_vip > 0 && (_vip -= Clock.Udt) <= 0 && Round != null) Round.DropHat(); Cam.Tick();
         }
         static bool AnyPressed() { foreach (var b in Ui.Buttons) if (b.Pressed) return true; return false; }
@@ -52,13 +52,16 @@ namespace Mamalyga.Game
         readonly float[] _learn = new float[16];
         /// <summary>Засчитать навык; дробное amount копится, чтобы за одну сцену не «выучить» лишнего.</summary>
         public void Learn(int id, float amount = 1) { _learn[id] += amount; if (_learn[id] < 1) return; _learn[id] = 0; Save.Learn(id); }
-        readonly Queue<Feat> _toasts = new Queue<Feat>(); Transform _toast; float _toastT;
+        readonly Queue<Feat> _toasts = new Queue<Feat>(); Transform _toast; float _toastT; /// <summary>Сверху уже висит достижение.</summary>
+        public bool Toasting => _toast;
         public void Give(Feat f) { if (Save.Has(f)) return; Save.feats |= 1L << (int)f; Save.coins += 10; _toasts.Enqueue(f); }
         /// <summary>Достижения — узкая плашка сверху, по одной.</summary>
+        bool Phoning() => Phone.Open && Round.State != Mode.Ready;
         void Toasts()
         {
-            float dt = Clock.Udt; _toastT -= dt; if (_toast) { if (_toastT < 0) { Ui.Destroy(_toast); _toast = null; _toastT = 1.4f; return; } float k = Mathf.Min(1, Mathf.Min((1.8f - _toastT) * 5, _toastT * 5)); _toast.localPosition = new Vector3(0, Mathf.Lerp(Ui.Top + 160, Ui.Top - 172, Ease.Out(k)), 0); return; }
-            if (_toastT > 0 || _toasts.Count == 0 || Round == null || Round.State == Mode.Gig || Round.State == Mode.Leap || Round.Adhd.AdOpen || Round.Hud.Titled || Busy) return; var f = Feats.All[(int)_toasts.Dequeue()]; _toastT = 1.8f; _toast = Ui.Group(Ui.Root, new Vector2(0, Ui.Top + 160), "toast"); Ui.Rect(_toast, Vector2.zero, new Vector2(720, 100), 50, Palette.Hex(0x16305F, 0.88f), 400); new Label(_toast, "🏆", new Vector3(-305, 2, 0), 64, Ui.Gold, Palette.Hex(0x7A4A00), 0.14f, true, 402); Ui.Text(_toast, f.name, new Vector2(-250, 19), 42, Ui.Gold, 402, -460, -1); Ui.Text(_toast, f.about, new Vector2(-250, -23), 32, Color.white, 402, -480, -1); Ui.Text(_toast, "+10 " + Loc.Mama, new Vector2(285, 2), 40, Color.white, 402, -130); Sfx.Play("feat", 0.5f);
+            float dt = Clock.Udt; bool home = Menu != null && Menu.Tab == Tab.Home && !Phone.Open; _toastT -= dt; if (_toast) { if (home) _toastT = Mathf.Min(_toastT, 0.2f); // на главной сверху название игры: достижение подождёт
+                if (_toastT < 0) { Ui.Destroy(_toast); _toast = null; _toastT = 1.4f; return; } float k = Mathf.Min(1, Mathf.Min((1.8f - _toastT) * 5, _toastT * 5)); _toast.localPosition = new Vector3(0, Mathf.Lerp(Ui.Top + 160, Ui.Top - 172, Ease.Out(k)), 0); return; }
+            if (_toastT > 0 || _toasts.Count == 0 || Round == null || Round.State == Mode.Gig || Round.State == Mode.Leap || Round.Adhd.Showing || Round.Hud.Titled || Phoning() || home || Busy) return; var f = Feats.All[(int)_toasts.Dequeue()]; _toastT = 1.8f; _toast = Ui.Group(Ui.Root, new Vector2(0, Ui.Top + 160), "toast"); Ui.Rect(_toast, Vector2.zero, new Vector2(720, 100), 50, Palette.Hex(0x16305F, 0.88f), 400); new Label(_toast, "🏆", new Vector3(-305, 2, 0), 64, Ui.Gold, Palette.Hex(0x7A4A00), 0.14f, true, 402); Ui.Text(_toast, f.name, new Vector2(-250, 19), 42, Ui.Gold, 402, -460, -1); Ui.Text(_toast, f.about, new Vector2(-250, -23), 32, Color.white, 402, -480, -1); Ui.Text(_toast, "+10 " + Loc.Mama, new Vector2(285, 2), 40, Color.white, 402, -130); Sfx.Play("feat", 0.5f);
         }
         float _vip; public void Vip(float sec) { _vip = sec; Round.Mutate(Mut.Crown); }
 
