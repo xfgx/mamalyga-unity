@@ -103,7 +103,7 @@ namespace Mamalyga.Game
         /// <summary>Камера меню: герой лицом к нам; на вкладках приподнят над панелью.</summary>
         public void Cam(Cam c, Vector3 p, bool snap)
         {
-            float w = 0.12f * Mathf.Sin(Clock.UNow * 0.6f), h = Ui.H / Ui.W; if (Tab == Tab.Home) c.Set(p + new Vector3(0.35f + w, 1.35f, -5.6f), p + new Vector3(0, 0.80f, 0), 40, 6); else if (Tab == Tab.Skins) c.Set(p + new Vector3(0.7f + w, 1.45f, -5.2f), p + new Vector3(0, 0.47f, 0), 40, 6); else if (Tab == Tab.Ups) c.Set(p + new Vector3(0.3f + w, 1.5f, -6.3f), p + new Vector3(0, h > 2 ? -0.30f : -0.55f, 0), 40, 6); else c.Set(p + new Vector3(0.3f + w, 1.4f, -6.6f), p + new Vector3(0, h > 2 ? -0.55f : -0.95f, 0), 40, 6); if (snap) c.Snap();
+            float w = 0.12f * Mathf.Sin(Clock.UNow * 0.6f), h = Ui.H / Ui.W; if (Tab == Tab.Home) c.Set(p + new Vector3(0.35f + w, 1.35f, h > 2 ? -5.6f : -7.1f), p + new Vector3(0, h > 2 ? 0.80f : 1.06f, 0), 40, 6); else if (Tab == Tab.Skins) c.Set(p + new Vector3(0.7f + w, 1.45f, -5.2f), p + new Vector3(0, 0.47f, 0), 40, 6); else if (Tab == Tab.Ups) c.Set(p + new Vector3(0.3f + w, 1.5f, -6.3f), p + new Vector3(0, h > 2 ? -0.30f : -0.55f, 0), 40, 6); else c.Set(p + new Vector3(0.3f + w, 1.4f, -6.6f), p + new Vector3(0, h > 2 ? -0.55f : -0.95f, 0), 40, 6); if (snap) c.Snap();
         }
     }
 }
