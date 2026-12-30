@@ -27,7 +27,7 @@ namespace Preview
                 Body Put(int skin, float x, float y, float yaw, bool pose) { var b = new Body(root2, Color.white, 0, false); b.Dress(all[skin]); Hats.Make(b, all[skin].Hat); b.Play(Clip.Stand, 0); for (int q = 0; q < 60; q++) b.Tick(1 / 60f); if (pose) for (int i = 0; i < B.Count; i++) b.Bones[i].localRotation = Quaternion.identity; b.tr.position = new Vector3(x, y, 0); b.tr.rotation = Quaternion.Euler(0, yaw, 0); return b; }
                 void Snap(string n, float w, float hgt) { ct.position = new Vector3(0, 0, -60); ct.rotation = Quaternion.identity; app.Cam.C.farClipPlane = 200; app.Cam.C.backgroundColor = Palette.Hex(0xC9D2DE); app.Cam.C.fieldOfView = 2 * Mathf.Atan(Mathf.Max(hgt, w * Screen.height / Screen.width) / 2 / 60) * Mathf.Rad2Deg; Frame(n, out _); foreach (var g in GameObject.All.ToArray()) if (g.GetComponent<Renderer>() is Renderer q && !(q is null)) q.enabled = false; }
                 int cols = 7; for (int i = 0; i < all.Length; i++) { float x = (i % cols - (cols - 1) / 2f) * 2.1f, y = 1.55f - i / cols * 2.55f; Put(i, x - 0.48f, y, 200, false); Put(i, x + 0.48f, y, 20, false); new Label(root2, (i + 1) + ". " + all[i].Name.Ru, new Vector3(x, y - 0.17f, 0), 0.2f, Color.white, Palette.Hex(0x22315F), 0.3f, false, 1, -2f); } Snap("skins", 15.2f, 7.8f);
-                int sk = int.Parse(Arg(a, "-skin", "0")); for (int i = 0; i < 5; i++) Put(sk, (i - 2) * 1.5f, -0.85f, new[] { 180, 225, 270, 315, 0 }[i], true); Snap("hero", 7.7f, 2.2f); Parts(Path.Combine(o, "parts.json"), i => Put(i, 0, 0, 0, true)); app.Bot.Done = true;
+                int sk = int.Parse(Arg(a, "-skin", "0")); for (int i = 0; i < 5; i++) Put(sk, (i - 2) * 1.5f, -0.85f, new[] { 180, 225, 270, 315, 0 }[i], true); Snap("hero", 7.7f, 2.2f); Parts(Path.Combine(o, "parts.json"), i => Put(i, 0, 0, 0, true)); ClipDump(Path.Combine(o, "clips.json"), Put(0, 0, 0, 0, true)); app.Bot.Done = true;
             }
             if (Array.IndexOf(a, "-icon") >= 0) // иконка приложения: герой закрывается ладонями
             {
@@ -66,6 +66,21 @@ namespace Preview
                 foreach (float t in times) { b.Reset(); b.Play(c, 0, 1, true); for (int q = 0; q < 200; q++) b.Tick(1 / 60f); b.Time = t; b.Tick(0); Pose(c + "_" + N(t)); }
             foreach (var (n, i, v) in new[] { ("BigHead", 0, 1.65f), ("BigHands", 1, 2.5f), ("BigFeet", 2, 2.1f), ("Buff", 3, 1.55f), ("Belly", 4, 2.6f), ("LongNeck", 5, 0.55f) }) { b.Reset(); b.MutGoal[i] = v; b.Play(Clip.Run, 0, 1, true); for (int q = 0; q < 200; q++) b.Tick(1 / 60f); b.Time = 0.16f; b.Tick(0); Pose("MUT_" + n); }
             sb.Append("]}"); File.WriteAllText(file, sb.ToString());
+        }
+        /// <summary>Все движения игры целиком, 30 кадров в секунду: матрицы костей на каждый кадр — для Tools/assets/export_cast.py. Длина 2π/частоту клипа, чтобы циклы смыкались.</summary>
+        static void ClipDump(string file, Body b)
+        {
+            const float PI2 = Mathf.PI * 2; var ci = System.Globalization.CultureInfo.InvariantCulture; string N(float v) => v.ToString("0.#####", ci); string V3(Vector3 v) => N(v.x) + "," + N(v.y) + "," + N(v.z); var sb = new System.Text.StringBuilder("["); bool first = true;
+            var once = new Dictionary<Clip, float> { { Clip.Leap, 0.6f }, { Clip.Land, 0.7f }, { Clip.PullUp, 0.45f }, { Clip.Climb, 0.4f }, { Clip.Stumble, 1.2f }, { Clip.Lie, 2 }, { Clip.Drink, 0.5f }, { Clip.Jump, 0.3f }, { Clip.Kick, 0.36f }, { Clip.Tuck, 0.2f }, { Clip.Salute, 0.2f } };
+            var loop = new Dictionary<Clip, float> { { Clip.Idle, PI2 / 2 }, { Clip.Run, PI2 / Clips.RunRate }, { Clip.Walk, PI2 / 8.2f }, { Clip.Sneak, PI2 / 8.2f }, { Clip.Fall, PI2 / 7.5f }, { Clip.HandsFace, 2 }, { Clip.DanceA, 1 }, { Clip.DanceB, 2 }, { Clip.Hang, PI2 / 3.1f }, { Clip.Stand, PI2 / 2 }, { Clip.Sit, PI2 / 3 }, { Clip.Fly, PI2 / 11 }, { Clip.Cheer, 1 }, { Clip.Thrown, PI2 / 12 }, { Clip.Push, PI2 / 7 }, { Clip.Sad, PI2 / 2 }, { Clip.Ride, PI2 / 9 }, { Clip.Balance, 2 * PI2 / (Clips.RunRate * 0.7f) }, { Clip.Kazachok, 1 }, { Clip.Floss, 2 }, { Clip.Robot, 2 }, { Clip.Twist, 1 }, { Clip.Bang, 1 }, { Clip.Wave, PI2 / 2 }, { Clip.SitMug, PI2 / 2 }, { Clip.Stir, PI2 / 5 }, { Clip.Fish, PI2 / 1.6f }, { Clip.Flat, PI2 / 12 } };
+            foreach (Clip c in Enum.GetValues(typeof(Clip)))
+            {
+                bool l = loop.TryGetValue(c, out float len); if (!l) len = once[c]; int n = Math.Max(2, (int)MathF.Round(len * 30)); b.Reset(); b.Play(c, 0, 1, true); for (int q = 0; q < 200; q++) b.Tick(1 / 60f);
+                sb.Append((first ? "" : ",") + $"\n{{\"name\":\"{c}\",\"loop\":{(l ? "true" : "false")},\"sec\":{N(len)},\"m\":["); first = false;
+                for (int i = 0; i <= n; i++) { b.Time = len * i / n; if (c == Clip.HandsFace) Moves.Shame(b, b.Time); b.Tick(0); sb.Append((i == 0 ? "[" : ",[") + string.Join(",", b.Bones.Select(x => { var w = x.W; return "[" + V3(w.X) + "," + V3(w.Y) + "," + V3(w.Z) + "," + V3(w.T) + "]"; })) + "]"); }
+                sb.Append("]}");
+            }
+            File.WriteAllText(file, sb.Append("]").ToString());
         }
         static unsafe void W<T>(BinaryWriter w, T[] v) where T : unmanaged { fixed (T* p = v) w.Write(new ReadOnlySpan<byte>(p, v.Length * sizeof(T))); }
         static void C(BinaryWriter w, Color c) { w.Write(c.r); w.Write(c.g); w.Write(c.b); w.Write(c.a); } static void V(BinaryWriter w, Vector3 v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); }

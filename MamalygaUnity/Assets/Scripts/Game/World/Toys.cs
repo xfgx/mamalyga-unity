@@ -61,8 +61,8 @@ namespace Mamalyga.Game
         /// <summary>Батут: мягкие секции по кругу, пружины, ножки.</summary>
         public static Mesh TrampFrame() => Get("tramp", m =>
         {
-            m.Mat(Tx.Cloth, -1, 0.9f); const int n = 12; for (int i = 0; i < n; i++) { float a = i * 2 * Mathf.PI / n, b = (i + 1) * 2 * Mathf.PI / n, c = (a + b) * 0.5f; Vector3 P(float t) => new Vector3(Mathf.Cos(t), 0, Mathf.Sin(t)) * 1.02f + Vu * 0.30f; var col = i % 2 == 0 ? C(0xE8467E) : C(0xF7F2EE); m.Cyl(P(a), P(c), 0.115f, 0.118f, 0, col, 9); m.Cyl(P(c), P(b), 0.118f, 0.115f, 0, col, 9); }
-            m.Mat(Tx.None); for (int i = 0; i < 24; i++) { float a = i * 15 * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); m.Cyl(d * 0.80f + Vu * 0.27f, d * 0.94f + Vu * 0.29f, 0.013f, 0.013f, 0, Chrome, 4); } m.Mat(Tx.Paint); for (int i = 0; i < 6; i++) { float a = (i * 60 + 15) * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); m.Cyl(d * 1.12f, d * 1.02f + Vu * 0.27f, 0.045f, 0.045f, 0.01f, Steel, 7); m.Cyl(d * 1.12f, d * 1.12f + Vu * 0.05f, 0.07f, 0.06f, 0.01f, Dark, 7); } m.Mat(Tx.None);
+            m.Mat(Tx.Cloth, -1, 0.9f); const int n = 12; for (int i = 0; i < n; i++) { float a = i * 2 * Mathf.PI / n, b = (i + 1) * 2 * Mathf.PI / n, c = (a + b) * 0.5f; Vector3 P(float t) => new Vector3(Mathf.Cos(t), 0, Mathf.Sin(t)) * 1.02f + Vu * 0.30f; var col = i % 2 == 0 ? C(0xE8467E) : C(0xF7F2EE); m.Cyl(P(a), P(c), 0.115f, 0.118f, 0, col, 8); m.Cyl(P(c), P(b), 0.118f, 0.115f, 0, col, 8); }
+            m.Mat(Tx.None); for (int i = 0; i < 16; i++) { float a = i * 22.5f * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); m.Cyl(d * 0.80f + Vu * 0.27f, d * 0.94f + Vu * 0.29f, 0.014f, 0.014f, 0, Chrome, 3); } m.Mat(Tx.Paint); for (int i = 0; i < 6; i++) { float a = (i * 60 + 15) * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); m.Cyl(d * 1.12f, d * 1.02f + Vu * 0.27f, 0.045f, 0.045f, 0, Steel, 6); m.Cyl(d * 1.12f, d * 1.12f + Vu * 0.05f, 0.07f, 0.06f, 0, Dark, 6); } m.Mat(Tx.None);
         });
         public static Mesh TrampNet() => Get("trampnet", m =>
         {

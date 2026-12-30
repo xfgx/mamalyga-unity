@@ -74,7 +74,7 @@ for (float z = Mathf.Ceil(z0 / 6.6f) * 6.6f; z < z1 - 0.3f; z += 6.6f) { Bits.Ba
             {
                 float z = q == 0 ? z0 : z1; int f = q == 0 ? -1 : 1; var r = new Vector3(-f, 0, 0); m.Mat(D == District.Village ? Tx.Soil : D == District.Space ? Tx.Moon : D == District.Market ? Tx.Stone : Tx.Concrete); m.Quad(new Vector3(0, 0, z) - r * W, new Vector3(0, 0, z) + r * W, new Vector3(0, GY, z) + r * W, new Vector3(0, GY, z) - r * W, Q(0xA79C8C), Q(0x5C5750)); m.Mat(Tx.Paint); int n = 12; for (int i = 0; i < n; i++) m.Box(new Vector3(-W + (i + 0.5f) * W * 2 / n, -0.10f, z - f * 0.09f), new Vector3(W * 2 / n, 0.24f, 0.28f), 0.02f, i % 2 == 0 ? Q(0xF2C230) : Q(0x2B2F38), 1); m.Mat(Tx.None);
             }
-            Cull(Kit.Obj("road", _root, m.ToMesh("road"), Kit.Clay), z0, z1, 118);
+            Cull(Kit.Obj("road", _root, m.ToMesh("road"), Kit.Clay), z0, z1, 110);
         }
         /// <summary>Полосы вдоль или поперёк дороги.</summary>
         static void Mark(MeshB m, float x, float w, float a, float b, float y, Color c) => Bits.Floor(m, x - w * 0.5f, x + w * 0.5f, y, a, b, c, 4);
@@ -114,7 +114,7 @@ for (float z = Mathf.Ceil(z0 / 6.6f) * 6.6f; z < z1 - 0.3f; z += 6.6f) { Bits.Ba
         void Curb(MeshB m, int s, float a, float b)
         {
             if (b - a < 0.6f) return; float len = D == District.Site || D == District.Park ? 1.6f : D == District.Village ? 2.6f : 3.2f; int n = Mathf.Max(1, Mathf.RoundToInt((b - a) / len)); float l = (b - a) / n; float x = s * (W - 0.02f);
-            if (D == District.Village) { m.Mat(Tx.Wood, -1, 1, true); for (int i = 0; i <= n; i++) { m.Cyl(new Vector3(x, -0.1f, a + i * l), new Vector3(x, 0.52f, a + i * l), 0.085f, 0.075f, 0.02f, Q(0x8C6640), 7); if (i < n) m.Cyl(new Vector3(x, 0.36f, a + i * l), new Vector3(x, 0.36f + 0.03f * Mathf.Sin(i * 3), a + (i + 1) * l), 0.055f, 0.05f, 0.01f, Q(0xA57C4E), 6); } m.Mat(Tx.None); return; } // жерди
+            if (D == District.Village) { m.Mat(Tx.Wood, -1, 1, true); for (int i = 0; i <= n; i++) { m.Cyl(new Vector3(x, -0.1f, a + i * l), new Vector3(x, 0.52f, a + i * l), 0.085f, 0.075f, 0.02f, Q(0x8C6640), 6); if (i < n) m.Cyl(new Vector3(x, 0.36f, a + i * l), new Vector3(x, 0.36f + 0.03f * Mathf.Sin(i * 3), a + (i + 1) * l), 0.055f, 0.05f, 0, Q(0xA57C4E), 6); } m.Mat(Tx.None); return; } // жерди
             m.Mat(D == District.Site ? Tx.Paint : Tx.Concrete, -1, 0.7f); for (int i = 0; i < n; i++) { var c = D == District.Site ? (i % 2 == 0 ? Q(0xF2C230) : Q(0x2E323B)) : D == District.Park ? (i % 2 == 0 ? Q(0xFBF6EC) : Q(0xF07FA8)) : D == District.Market ? Q(0xD8C6A2, 0.95f + 0.1f * Bits.H(i, a)) : D == District.Space ? Q(0xD6D9E6) : Q(0xD9D5CB, 0.93f + 0.1f * Bits.H(i, a)); m.Box(new Vector3(x, 0.06f, a + (i + 0.5f) * l), new Vector3(0.34f, 0.42f, l - 0.03f), 0.05f, c, 1); }
             m.Mat(Tx.None); if (D == District.Night || D == District.Space) { m.Glow = 1; var c = D == District.Night ? C_(0x5CF2FF) : C_(0xB6A6FF); m.Box(new Vector3(x - s * 0.175f, 0.12f, (a + b) * 0.5f), new Vector3(0.02f, 0.05f, b - a - 0.2f), 0, c); m.Glow = 0; }
         }
