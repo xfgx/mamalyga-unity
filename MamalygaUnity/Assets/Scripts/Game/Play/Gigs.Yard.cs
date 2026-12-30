@@ -57,7 +57,7 @@ namespace Mamalyga.Game
         /// <summary>Пьют: кружка к губам, голова понемногу назад, пиво доходит до края и убывает; у каждого свой темп. Камера — на том, чей сегодня крупный план.</summary>
         IEnumerator Swig(int n)
         {
-            const float T = 2.25f; int star = n == 0 ? 3 : n == 1 ? -1 : 1; if (star < 0) C.Shot(W(-1.0f, 1.9f, -7.4f), W(0, 1.2f, -1.5f), W(0.6f, 1.75f, -6.4f), W(0, 1.25f, -1.5f), 46, 44, T); else { var b = Who(star); Vector3 h = b.HeadPos, fw = b.tr.forward, rt = b.tr.right; C.Shot(h + fw * 2.5f - rt * 1.35f + Vector3.up * 0.05f, h - Vector3.up * 0.12f, h + fw * 2.15f - rt * 1.0f + Vector3.up * 0.12f, h - Vector3.up * 0.06f, 44, 40, T); }
+            const float T = 2.25f; int star = n == 0 ? 3 : n == 1 ? -1 : 1; if (star < 0) C.Shot(W(-1.0f, 1.9f, -7.4f), W(0, 1.2f, -1.5f), W(0.6f, 1.75f, -6.4f), W(0, 1.25f, -1.5f), 46, 44, T); else { var b = Who(star); Vector3 h = b.HeadPos, fw = b.tr.forward, rt = b.tr.right; float a = star == 3 ? 1.35f : 0.50f, c = star == 3 ? 1.0f : 0.32f; /* пацаны сидят в глубине: сбоку обзор закрывают соседи */ C.Shot(h + fw * 2.5f - rt * a + Vector3.up * 0.05f, h - Vector3.up * 0.12f, h + fw * 2.15f - rt * c + Vector3.up * 0.12f, h - Vector3.up * 0.06f, 44, 40, T); }
             float t = 0, l0 = _mug[0].Level, l1 = n == 2 ? 0 : l0 - 0.34f; var gulp = new int[4]; while (t < T)
             {
                 t += Clock.Dt; for (int i = 0; i < 4; i++)

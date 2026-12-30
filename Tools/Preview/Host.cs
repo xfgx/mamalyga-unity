@@ -47,16 +47,21 @@ namespace Preview
                 app.Step(1 / 60f); Ui.Root.gameObject.SetActive(false); var h = app.Round.Hero; h.MutGoal[1] = 1.75f; h.tr.rotation = Quaternion.Euler(0, 180, 0); for (int q = 0; q < 90; q++) { h.Play(Clip.HandsFace, 0.1f); h.Time = 0.06f; Moves.Shame(h, 0.06f); h.Tick(1 / 60f); } foreach (var g in GameObject.All) if (g.name == "label") g.SetActive(false); foreach (var g in app.Round.Gates) g.tr.gameObject.SetActive(false);
                 var c = app.Cam.C.transform; c.position = h.tr.position + new Vector3(0.1f, 1.55f, -2.55f); c.rotation = Quaternion.LookRotation(h.tr.position + new Vector3(0, 1.10f, 0) - c.position); app.Cam.C.fieldOfView = 28; Frame("icon", out _); app.Bot.Done = true;
             }
-            var sw = System.Diagnostics.Stopwatch.StartNew(); int f = 0, vf = 0; int drawsMax = 0; long tris = 0; float acc = 0; for (; f < max && !app.Bot.Done; f++)
+            string headName = "b" + B.Head, lastShot = ""; bool inHead = false; int heads = 0; var sw = System.Diagnostics.Stopwatch.StartNew(); int f = 0, vf = 0; int drawsMax = 0; long tris = 0; float acc = 0; for (; f < max && !app.Bot.Done; f++)
             {
-                Now = f / 60f; app.Step(1 / 60f); float t = f / 60f; if (pause != "" && f == (int)(float.Parse(pause) * 60)) // остановить прогон и снять окно: -pauseat 9 -open pause|settings|ad
+                Now = f / 60f; app.Step(1 / 60f); float t = f / 60f; if (f % 2 == 0) // камера не должна оказаться внутри чьей-то головы или вплотную к ней
+                {
+                    var eye = app.Cam.C.transform.position; bool now = false; foreach (var g in GameObject.All) if (g.name == headName && (now = g.activeInHierarchy && (g.transform.InverseTransformPoint(eye) - new Vector3(0, 0.28f, 0)).magnitude < 0.44f)) break;
+                    if (now && !inHead) { heads++; Console.WriteLine($"[камера] в голове: {t:F1} с, кадр после {lastShot}"); } inHead = now;
+                }
+                if (pause != "" && f == (int)(float.Parse(pause) * 60)) // остановить прогон и снять окно: -pauseat 9 -open pause|settings|ad
                 {
                     string open = Arg(a, "-open", "pause"); if (open == "ad") app.Round.Adhd.Ad(); else if (open == "settings") app.Settings(); else app.Pause(); var bot = app.Bot; app.Bot = null; for (int q = 0; q < 40; q++) app.Step(1 / 60f); app.Bot = bot; Frame(open, out _); break;
-                } string name = _shot; _shot = null; bool vid = false; if (fps > 0 && t >= from && t <= to) { acc += fps / 60f; if (acc >= 1) { acc -= 1; vid = true; } } if (t > to) break;
+                } string name = _shot; _shot = null; if (name != null) lastShot = name; bool vid = false; if (fps > 0 && t >= from && t <= to) { acc += fps / 60f; if (acc >= 1) { acc -= 1; vid = true; } } if (t > to) break;
                 if (name != null || vid) { int d = Frame(vid ? $"v{vf++:D5}" : name, out long tr); if (Tally != null) { Console.WriteLine($"[счёт] {name}: {tr / 1000} тыс. — " + string.Join(", ", Tally.OrderByDescending(x => x.Value).Take(9).Select(x => $"{x.Key} {x.Value / 1000}"))); Tally.Clear(); } if (d > drawsMax) drawsMax = d; if (tr > tris) tris = tr; } if (f % 30 == 0) GameObject.Sweep();
             }
             File.WriteAllBytes(Path.Combine(o, "atlas.bin"), Texture2D.Last.Data); File.WriteAllText(Path.Combine(o, "index.json"), "{\"w\":" + Screen.width + ",\"h\":" + Screen.height + ",\"aw\":" + Texture2D.Last.width + ",\"ah\":" + Texture2D.Last.height + ",\"tex\":\"" + Path.Combine(Assets, "Data/tex.bytes").Replace("\\", "/") + "\",\"frames\":[" + string.Join(",", Index) + "]}"); _fs.Dispose(); File.WriteAllLines(Path.Combine(o, "sounds.tsv"), Sounds.Select(s => FormattableString.Invariant($"{s.t:F3}\t{Path.GetFileName(s.clip)}\t{s.vol:F2}\t{s.pitch:F3}\t{(s.loop ? 1 : 0)}")));
-            Console.WriteLine($"Кадров игры {f} ({f / 60f:F0} с), {sw.ElapsedMilliseconds} мс; снято {Index.Count}; максимум вызовов отрисовки {drawsMax}, треугольников {tris / 1000} тыс."); return app.Bot.Ok || max < 40000 ? 0 : 1;
+            Console.WriteLine($"Кадров игры {f} ({f / 60f:F0} с), {sw.ElapsedMilliseconds} мс; снято {Index.Count}; максимум вызовов отрисовки {drawsMax}, треугольников {tris / 1000} тыс.; камера в голове: {heads}"); return app.Bot.Ok || max < 40000 ? 0 : 1;
         }
 
         /// <summary>Лицо, обувь, шапки всех скинов (в позе покоя, координаты игры) и позы из клипов — для Tools/assets/make_blend.py.</summary>
