@@ -8,7 +8,8 @@ using UnityEngine;
 namespace Preview
 {
     /// <summary>Крутит игру без Unity с автоигроком и пишет кадры (сетки + вызовы отрисовки) для render.mjs.
-    /// dotnet run -- -autotest -out папка [-levels N] [-w 540 -h 1200] [-video fps] [-from сек -to сек] [-startlevel N] [-frames макс]</summary>
+    /// dotnet run -- -autotest -out папка [-levels N] [-w 540 -h 1200] [-video fps] [-from сек -to сек] [-startlevel N] [-frames макс]
+    /// Листы скинов: dotnet run -- -skins -out папка -w 2100 -h 1050 [-skin N]</summary>
     static class Host
     {
         public static string Assets; public static float Now; /// <summary>Что и когда звучало — для sound.py.</summary>
@@ -19,6 +20,14 @@ namespace Preview
             string root = AppContext.BaseDirectory; while (root != null && !Directory.Exists(Path.Combine(root, "MamalygaUnity"))) root = Path.GetDirectoryName(root); Assets = Path.Combine(root, "MamalygaUnity/Assets/Resources");
             string o = Arg(a, "-out", "preview-out"); Directory.CreateDirectory(o); Application.persistentDataPath = o; Screen.width = int.Parse(Arg(a, "-w", "540")); Screen.height = int.Parse(Arg(a, "-h", "1200")); int fps = int.Parse(Arg(a, "-video", "0")), max = int.Parse(Arg(a, "-frames", "40000")), sl = int.Parse(Arg(a, "-startlevel", "1")); float from = float.Parse(Arg(a, "-from", "0")), to = float.Parse(Arg(a, "-to", "9999")); string only = Arg(a, "-only", "");
             AutoPlay.Bad = Array.IndexOf(a, "-bad") >= 0; string pause = Arg(a, "-pauseat", ""); AutoPlay.Linger = float.Parse(Arg(a, "-linger", "3.4")); _fs = File.Create(Path.Combine(o, "frames.bin")); AutoPlay.Shot = n => { if (only == "" || n.Contains(only)) _shot = n; }; var app = new GameObject("App").AddComponent<App>(); if (sl != 1) { app.Save.level = sl; app.Save.powerLvl = (int)((sl - 1) * 0.55f); app.NewRound(); }
+            if (Array.IndexOf(a, "-skins") >= 0) // листы для художника: skins — все скины спереди и сзади, hero — герой в позе А с пяти сторон (-skin N)
+            {
+                app.Step(1 / 60f); foreach (var g in GameObject.All.ToArray()) if (g.GetComponent<Renderer>() is Renderer q && !(q is null)) q.enabled = false; Kit.Bend(0, 0, 0); Shader.SetGlobalVector("_FogP", new Vector4(900, 1, 0, 0)); var root2 = new GameObject("sheet").transform; var all = Mamalyga.Core.SkinCatalog.All; var ct = app.Cam.C.transform;
+                Body Put(int skin, float x, float y, float yaw, bool pose) { var b = new Body(root2, Color.white, 0, false); b.Dress(all[skin]); Hats.Make(b, all[skin].Hat); b.Play(Clip.Stand, 0); for (int q = 0; q < 60; q++) b.Tick(1 / 60f); if (pose) for (int i = 0; i < B.Count; i++) b.Bones[i].localRotation = Quaternion.identity; b.tr.position = new Vector3(x, y, 0); b.tr.rotation = Quaternion.Euler(0, yaw, 0); return b; }
+                void Snap(string n, float w, float hgt) { ct.position = new Vector3(0, 0, -60); ct.rotation = Quaternion.identity; app.Cam.C.farClipPlane = 200; app.Cam.C.backgroundColor = Palette.Hex(0xC9D2DE); app.Cam.C.fieldOfView = 2 * Mathf.Atan(Mathf.Max(hgt, w * Screen.height / Screen.width) / 2 / 60) * Mathf.Rad2Deg; Frame(n, out _); foreach (var g in GameObject.All.ToArray()) if (g.GetComponent<Renderer>() is Renderer q && !(q is null)) q.enabled = false; }
+                int cols = 7; for (int i = 0; i < all.Length; i++) { float x = (i % cols - (cols - 1) / 2f) * 2.1f, y = 1.55f - i / cols * 2.55f; Put(i, x - 0.48f, y, 200, false); Put(i, x + 0.48f, y, 20, false); new Label(root2, (i + 1) + ". " + all[i].Name.Ru, new Vector3(x, y - 0.17f, 0), 0.2f, Color.white, Palette.Hex(0x22315F), 0.3f, false, 1, -2f); } Snap("skins", 15.2f, 7.8f);
+                int sk = int.Parse(Arg(a, "-skin", "0")); for (int i = 0; i < 5; i++) Put(sk, (i - 2) * 1.5f, -0.85f, new[] { 180, 225, 270, 315, 0 }[i], true); Snap("hero", 7.7f, 2.2f); app.Bot.Done = true;
+            }
             if (Array.IndexOf(a, "-icon") >= 0) // иконка приложения: герой закрывается ладонями
             {
                 app.Step(1 / 60f); Ui.Root.gameObject.SetActive(false); var h = app.Round.Hero; h.MutGoal[1] = 1.75f; h.tr.rotation = Quaternion.Euler(0, 180, 0); for (int q = 0; q < 90; q++) { h.Play(Clip.HandsFace, 0.1f); h.Time = 0.06f; Moves.Shame(h, 0.06f); h.Tick(1 / 60f); } foreach (var g in GameObject.All) if (g.name == "label") g.SetActive(false); foreach (var g in app.Round.Gates) g.tr.gameObject.SetActive(false);
