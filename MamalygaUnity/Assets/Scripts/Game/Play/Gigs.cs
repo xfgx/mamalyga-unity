@@ -149,7 +149,7 @@ namespace Mamalyga.Game
                 }
                 // отдал
                 from = box.position; t = 0; while (t < 1) { t = Mathf.Min(1, t + Clock.Dt / 0.32f); box.position = Vector3.Lerp(from, Carry(c), Ease.InOut(t)) + Vector3.up * (1.2f * t * (1 - t)); Moves.Hold(c, box.position, 0.40f, t); Moves.Hold(H, box.position, 0.40f, 1 - t); yield return null; } H.Release();
-                int coins = _shift.CoinReward(_perfect); G.AddCoins(coins); G.St.Served++; Sfx.Play("good", 0.8f); Haptics.Medium(); Fx.Text(c.HeadPos + new Vector3(0, 0.75f, 0), "+" + coins * G.CoinWorth + " " + Loc.Mama, Ui.Gold, 0.85f, 1.1f); Fx.Confetti(box.position + Vector3.up * 0.4f, 16, 4, 0.4f); G.Hud.Say(i == _cust.Length - 1 ? o.Bye : "box_ok", 3); H.Punch(2); c.Punch(3);
+                int coins = _shift.CoinReward(_perfect); G.AddCoins(coins); G.St.Served++; Sfx.Play("good", 0.8f); Haptics.Medium(); Fx.Text(c.HeadPos + new Vector3(0, 1.35f, 0), "+" + coins * G.CoinWorth + " " + Loc.Mama, Ui.Gold, 0.85f, 1.1f); Fx.Confetti(box.position + Vector3.up * 0.4f, 16, 4, 0.4f); G.Hud.Say(i == _cust.Length - 1 ? o.Bye : "box_ok", 3); H.Punch(2); c.Punch(3);
                 seq.Start(Gone(c, box)); if (i + 1 < _cust.Length) seq.Start(Later(0.25f, Enter(i + 1))); seq.Start(Back()); if (i + 1 == _cust.Length) while (seq.Busy) { seq.Tick(); yield return null; } yield break;
             }
         }
