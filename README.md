@@ -44,6 +44,7 @@ Tests/CoreTests/                тесты правил (.NET 8)
 Tests/UnityTypeCheck/           быстрая проверка типов по сборкам UnityEngine
 Tools/assets/                   генераторы героя, шрифта и звуков (Python)
 Tools/Preview/                  предпросмотр без Unity: та же игра, кадры рисует Chromium
+Docs/art/                       промпт для художника-ИИ (PROMPT.txt) и листы: все скины, герой с пяти сторон
 ```
 
 Герой, мамалыга, анимации и звуки сделаны своими скриптами из `Tools/assets`. Из интернета взяты животные и машины Quaternius (CC0), музыка для плеера с OpenGameArt (CC0), шрифты Nunito и Noto Emoji (OFL). Тексты и ссылки — в `Licenses/`.
