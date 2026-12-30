@@ -68,14 +68,6 @@ namespace Mamalyga.Game
 
         /// <summary>Каравай вместо шапки: корочка, зерно, один клин вынут.</summary>
         static GameObject MamaHat(Body b) { var g = Kit.Obj("hat", b.HeadT, Dish.Whole, Kit.Clay, new Vector3(0, 0.50f, 0)); g.transform.localScale = new Vector3(0.27f, 0.27f, 0.27f); g.transform.localRotation = Quaternion.Euler(6, 200, 4); return g; }
-        static Mesh _pigeon;
-        public static Mesh PigeonMesh()
-        {
-            if (_pigeon) return _pigeon; var m = new MeshB(); Color g = Palette.Hex(0x9FB0CC), d = Palette.Hex(0x6B7C9E), n = Palette.Hex(0x4FAE9B);
-            m.At(new Vector3(0, 0.12f, 0), Quaternion.Euler(-12, 0, 0)); m.Ball(Vector3.zero, new Vector3(0.10f, 0.10f, 0.16f), g, 14); m.Box(new Vector3(0, 0.01f, -0.19f), new Vector3(0.10f, 0.02f, 0.14f), 0.009f, d); for (int s = -1; s <= 1; s += 2) m.Ball(new Vector3(s * 0.085f, 0.015f, -0.02f), new Vector3(0.03f, 0.07f, 0.14f), d, 10);
-            m.Reset(); m.Cyl(new Vector3(0, 0.14f, 0.09f), new Vector3(0, 0.27f, 0.13f), 0.06f, 0.045f, 0.01f, n, 10); m.Ball(new Vector3(0, 0.29f, 0.14f), 0.058f, g, 12); m.Cyl(new Vector3(0, 0.285f, 0.19f), new Vector3(0, 0.275f, 0.245f), 0.018f, 0.004f, 0.002f, Palette.Hex(0xFFB03A), 8);
-            for (int s = -1; s <= 1; s += 2) { m.Ball(new Vector3(s * 0.045f, 0.305f, 0.165f), 0.017f, Palette.Hex(0xFF6A3D), 8); m.Ball(new Vector3(s * 0.055f, 0.307f, 0.172f), 0.008f, Color.black, 6); m.Cyl(new Vector3(s * 0.04f, 0, 0.01f), new Vector3(s * 0.04f, 0.06f, 0), 0.010f, 0.010f, 0.002f, Palette.Hex(0xFF7A4F), 6); }
-            return _pigeon = m.ToMesh("pigeon");
-        }
+        public static Mesh PigeonMesh() => Toys.Pigeon();
     }
 }

@@ -115,14 +115,14 @@ namespace Mamalyga.Game
         /// <summary>Сторона, где сейчас нет съезда: большие штуки не закрывают двери.</summary>
         int FreeSide() { int s = _r.Sign; foreach (var e in _g.Track.Exits) if (e.Side == s && _g.Z > e.Z - 60 && _g.Z < e.Z + 70) return -s; return s; }
 
-        static Mesh _wl, _wr; Transform Bird(Vector3 at, float scale)
+        Transform Bird(Vector3 at, float scale)
         {
-            var t = New("bird", at); var b = Kit.Obj("p", t, Hats.PigeonMesh(), Kit.Clay); b.transform.localScale = Vector3.one * 3.4f; if (!_wl) { for (int k = -1; k <= 1; k += 2) { var w = new MeshB(); w.Ball(new Vector3(k * 0.55f, 0, 0), new Vector3(0.58f, 0.05f, 0.30f), Palette.Hex(0x6B7C9E), 10); var m = w.ToMesh("wing"); if (k < 0) _wl = m; else _wr = m; } } Kit.Obj("wing", t, _wl, Kit.Clay, new Vector3(-0.2f, 0.52f, -0.05f)); Kit.Obj("wing", t, _wr, Kit.Clay, new Vector3(0.2f, 0.52f, -0.05f)); t.localScale = Vector3.one * scale; return t;
+            var t = New("bird", at); var b = Kit.Obj("p", t, Hats.PigeonMesh(), Kit.Clay); b.transform.localScale = Vector3.one * 3.4f; Kit.Obj("wing", t, Toys.Wing(-1), Kit.Clay, new Vector3(-0.2f, 0.52f, -0.05f)); Kit.Obj("wing", t, Toys.Wing(1), Kit.Clay, new Vector3(0.2f, 0.52f, -0.05f)); t.localScale = Vector3.one * scale; return t;
         }
         static void Flap(Transform t, float time, float rate) { float w = Mathf.Sin(time * rate) * 48 + 8; t.GetChild(1).localRotation = Quaternion.Euler(0, 0, -w); t.GetChild(2).localRotation = Quaternion.Euler(0, 0, w); }
         public void Pigeon()
         {
-            int s = _r.Sign; var t = Bird(new Vector3(-s * 9, (_g.State == Mode.Roam ? Track.GY : 0) + 2.6f, _g.Z + 19), 1); var m = new MeshB(); m.At(new Vector3(0, -0.1f, 0.35f), Quaternion.Euler(0, 0, 90)); m.Ball(Vector3.zero, new Vector3(0.14f, 0.85f, 0.14f), Palette.Hex(0xE9A24B), 12); m.Reset(); for (int i = -2; i <= 2; i++) m.Box(new Vector3(i * 0.26f, 0.03f, 0.35f), new Vector3(0.05f, 0.03f, 0.2f), 0.01f, Palette.Hex(0xFFE0A6)); Kit.Obj("baton", t, m.ToMesh("baton"), Kit.Clay); t.rotation = Quaternion.Euler(0, s * 62, 0); Add(t, new Vector3(s * 5.2f, 0, 7.5f), 4, (a, dt) => { a.tr.position += Vector3.up * (Mathf.Sin(a.t * 14) * 0.03f); Flap(a.tr, a.t, 26); }); Sfx.Play("coo", 0.8f); _g.Hud.Say("pigeon", 1);
+            int s = _r.Sign; var t = Bird(new Vector3(-s * 9, (_g.State == Mode.Roam ? Track.GY : 0) + 2.6f, _g.Z + 19), 1); Kit.Obj("baton", t, Toys.Baton(), Kit.Clay); t.rotation = Quaternion.Euler(0, s * 62, 0); Add(t, new Vector3(s * 5.2f, 0, 7.5f), 4, (a, dt) => { a.tr.position += Vector3.up * (Mathf.Sin(a.t * 14) * 0.03f); Flap(a.tr, a.t, 26); }); Sfx.Play("coo", 0.8f); _g.Hud.Say("pigeon", 1);
         }
         /// <summary>Клин голубей: каждый роняет мамалыгу над дорогой. Где взяли — не говорят.</summary>
         public void Flock()
@@ -143,7 +143,7 @@ namespace Mamalyga.Game
         /// <summary>НЛО снова за коровой.</summary>
         public void Ufo()
         {
-            int s = FreeSide(); float gy = Track.GY, x = s * 10.5f; var t = New("ufo", new Vector3(x + s * 26, gy + 17, _g.Z + 40)); var m = new MeshB(); m.Ball(Vector3.zero, new Vector3(3.1f, 0.62f, 3.1f), Palette.Hex(0xC9D6EA), 26); m.Torus(Vector3.zero, 3.0f, 0.2f, Palette.Hex(0x7E8FB3), 28, 8); m.Ball(new Vector3(0, 0.45f, 0), new Vector3(1.35f, 1.15f, 1.35f), Palette.Hex(0x8FF0C8), 18); m.Glow = 1; for (int i = 0; i < 9; i++) { float a = i * 40 * Mathf.Deg2Rad; m.Ball(new Vector3(Mathf.Cos(a) * 2.35f, -0.30f, Mathf.Sin(a) * 2.35f), 0.2f, i % 2 == 0 ? Palette.Hex(0xFFE14A) : Palette.Hex(0xFF6FC4), 8); } Kit.Obj("ufo", t, m.ToMesh("ufo"), Kit.Clay);
+            int s = FreeSide(); float gy = Track.GY, x = s * 10.5f; var t = New("ufo", new Vector3(x + s * 26, gy + 17, _g.Z + 40)); Kit.Obj("ufo", t, Toys.Ufo(), Kit.Clay); Kit.Obj("dome", t, Toys.UfoDome(), Kit.Flat, Vector3.zero, false);
             var bm = new MeshB(); var c0 = new Color(0.72f, 1, 0.86f, 0.55f); var c1 = new Color(0.72f, 1, 0.86f, 0.05f); bm.Lathe(new Vector3(0, -10, 0), new[] { new Vector2(2.7f, 0), new Vector2(1.0f, 9.8f) }, c0, 22, new[] { c1, c0 }); var beam = Kit.Obj("beam", t, bm.ToMesh("beam"), Kit.Flat, Vector3.zero, false); beam.SetActive(false); var cow = Models.Put("cow", _world, new Vector3(x, gy, _g.Z + 40), 60).transform; Sfx.Play("ufo", 0.6f); bool moo = false; float dz = 40; bool run = _g.State == Mode.Run;
             Add(t, Vector3.zero, 6.4f, (a, dt) => { if (!cow) return; dz -= dt * (run ? 4.6f : 0); float zz = _g.Z + dz, k = Ease.InOut(a.t / 1.3f), up = Mathf.Clamp01((a.t - 1.6f) / 2.4f), off = Mathf.Max(0, a.t - 4.5f); if (a.t < 0.1f || run && a.t < 1.6f) cow.position = new Vector3(x, gy, zz); if (run) cow.position = new Vector3(x, cow.position.y, zz); a.tr.position = new Vector3(Mathf.Lerp(x + s * 26, x, k) - s * off * off * 26, Mathf.Lerp(gy + 17, gy + 10, k) + off * off * 14, cow.position.z); a.tr.rotation = Quaternion.Euler(6 * Mathf.Sin(a.t * 5), a.t * 160, 6 * Mathf.Cos(a.t * 4)); beam.SetActive(a.t > 1.3f && a.t < 4.4f); if (up > 0) { if (!moo) { moo = true; Sfx.Play("moo", 0.8f, 1.3f); _g.Hud.Say("ufo", 3); _g.App.Give(Feat.Ufo); } cow.position = new Vector3(x, Mathf.Lerp(gy, gy + 9, up * up), cow.position.z); cow.rotation = Quaternion.Euler(up * 220, a.t * 190, up * 90); float q = 1 - 0.55f * up; cow.localScale = new Vector3(q, q, q); } if (up >= 1 && cow.gameObject.activeSelf) cow.gameObject.SetActive(false); if (a.t > 6.3f && cow) UnityEngine.Object.Destroy(cow.gameObject); });
         }
@@ -156,7 +156,7 @@ namespace Mamalyga.Game
         /// <summary>Дом подпрыгнул. Бывает.</summary>
         public void House()
         {
-            int s = FreeSide(); var t = New("house", new Vector3(s * 12.5f, Track.GY, _g.Z + 34)); var m = new MeshB(); m.Box(new Vector3(0, 3.5f, 0), new Vector3(5, 7, 4.4f), 0.15f, Kit.Tone(0.95f)); m.Box(new Vector3(0, 7.2f, 0), new Vector3(5.5f, 0.5f, 4.9f), 0.1f, Palette.Hex(0xE9641F)); for (int y = 0; y < 3; y++) for (int x = -1; x <= 1; x++) { m.Box(new Vector3(x * 1.5f, 1.7f + y * 1.95f, -2.2f), new Vector3(0.9f, 1.1f, 0.12f), 0.04f, y == 1 && x == 0 ? Palette.Hex(0xFFE28A) : Palette.Hex(0x4D8FE8)); } for (int k = -1; k <= 1; k += 2) { m.Ball(new Vector3(k * 0.8f, 5.1f, -2.34f), 0.42f, Color.white, 12); m.Ball(new Vector3(k * 0.8f, 5.0f, -2.70f), 0.20f, Ui.Ink, 8); m.Cyl(new Vector3(k * 1.3f, 0.1f, 0), new Vector3(k * 1.3f, -1.4f, 0), 0.22f, 0.22f, 0.03f, Palette.Hex(0x22315F), 8); m.Box(new Vector3(k * 1.3f, -1.4f, -0.3f), new Vector3(0.7f, 0.35f, 1.3f), 0.15f, Ui.Red); } Kit.Obj("house", t, m.ToMesh("house"), Kit.Clay); _g.Hud.Say("house", 2); int hop = -1;
+            int s = FreeSide(); var t = New("house", new Vector3(s * 12.5f, Track.GY, _g.Z + 34)); Kit.Obj("house", t, Toys.House(), Kit.Clay); _g.Hud.Say("house", 2); int hop = -1;
             Add(t, new Vector3(0, 0, _g.State == Mode.Run ? 6.5f : 0), 5.4f, (a, dt) => { float f = a.t * 1.7f; int q = (int)f; float u = f - q, up = 4 * u * (1 - u); a.tr.position = new Vector3(a.tr.position.x, Track.GY + 2.4f * up + (up > 0.05f ? 0.9f * Mathf.Min(1, up * 3) : 0), a.tr.position.z); a.tr.rotation = Quaternion.Euler(0, 12 * Mathf.Sin(a.t * 3), (q % 2 == 0 ? 7 : -7) * up); float sq = 1 - 0.18f * Mathf.Max(0, 1 - up * 4); a.tr.localScale = new Vector3(2 - sq, sq, 2 - sq); if (q != hop) { hop = q; if (q > 0) { Sfx.Play("boing", 0.6f, 0.6f); Fx.Dust(a.tr.position, 8, 5, 1.6f); _g.App.Cam.Shake(0.2f); } } });
         }
         public void Chaser()
@@ -165,7 +165,7 @@ namespace Mamalyga.Game
         }
         public void Balloon()
         {
-            int s = _r.Sign; var t = New("balloon", new Vector3((_g.State == Mode.Roam ? _g.X : 0) + s * 4.6f, _g.State == Mode.Roam ? Track.GY : -3.5f, _g.Z + 27)); var c = _r.Pick(new[] { Ui.Red, Ui.Gold, Ui.Cyan, Palette.Hex(0xB07CFF) }); var m = new MeshB(); m.Ball(new Vector3(0, 1.5f, 0), new Vector3(1.05f, 1.25f, 1.05f), c, 18); m.Cyl(new Vector3(0, 0.15f, 0), new Vector3(0, 0.30f, 0), 0.12f, 0.04f, 0.02f, c, 8); m.Cyl(new Vector3(0, -1.4f, 0), new Vector3(0, 0.2f, 0), 0.015f, 0.015f, 0.003f, Color.white, 5); Kit.Obj("b", t, m.ToMesh("balloon"), Kit.Clay);
+            int s = _r.Sign; var t = New("balloon", new Vector3((_g.State == Mode.Roam ? _g.X : 0) + s * 4.6f, _g.State == Mode.Roam ? Track.GY : -3.5f, _g.Z + 27)); Kit.Obj("b", t, Toys.Balloon(_r.Pick(new[] { 0xD63A48, 0xF0B429, 0x2FA7C9, 0x8E5FC9 })), Kit.Clay);
             new Label(t, _r.Pick(Thoughts), new Vector3(0, 1.5f, -1.15f), 0.42f, Color.white, Palette.Hex(0x1B2440), 0.36f, false, 3, 1.9f); Add(t, new Vector3(0, 1.7f, 0), 6, (a, dt) => a.tr.rotation = Quaternion.Euler(0, 0, Mathf.Sin(a.t * 1.6f) * 7));
         }
     }

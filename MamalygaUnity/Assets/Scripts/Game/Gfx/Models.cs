@@ -16,8 +16,8 @@ namespace Mamalyga.Game
                 _m = new Dictionary<string, Mesh>(); using (var r = new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Data/models").bytes)))
                     for (int n = r.ReadInt32(); n > 0; n--)
                     {
-                        string id = Encoding.ASCII.GetString(r.ReadBytes(r.ReadInt32())); int vc = r.ReadInt32(), ic = r.ReadInt32(); var b = new MeshB();
-                        for (int i = 0; i < vc; i++) { b.V.Add(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())); b.U.Add(Vector2.zero); } for (int i = 0; i < vc; i++) b.N.Add(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+                        string id = Encoding.ASCII.GetString(r.ReadBytes(r.ReadInt32())); int vc = r.ReadInt32(), ic = r.ReadInt32(); var b = new MeshB(); var fur = id == "sheep" ? new Vector4(0, 0, (int)Tx.Knit, 1 / 0.55f) : id == "llama" || id == "dog" ? new Vector4(0, 0, (int)Tx.Straw, 1 / 0.5f) : id == "cow" || id == "pig" || id == "horse" ? new Vector4(0, 0, (int)Tx.Leather, 1 / 0.8f) : new Vector4(0, 0, (int)Tx.Paint, 1 / 2.4f);
+                        for (int i = 0; i < vc; i++) { b.V.Add(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())); b.U.Add(fur); } for (int i = 0; i < vc; i++) b.N.Add(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
                         for (int i = 0; i < vc; i++) b.C.Add(new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255)); for (int i = 0; i < ic; i++) b.T.Add(r.ReadUInt16()); _m[id] = b.ToMesh(id);
                     }
             }
@@ -32,8 +32,9 @@ namespace Mamalyga.Game
     {
         static readonly Color Crust = Palette.Hex(0xF2B51D), Pale = Palette.Hex(0xFFD75E), Inside = Palette.Hex(0xFFC93A), Speck = Palette.Hex(0xFFEFA8);
         static float H(int i) { uint h = (uint)i * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (h & 0xFFFF) / 65536f; }
-        static int _n;
-        static void Vert(MeshB m, Vector3 p, Vector3 n, bool inner) { int i = _n++; float a = H(i), b = H(i + 7717), c = H(i + 1933); var col = Color.Lerp(inner ? Inside : Crust, inner ? Speck : Pale, a * a * (inner ? 0.55f : 0.75f)); if (c > 0.93f) col = Speck; m.V.Add(p); m.N.Add((n + new Vector3(a - 0.5f, b - 0.5f, c - 0.5f) * 0.42f).normalized); m.C.Add(col); m.U.Add(new Vector2(-1, inner ? 0.10f : 0.04f)); }
+        static int _n; /// <summary>Крупность зерна: у каравая размером с дом — своя.</summary>
+        public static float Grain = 1;
+        static void Vert(MeshB m, Vector3 p, Vector3 n, bool inner) { int i = _n++; float a = H(i), b = H(i + 7717), c = H(i + 1933); var col = Color.Lerp(inner ? Inside : Crust, inner ? Speck : Pale, a * a * (inner ? 0.55f : 0.75f)); if (c > 0.93f) col = Speck; m.V.Add(p); m.N.Add((n + new Vector3(a - 0.5f, b - 0.5f, c - 0.5f) * 0.42f).normalized); m.C.Add(col); m.U.Add(new Vector4(-1, inner ? 0.10f : 0.04f, (int)Tx.Plaster, 1 / (0.42f * Grain))); }
         static void Tri(MeshB m, int a, int b, int c) { m.T.Add(a); m.T.Add(b); m.T.Add(c); }
         /// <summary>Профиль каравая: r и h в долях. Верх чуть выпуклый, край скруглён, книзу слегка расходится.</summary>
         static readonly Vector2[] Prof = { new Vector2(0, 1f), new Vector2(0.45f, 0.995f), new Vector2(0.76f, 0.965f), new Vector2(0.90f, 0.88f), new Vector2(0.965f, 0.72f), new Vector2(0.99f, 0.42f), new Vector2(1f, 0) };

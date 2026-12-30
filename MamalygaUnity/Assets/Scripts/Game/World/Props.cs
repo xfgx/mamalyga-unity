@@ -12,13 +12,12 @@ namespace Mamalyga.Game
         public GateView(Transform root, LevelItem it)
         {
             Item = it; tr = new GameObject("gate").transform; tr.SetParent(root, false); tr.localPosition = new Vector3(0, 0, it.Z);
-            var m = new MeshB(); var navy = Palette.Hex(0x22315F); for (int i = -1; i <= 1; i++) { m.Cyl(new Vector3(i * Track.W, 0, 0), new Vector3(i * Track.W, 2.62f, 0), 0.115f, 0.115f, 0.05f, navy, 14); m.Cyl(new Vector3(i * Track.W, 0, 0), new Vector3(i * Track.W, 0.12f, 0), 0.24f, 0.2f, 0.04f, navy, 14); }
-            Kit.Obj("posts", tr, m.ToMesh("posts"), Kit.Clay);
+            Kit.Obj("posts", tr, Toys.GatePosts(Track.W), Kit.Clay);
             for (int s = 0; s < 2; s++)
             {
                 var o = s == 0 ? it.L : it.R; float k = s == 0 ? -1 : 1; var g = new GameObject("panel").transform; g.SetParent(tr, false); g.localPosition = new Vector3(k * Track.W * 0.5f, 0.5f, 0); _panel[s] = g;
                 var b = new MeshB(); Color top = Kit.Pal.Gate, bot = Kit.Pal.Gate; top.a = 0.80f; bot.a = 0.62f; float h = 1.95f, w = PW * 0.5f; b.Quad(new Vector3(-w, 0, 0), new Vector3(-w, h, 0), new Vector3(w, h, 0), new Vector3(w, 0, 0), bot, bot); for (int i = 0; i < 4; i++) b.C[i] = i == 1 || i == 2 ? top : bot;
-                var hi = Color.white; hi.a = 0.55f; b.Quad(new Vector3(-w, h - 0.05f, -0.005f), new Vector3(-w, h, -0.005f), new Vector3(w, h, -0.005f), new Vector3(w, h - 0.05f, -0.005f), hi); Kit.Obj("glass", g, b.ToMesh("glass"), Kit.Flat, Vector3.zero, false);
+                var gl = Color.white; gl.a = 0.13f; for (int i = 0; i < 2; i++) { float x = -w * 0.72f + i * 0.52f, q = i == 0 ? 0.36f : 0.12f; b.Quad(new Vector3(x - 0.55f, 0, -0.003f), new Vector3(x, h, -0.003f), new Vector3(x + q, h, -0.003f), new Vector3(x + q - 0.55f, 0, -0.003f), gl); } var hi = Color.white; hi.a = 0.55f; b.Quad(new Vector3(-w, h - 0.05f, -0.005f), new Vector3(-w, h, -0.005f), new Vector3(w, h, -0.005f), new Vector3(w, h - 0.05f, -0.005f), hi); Kit.Obj("glass", g, b.ToMesh("glass"), Kit.Flat, Vector3.zero, false);
                 _title[s] = new Label(g, o.Def.Title, new Vector3(0, 1.26f, -0.06f), 0.74f, Palette.Hex(0xEAF6FF), Label.Blue, 0.36f, false, 2, PW - 0.35f); if (_title[s].Height > 1.25f) _title[s].tr.localScale = Vector3.one * (1.25f / _title[s].Height);
                 bool bad = o.Def.Bad || (o.Def.Op == GateOp.Add && o.Value == 0); _num[s] = new Label(g, o.Label, new Vector3(0, 0.36f, -0.06f), 0.60f, bad ? Palette.Hex(0xFFD0D6) : Color.white, bad ? Palette.Hex(0xC2334C) : Palette.Hex(0x0E7C9E), 0.32f, false, 2);
             }
@@ -98,10 +97,8 @@ namespace Mamalyga.Game
         public readonly LevelItem Item; readonly Transform _bar; float _a; public float Cool; public const float R = 2.5f;
         public SpinnerView(Transform root, LevelItem it)
         {
-            Item = it; var m = new MeshB(); m.Cyl(Vector3.zero, new Vector3(0, 1.15f, 0), 0.34f, 0.22f, 0.06f, Kit.Tone(0.95f)); m.Cyl(new Vector3(0, 0, 0), new Vector3(0, 0.16f, 0), 0.62f, 0.54f, 0.05f, Kit.Tone(0.62f)); Kit.Obj("spin-base", root, m.ToMesh("spin-base"), Kit.Clay, new Vector3(it.X, 0, it.Z));
-            var b = new MeshB(); b.Cyl(new Vector3(-R + 0.3f, 0, 0), new Vector3(R - 0.3f, 0, 0), 0.10f, 0.10f, 0.03f, Palette.Hex(0x22315F), 10); b.Ball(Vector3.zero, 0.26f, Palette.Hex(0x22315F), 12);
-            for (int s = -1; s <= 1; s += 2) { var c = RedView.Red; b.Ball(new Vector3(s * R, 0.02f, 0), new Vector3(0.36f, 0.32f, 0.36f), c, 14); b.Ball(new Vector3(s * (R - 0.02f), 0.10f, -s * 0.30f), new Vector3(0.17f, 0.15f, 0.14f), c, 10); b.Cyl(new Vector3(s * (R - 0.52f), 0, 0), new Vector3(s * (R - 0.24f), 0, 0), 0.22f, 0.26f, 0.04f, Color.white, 12); }
-            _bar = Kit.Obj("spin-bar", root, b.ToMesh("spin-bar"), Kit.Clay, new Vector3(it.X, 1.0f, it.Z)).transform; _a = it.Z * 40;
+            Item = it; Kit.Obj("spin-base", root, Toys.SpinBase(), Kit.Clay, new Vector3(it.X, 0, it.Z));
+            _bar = Kit.Obj("spin-bar", root, Toys.SpinBar(R), Kit.Clay, new Vector3(it.X, 1.0f, it.Z)).transform; _a = it.Z * 40;
         }
         public void Tick() { _a += 118 * Clock.Dt; Cool -= Clock.Dt; _bar.localRotation = Quaternion.Euler(0, _a, 0); }
         public bool Hits(float x, float z)

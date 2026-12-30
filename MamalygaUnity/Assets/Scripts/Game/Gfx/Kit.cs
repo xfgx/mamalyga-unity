@@ -10,15 +10,19 @@ namespace Mamalyga.Game
         static Color H(int rgb, float a = 1) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, a);
         public static Color Hex(int rgb, float a = 1) => H(rgb, a);
         static Palette P(int d, int m, int l, int f, int s, int g) => new Palette { Dark = H(d), Mid = H(m), Light = H(l), Fog = H(f), Sky = H(s), Gate = H(g) };
-        static readonly Palette[] All = // по районам: Blocks, Village, Site, Park, Market, Night, Space
+        public float Clouds, Stars, Sun, Mood; // небо: облака, звёзды, солнце; Mood — сила цветного света
+        static Palette Day(int d, int m, int l, int f, int s, int g, float clouds, float sun) { var p = P(d, m, l, f, s, g); p.Clouds = clouds; p.Sun = sun; return p; }
+        static Palette Deep(int d, int m, int l, int f, int s, int g, float clouds, float stars) { var p = P(d, m, l, f, s, g); p.Clouds = clouds; p.Stars = stars; return p; }
+        static Palette Club(int c, int f, int s) { var p = P(c, c, 0xFFFFFF, f, s, 0x35B7F5); p.Mood = 0.62f; p.Gate = H(c); return p; }
+        static readonly Palette[] All = // по районам: Blocks, Village, Site, Park, Market, Night, Space. Воздух и небо; у вещей цвета свои
         {
-            P(0x2F74DB, 0x74B6F9, 0xD9F0FF, 0x7EBEFA, 0x2FA3F6, 0x16BEFF), P(0x2B9A62, 0x7FDDA0, 0xE9FFE6, 0x97E8B3, 0x3FC77C, 0x12C4F0), P(0xD8653F, 0xFFB38A, 0xFFF0DF, 0xFFBE98, 0xFF8F5E, 0x35B7F5), P(0xD14C86, 0xFFA0C6, 0xFFEAF3, 0xFFAFD0, 0xFF76AE, 0x3FB4FF),
-            P(0x1C9C8E, 0x6FDCC6, 0xDDFFF4, 0x80E2CF, 0x23C4AE, 0x12B4F8), P(0x141C58, 0x4152BE, 0xA3B4FF, 0x2F3C9C, 0x1A2266, 0x10D8FF), P(0x4A31A8, 0x9A80EE, 0xEBE2FF, 0x7458CC, 0x2C1C6C, 0x4FA8FF),
+            Day(0x56657A, 0xA9B6C4, 0xEAF4FC, 0xCBE2F3, 0x3E93DC, 0x1FA8F0, 0.50f, 1), Day(0x55663E, 0xA8BC84, 0xF6FBE6, 0xD3E8EC, 0x469EE0, 0x12B4F0, 0.44f, 1), Day(0x7A5F48, 0xCBB293, 0xFFF3DE, 0xCFDDE4, 0x5FA6DA, 0x24A6EA, 0.38f, 1), Day(0x6E5668, 0xC7A9BC, 0xFFF0F5, 0xD6E0F4, 0x5AAAF0, 0x3FA9FF, 0.52f, 1),
+            Day(0x6E5B48, 0xC4AE92, 0xFFF4E0, 0xC9DFEA, 0x45A2DA, 0x12A8F0, 0.46f, 1), Deep(0x1A2148, 0x46528E, 0xB9C6FF, 0x34407E, 0x0D1236, 0x10C8F8, 0.40f, 0.9f), Deep(0x2B2748, 0x7D78A6, 0xE6E2FF, 0x4A4478, 0x0C0A22, 0x4FA8FF, 0, 1),
         };
         public static Palette For(Mamalyga.Core.District d) => All[(int)d];
-        public static Palette Mix(Palette a, Palette b, float k) => new Palette { Dark = Color.Lerp(a.Dark, b.Dark, k), Mid = Color.Lerp(a.Mid, b.Mid, k), Light = Color.Lerp(a.Light, b.Light, k), Fog = Color.Lerp(a.Fog, b.Fog, k), Sky = Color.Lerp(a.Sky, b.Sky, k), Gate = a.Gate };
-        /// <summary>Огни дискотеки: четыре ярких мира, сменяются в такт.</summary>
-        public static readonly Palette[] Disco = { P(0x6A1FD0, 0xC46BFF, 0xF6DCFF, 0xB05CF5, 0x7A2BE8, 0x35B7F5), P(0xD01F6A, 0xFF6BB0, 0xFFE0EE, 0xFF5CA0, 0xF02B80, 0x35B7F5), P(0x1F7AD0, 0x5CD0FF, 0xDCF8FF, 0x40C0FF, 0x1F90F0, 0x35B7F5), P(0xD0901F, 0xFFD45C, 0xFFF7DC, 0xFFC640, 0xF5A21F, 0x35B7F5) };
+        public static Palette Mix(Palette a, Palette b, float k) => new Palette { Dark = Color.Lerp(a.Dark, b.Dark, k), Mid = Color.Lerp(a.Mid, b.Mid, k), Light = Color.Lerp(a.Light, b.Light, k), Fog = Color.Lerp(a.Fog, b.Fog, k), Sky = Color.Lerp(a.Sky, b.Sky, k), Gate = Color.Lerp(a.Gate, b.Gate, k), Clouds = Mathf.Lerp(a.Clouds, b.Clouds, k), Stars = Mathf.Lerp(a.Stars, b.Stars, k), Sun = Mathf.Lerp(a.Sun, b.Sun, k), Mood = Mathf.Lerp(a.Mood, b.Mood, k) };
+        /// <summary>Огни дискотеки: весь мир красится прожектором, цвета сменяются в такт.</summary>
+        public static readonly Palette[] Disco = { Club(0xC46BFF, 0x6A2FC0, 0x2A1060), Club(0xFF6BB0, 0xB83274, 0x4A0E30), Club(0x5CD0FF, 0x2478B8, 0x0C2C54), Club(0xFFD45C, 0xB8842A, 0x4A2E0A) };
     }
 
     /// <summary>Материалы и общие параметры шейдеров.</summary>
@@ -48,8 +52,18 @@ namespace Mamalyga.Game
         public static void Apply(Palette p, Camera cam)
         {
             Pal = p; Shader.SetGlobalColor("_PalDark", p.Dark); Shader.SetGlobalColor("_PalMid", p.Mid); Shader.SetGlobalColor("_PalLight", p.Light); Shader.SetGlobalColor("_PalFog", p.Fog);
-            Shader.SetGlobalVector("_FogP", new Vector4(24f, 1f / 62f, 0.92f, 0)); if (cam) cam.backgroundColor = p.Sky;
+            Shader.SetGlobalColor("_PalSky", p.Sky); Shader.SetGlobalVector("_Mood", new Vector4(p.Mid.r, p.Mid.g, p.Mid.b, p.Mood)); Shader.SetGlobalVector("_FogP", new Vector4(34f, 1f / 82f, p.Stars > 0.5f ? 0.80f : 0.86f, 0)); if (cam) { cam.backgroundColor = p.Sky; Heaven(cam); }
         }
+
+        static GameObject _sky; public static Transform Sun;
+        /// <summary>Купол неба вокруг камеры.</summary>
+        static void Heaven(Camera cam)
+        {
+            if (!_sky) { var b = new MeshB(); b.Ball(Vector3.zero, 205, Color.white, 20); _sky = Obj("sky", cam.transform, b.ToMesh("sky"), Get("sky", "Mama/Sky"), Vector3.zero, false); }
+            SkyTick();
+        }
+        /// <summary>Облака плывут, солнце — там же, откуда светит лампа.</summary>
+        public static void SkyTick() { Shader.SetGlobalVector("_SkyP", new Vector4(Pal.Clouds, Pal.Stars, Clock.UNow, Pal.Sun)); if (Sun) { var d = -Sun.forward; Shader.SetGlobalVector("_SkySun", new Vector4(d.x, d.y, d.z, 0)); } }
 
         public static GameObject Obj(string name, Transform parent, Mesh mesh, Material mat, Vector3 pos = default, bool shadows = true)
         {
@@ -141,6 +155,28 @@ namespace Mamalyga.Game
                 for (int i = 0; i <= seg; i++) { float lo = i * 2 * Mathf.PI / seg; var n = new Vector3(Mathf.Cos(lo) * cr, y, Mathf.Sin(lo) * cr); Add(c + new Vector3(n.x * r.x, n.y * r.y, n.z * r.z), new Vector3(n.x / r.x, n.y / r.y, n.z / r.z).normalized, col); }
             }
             Grid(b0, rows, seg + 1); return this;
+        }
+        /// <summary>Косматая шапка: шар с неровностями, снизу темнее. Крона, куст, камень.</summary>
+        public MeshB Lump(Vector3 c, Vector3 r, Color col, int seg, float seed, float amp = 0.13f, float low = 0.5f)
+        {
+            int rows = seg / 2 + 1, b0 = V.Count;
+            for (int j = 0; j <= rows; j++)
+            {
+                float la = Mathf.PI * (j / (float)rows - 0.5f); float y = Mathf.Sin(la), cr = Mathf.Cos(la);
+                for (int i = 0; i <= seg; i++) { float lo = (i % seg) * 2 * Mathf.PI / seg; var n = new Vector3(Mathf.Cos(lo) * cr, y, Mathf.Sin(lo) * cr); float w = Mathf.Sin(n.x * 4.7f + seed * 3.1f) * Mathf.Sin(n.z * 4.3f + seed * 1.7f) + 0.8f * Mathf.Sin(n.y * 6.1f + n.x * 2.3f + seed), d = 1 + amp * w, k = Mathf.Lerp(low, 1.10f, y * 0.5f + 0.5f) + 0.07f * w; Add(c + new Vector3(n.x * r.x, n.y * r.y, n.z * r.z) * d, new Vector3(n.x / r.x, n.y / r.y, n.z / r.z).normalized, new Color(Mathf.Clamp01(col.r * k), Mathf.Clamp01(col.g * k), Mathf.Clamp01(col.b * k), col.a)); }
+            }
+            Grid(b0, rows, seg + 1); return this;
+        }
+        /// <summary>Лоскут по формуле: точка от (u, v), гладкие нормали; both — видно с обеих сторон, изнанка темнее.</summary>
+        public MeshB Sheet(System.Func<float, float, Vector3> f, int nu, int nv, System.Func<float, float, Color> col, bool both = false)
+        {
+            const float e = 0.004f; for (int s = 0; s < (both ? 2 : 1); s++)
+            {
+                int b0 = V.Count; for (int j = 0; j <= nv; j++) for (int i = 0; i <= nu; i++)
+                    { float u = i / (float)nu, v = j / (float)nv; var du = f(Mathf.Min(1, u + e), v) - f(Mathf.Max(0, u - e), v); var dv = f(u, Mathf.Min(1, v + e)) - f(u, Mathf.Max(0, v - e)); var n = Vector3.Cross(dv, du); if (n.sqrMagnitude < 1e-14f) n = Vector3.up; n = n.normalized * (s == 0 ? 1 : -1); var c = col(Mathf.Min(u, 0.9999f), Mathf.Min(v, 0.9999f)); if (s == 1) c = new Color(c.r * 0.6f, c.g * 0.6f, c.b * 0.6f, c.a); Add(f(u, v), n, c); }
+                if (s == 0) Grid(b0, nv, nu + 1); else for (int j = 0; j < nv; j++) for (int i = 0; i < nu; i++) { int a = b0 + j * (nu + 1) + i; Tri(a, a + nu + 2, a + nu + 1); Tri(a, a + 1, a + nu + 2); }
+            }
+            return this;
         }
         void Grid(int b0, int rows, int cols) { for (int j = 0; j < rows; j++) for (int i = 0; i < cols - 1; i++) { int a = b0 + j * cols + i; Tri(a, a + cols, a + cols + 1); Tri(a, a + cols + 1, a + 1); } }
 

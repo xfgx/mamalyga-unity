@@ -10,7 +10,8 @@ Shader "Mama/Clay"
     #include "UnityCG.cginc"
     #include "AutoLight.cginc"
     fixed4 _Color; float _Gloss, _Flash, _Beat;
-    fixed4 _PalDark, _PalMid, _PalLight, _PalFog; float4 _FogP; // начало, 1/длина, сила, нижняя дымка
+    fixed4 _PalDark, _PalMid, _PalLight, _PalFog, _Mood; float4 _FogP; // _Mood — цветной свет дискотеки: rgb и сила
+    // // начало, 1/длина, сила, нижняя дымка
     // Изгиб мира: дальше 15 м от камеры дорога уходит вбок и вверх-вниз. Игра при этом остаётся прямой.
     float4 _Bend, _BendO;
     void Bend(inout float4 v) { float3 w = mul(unity_ObjectToWorld, v).xyz; float d = max(0, w.z - _BendO.z - 15); w.xy += _Bend.xy * d * d; v = mul(unity_WorldToObject, float4(w, 1)); }
@@ -74,6 +75,7 @@ Shader "Mama/Clay"
                 own += rim * 0.22 * _PalLight.rgb + pow(saturate(dot(n, normalize(l + v))), 28) * _Gloss * sh;
                 fixed3 c = lerp(ramp, own, i.vc.a);
                 c = lerp(c, max(c, i.vc.a > 0.5 ? alb : _PalLight.rgb), i.glow);
+                c = lerp(c, dot(c, fixed3(0.3, 0.55, 0.15)) * _Mood.rgb * 1.5, _Mood.a * i.vc.a);
                 float f = saturate((distance(_WorldSpaceCameraPos, i.wp) - _FogP.x) * _FogP.y) * _FogP.z;
                 c = lerp(c, _PalFog.rgb, f);
                 return fixed4(lerp(c, fixed3(1,1,1), _Flash), 1);
