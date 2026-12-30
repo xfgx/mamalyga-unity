@@ -29,6 +29,7 @@ namespace Preview
                 int cols = 7; for (int i = 0; i < all.Length; i++) { float x = (i % cols - (cols - 1) / 2f) * 2.1f, y = 1.55f - i / cols * 2.55f; Put(i, x - 0.48f, y, 200, false); Put(i, x + 0.48f, y, 20, false); new Label(root2, (i + 1) + ". " + all[i].Name.Ru, new Vector3(x, y - 0.17f, 0), 0.2f, Color.white, Palette.Hex(0x22315F), 0.3f, false, 1, -2f); } Snap("skins", 15.2f, 7.8f);
                 int sk = int.Parse(Arg(a, "-skin", "0")); for (int i = 0; i < 5; i++) Put(sk, (i - 2) * 1.5f, -0.85f, new[] { 180, 225, 270, 315, 0 }[i], true); Snap("hero", 7.7f, 2.2f); Parts(Path.Combine(o, "parts.json"), i => Put(i, 0, 0, 0, true)); ClipDump(Path.Combine(o, "clips.json"), Put(0, 0, 0, 0, true)); app.Bot.Done = true;
             }
+            if (Array.IndexOf(a, "-world") >= 0) { WorldDump.Run(o, app); return 0; } // все предметы мира для художника
             if (Array.IndexOf(a, "-icon") >= 0) // иконка приложения: герой закрывается ладонями
             {
                 app.Step(1 / 60f); Ui.Root.gameObject.SetActive(false); var h = app.Round.Hero; h.MutGoal[1] = 1.75f; h.tr.rotation = Quaternion.Euler(0, 180, 0); for (int q = 0; q < 90; q++) { h.Play(Clip.HandsFace, 0.1f); h.Time = 0.06f; Moves.Shame(h, 0.06f); h.Tick(1 / 60f); } foreach (var g in GameObject.All) if (g.name == "label") g.SetActive(false); foreach (var g in app.Round.Gates) g.tr.gameObject.SetActive(false);

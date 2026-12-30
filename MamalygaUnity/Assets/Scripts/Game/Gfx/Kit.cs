@@ -101,6 +101,8 @@ namespace Mamalyga.Game
 
         /// <summary>Чем покрыто всё, что рисуется дальше. paint — краска для деталей, заданных тоном (Kit.Tone: 0.9 — сама краска, меньше — темнее); k — во сколько раз крупнее обычного; turn — рисунок поперёк.</summary>
         public MeshB Mat(Tx t, int paint = -1, float k = 1, bool turn = false) { _tx = t; _tile = t == Tx.None ? 0 : (turn ? -1 : 1) / (Tex.Size[(int)t] * k); _own = paint >= 0; if (_own) _paint = Palette.Hex(paint); return this; }
+        /// <summary>Отметка «дальше — такая-то часть»: в игре ничего не делает, а при выгрузке для художника режет сетку на предметы.</summary>
+        public List<(string name, int from)> Cuts = AllCuts ? new List<(string name, int from)>() : null; public static bool AllCuts; public void Cut(string name) => Cuts?.Add((name, T.Count));
         Color32 Dye(Color c) { if (!_own || c.a > 0.01f) return c; float k = c.r / 0.9f; return new Color(_paint.r * k, _paint.g * k, _paint.b * k, 1); }
         /// <summary>Вершина «как есть», в координатах сетки.</summary>
         public int Raw(Vector3 p, Vector3 n, Color c) { V.Add(p); N.Add(n); C.Add(Dye(c)); U.Add(new Vector4(0, Glow, (int)_tx, _tile)); return V.Count - 1; }
@@ -116,7 +118,7 @@ namespace Mamalyga.Game
         public MeshB Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col) => Quad(a, b, c, d, col, col);
         public MeshB Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ab, Color cd)
         {
-            var n = Vector3.Cross(b - a, c - a).normalized; int i = Add(a, n, ab); Add(b, n, ab); Add(c, n, cd); Add(d, n, cd); Tri(i, i + 1, i + 2); Tri(i, i + 2, i + 3); return this;
+            var n = Vector3.Cross(b - a, c - a); if (n.sqrMagnitude < 1e-14f) n = Vector3.Cross(c - a, d - a); /* треугольник: b и c в одной точке */ n = n.normalized; int i = Add(a, n, ab); Add(b, n, ab); Add(c, n, cd); Add(d, n, cd); Tri(i, i + 1, i + 2); Tri(i, i + 2, i + 3); return this;
         }
 
         /// <summary>Скруглённый брусок: центр, полный размер, радиус фаски, сегменты фаски.</summary>
@@ -233,6 +235,9 @@ namespace Mamalyga.Game
         public Mesh ToMesh(string name) { var m = new Mesh { name = name }; Fill(m); return m; }
         public void Fill(Mesh m)
         {
+#if PREVIEW
+            m.Cuts = Cuts;
+#endif
             m.Clear(); if (V.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             m.SetVertices(V); m.SetNormals(N); m.SetColors(C); m.SetUVs(0, U); m.SetTriangles(T, 0); m.RecalculateBounds();
         }
