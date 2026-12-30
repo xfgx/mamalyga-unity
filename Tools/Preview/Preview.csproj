@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Предпросмотр без Unity: код игры компилируется с прослойкой UnityShim.cs, кадры рисует render.mjs в Chromium. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization><AllowUnsafeBlocks>true</AllowUnsafeBlocks><NoWarn>CS0618;CS0649;CS0414;CS0169;CS0660;CS0661</NoWarn><DefineConstants>PREVIEW</DefineConstants><TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="../../MamalygaUnity/Assets/Scripts/Core/**/*.cs;../../MamalygaUnity/Assets/Scripts/Game/**/*.cs" /></ItemGroup>
+</Project>

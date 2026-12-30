@@ -8,7 +8,7 @@ mkdir -p logs
 SERIAL=$(printf '%s' "$UNITY_LICENSE" | grep -o 'DeveloperData Value="[^"]*"' | sed 's/.*Value="//; s/"$//' | base64 -d 2>/dev/null | tail -c +5)
 if [ -z "$SERIAL" ]; then echo "::error::Не удалось извлечь серийный номер из UNITY_LICENSE"; exit 1; fi
 docker pull -q "$IMAGE"
-docker run --rm -v "$PWD:/project" -w /project -e UNITY_EMAIL -e UNITY_PASSWORD -e SERIAL="$SERIAL" -e METHOD="$METHOD" -e LOG="$LOG" "$IMAGE" bash -c '
+docker run --rm -v "$PWD:/project" -w /project -e UNITY_EMAIL -e UNITY_PASSWORD -e SERIAL="$SERIAL" -e METHOD="$METHOD" -e LOG="$LOG" -e BUILD_NUMBER "$IMAGE" bash -c '
   mkdir -p /root/.cache/unity3d /root/.local/share/unity3d/Unity /tmp/blank
   unity-editor -batchmode -nographics -quit -logFile /project/logs/activate-$LOG.log -serial "$SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -projectPath /tmp/blank
   echo "активация: код $?"

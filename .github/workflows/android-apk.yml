@@ -1,18 +1,18 @@
 # Сборка APK «Мамалыги» и автопрогон с кадрами в GitHub Actions.
 # Секреты: UNITY_LICENSE — ВСЁ содержимое файла Unity_lic.ulf, UNITY_EMAIL, UNITY_PASSWORD.
-# Логи сборок, кадры и отчёт автопрогона попадают в ветку ci-results (latest/ и runs/<N>/).
+# APK, логи, кадры и отчёт автопрогона лежат в артефактах запуска. Релиз и ветка ci-results обновляются только из main.
 name: Android APK (Unity)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: apk-build
+  group: apk-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Тесты логики (ворота, история, экономика, финал)
+      - name: Тесты логики (генератор уровней, ворота, подработки, экономика, шрифт)
         run: dotnet run -c Release --project Tests/CoreTests
 
   build:
@@ -47,33 +47,24 @@ jobs:
           tool-cache: false
           android: false
       - uses: actions/checkout@v4
-      - name: Кэш сторонних ассетов
-        id: tp
-        uses: actions/cache@v4
-        with:
-          path: MamalygaUnity/Assets/Resources/TP
-          key: tp1-${{ hashFiles('ci/fetch-assets.sh', 'ci/assets.py', 'ci/itch_fetch.py', 'ci/avatars.txt') }}
-      - name: Сторонние ассеты (Hornbill, Stickman, 100 Avatars, Skozy, Warehouse, PanelkaPack) из первоисточников
-        if: steps.tp.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: |
-          mkdir -p logs
-          set -o pipefail
-          sudo apt-get update -qq || true
-          sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libxrender1 libxext6 libegl1 > /dev/null || true
-          bash ci/fetch-assets.sh 2>&1 | tee logs/fetch-assets.log
       - uses: actions/cache@v4
         with:
           path: MamalygaUnity/Library
-          key: Lib3-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
+          key: Lib4-Android-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
       - name: Сборка Unity → Android
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          BUILD_NUMBER: ${{ github.run_number }}
         run: bash ci/unity-build.sh unityci/editor:ubuntu-2022.3.50f1-android-3 Mamalyga.EditorTools.BuildAndroid.Build android-build
-      - name: Лог сборки → ci-results
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: build-logs
+          path: logs
+      - name: Лог сборки → ci-results
+        if: always() && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ci/publish.sh "${{ github.run_number }}" "${{ github.sha }}" logs
@@ -83,6 +74,7 @@ jobs:
           path: MamalygaUnity/Builds/mamalyga.apk
           if-no-files-found: error
       - name: APK в релиз
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
@@ -92,8 +84,7 @@ jobs:
 
   autotest:
     name: Автопрогон сценариев с кадрами (Linux-плеер, 582×1280)
-    needs: [core-tests, build]
-    if: always() && needs.core-tests.result == 'success'
+    needs: core-tests
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -102,30 +93,16 @@ jobs:
           tool-cache: false
           android: true
       - uses: actions/checkout@v4
-      - name: Кэш сторонних ассетов
-        id: tp
-        uses: actions/cache@v4
-        with:
-          path: MamalygaUnity/Assets/Resources/TP
-          key: tp1-${{ hashFiles('ci/fetch-assets.sh', 'ci/assets.py', 'ci/itch_fetch.py', 'ci/avatars.txt') }}
-      - name: Сторонние ассеты (Hornbill, Stickman, 100 Avatars, Skozy, Warehouse, PanelkaPack) из первоисточников
-        if: steps.tp.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: |
-          mkdir -p logs
-          set -o pipefail
-          sudo apt-get update -qq || true
-          sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libsm6 libxrender1 libxext6 libegl1 > /dev/null || true
-          bash ci/fetch-assets.sh 2>&1 | tee logs/fetch-assets.log
       - uses: actions/cache@v4
         with:
           path: MamalygaUnity/Library
-          key: Lib3-Linux-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
+          key: Lib4-Linux-${{ hashFiles('MamalygaUnity/Assets/**', 'MamalygaUnity/Packages/**', 'MamalygaUnity/ProjectSettings/**') }}
       - name: Сборка Unity → Linux
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          BUILD_NUMBER: ${{ github.run_number }}
         run: bash ci/unity-build.sh unityci/editor:ubuntu-2022.3.50f1-linux-il2cpp-3 Mamalyga.EditorTools.BuildAndroid.BuildLinuxAutotest linux-build
       - name: Прогон сценариев под xvfb (программный OpenGL)
         run: |
@@ -141,12 +118,18 @@ jobs:
           xvfb-run -a -s "-screen 0 640x1360x24" glxinfo -B | head -20 || true
           timeout 3000 xvfb-run -a -s "-screen 0 640x1360x24" MamalygaUnity/Builds/linux/Mamalyga.x86_64 \
             -screen-fullscreen 0 -screen-width 582 -screen-height 1280 -force-glcore \
-            -autotest -autotestOut "$PWD/logs/autotest" -logFile "$PWD/logs/autotest/player.log" || echo "player exit code $?"
+            -autotest -levels 3 -autotestOut "$PWD/logs/autotest" -logFile "$PWD/logs/autotest/player.log" || echo "player exit code $?"
           ls logs/autotest | head -80
-          cat logs/autotest/report.md || true
+          cat logs/autotest/report.md
           tail -60 logs/autotest/player.log || true
-      - name: Кадры, отчёт и логи → ci-results
+          grep -q 'FAIL 0' logs/autotest/report.md
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: autotest
+          path: logs
+      - name: Кадры, отчёт и логи → ci-results
+        if: always() && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ci/publish.sh "${{ github.run_number }}" "${{ github.sha }}" logs

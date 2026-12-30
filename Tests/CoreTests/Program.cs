@@ -2,272 +2,122 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using Mamalyga.Core;
 
+/// <summary>Тесты ядра без Unity: проходимость уровней тремя типами игроков, экономика, ПВЗ, тексты и сохранение.</summary>
 static class Program
 {
-    static int _fail, _pass;
-    static void Check(bool ok, string what) { if (ok) _pass++; else { _fail++; Console.WriteLine("FAIL: " + what); } }
-
-    sealed class JsonSer : ISaveSerializer
+    static int _ok, _bad;
+    static void Check(bool c, string what) { if (c) _ok++; else { _bad++; if (_bad < 40) Console.WriteLine("FAIL " + what); } }
+    sealed class Json : ISaveSerializer
     {
         static readonly JsonSerializerOptions O = new JsonSerializerOptions { IncludeFields = true };
-        public string ToJson(SaveData d) => JsonSerializer.Serialize(d, O);
-        public SaveData FromJson(string j) => JsonSerializer.Deserialize<SaveData>(j, O);
+        public string ToJson(SaveData d) => JsonSerializer.Serialize(d, O); public SaveData FromJson(string j) => JsonSerializer.Deserialize<SaveData>(j, O);
     }
+
+    enum Bot { Best, Random, Worst }
+    /// <summary>Проход уровня без рук: ворота выбираются по типу бота, красных ловкий бот обходит, если они сильнее.</summary>
+    static RunState Play(LevelPlan p, int upgrade, Bot bot, Rng r)
+    {
+        var s = new RunState(RunStart(upgrade));
+        foreach (var it in p.Items)
+        {
+            s.CollectDebt(it.Z);
+            if (it.Kind == ItemKind.Gates)
+            {
+                int a = it.L.Apply(s.Power), b = it.R.Apply(s.Power); bool left = bot == Bot.Best ? a >= b : bot == Bot.Worst ? a < b : r.Chance(0.5f);
+                s.ApplyGate(left ? it.L : it.R, it.Z);
+            }
+            else if (it.Kind == ItemKind.Red)
+            {
+                bool dodge = s.Power < it.N && (bot == Bot.Best || (bot == Bot.Random && r.Chance(0.5f))) && !(it.Boss && bot != Bot.Best);
+                if (!dodge) s.HitRed(it.N);
+            }
+            else if (it.Kind == ItemKind.Spinner && r.Chance(0.4f)) s.HitSpinner();
+            if (s.Dead) break;
+        }
+        return s;
+    }
+    static int RunStart(int up) => LevelGenerator.StartPower(up);
 
     static int Main()
     {
-        Catalogs();
-        Gates();
-        Layouts();
-        Jokes();
-        Final();
-        EconomyTests();
-        Shop();
-        Console.WriteLine($"PASS {_pass}  FAIL {_fail}");
-        return _fail == 0 ? 0 : 1;
-    }
+        // --- каталог
+        var ids = new HashSet<string>(GateCatalog.All.Select(g => g.Id)); Check(ids.Count == GateCatalog.All.Length, "id ворот уникальны");
+        foreach (var (l, rr) in GateCatalog.Pairs) { Check(ids.Contains(l) && ids.Contains(rr) && l != rr, $"пара {l}/{rr}"); }
+        foreach (var g in GateCatalog.All) { Check(GateCatalog.Pairs.Any(q => q.l == g.Id || q.r == g.Id), "ворота нигде не используются: " + g.Id); Check(g.Title.Split(' ').Max(w => w.Length) <= 14, "длинное слово: " + g.Title); }
 
-    static void Catalogs()
-    {
-        var chars = CharacterCatalog.All;
-        Check(chars.Count >= 60, "characters >= 60: " + chars.Count);
-        Check(chars.Select(c => c.Archetype).Distinct().Count() == chars.Count, "archetypes unique");
-        var dupSil = chars.GroupBy(c => c.SilhouetteKey).Where(g => g.Count() > 1).Select(g => g.Key + ":" + string.Join(",", g.Select(c => c.Id))).ToList();
-        Check(dupSil.Count == 0, "silhouettes unique: " + string.Join(" ; ", dupSil));
-        Check(GateThemes.All.Count >= 40, "themes >= 40: " + GateThemes.All.Count);
-        Check(GateThemes.All.Select(t => t.Id).Distinct().Count() == GateThemes.All.Count, "theme ids unique");
-        foreach (var t in GateThemes.All)
-        {
-            Check(t.Pool.Length >= 2, "theme pool >=2 " + t.Id);
-            foreach (var id in t.Pool) Check(CharacterCatalog.Get(id) != null, "pool char exists " + t.Id + "/" + id);
-        }
-        var unusedChars = chars.Where(c => !GateThemes.All.Any(t => t.Pool.Contains(c.Id))).Select(c => c.Id).ToList();
-        Console.WriteLine("Персонажи без темы (только как шутки/скины): " + string.Join(", ", unusedChars));
-        Check(SkinCatalog.All.Count >= 13, "skins");
-        Check(JokeCatalog.All.Count >= 30, "jokes >= 30: " + JokeCatalog.All.Count);
-    }
+        // --- все символы есть в атласе шрифта
+        string root = AppContext.BaseDirectory; while (root != null && !Directory.Exists(Path.Combine(root, "MamalygaUnity"))) root = Path.GetDirectoryName(root);
+        var font = File.ReadAllBytes(Path.Combine(root, "MamalygaUnity/Assets/Resources/Data/font.bytes")); int n = (int)BitConverter.ToSingle(font, 20); var glyphs = new HashSet<int>();
+        for (int i = 0; i < n; i++) glyphs.Add(BitConverter.ToInt32(font, 24 + i * 24));
+        var texts = new List<string>(); foreach (var g in GateCatalog.All) { texts.Add(g.Title); texts.Add(g.Say); } foreach (var k in Captions.Keys) texts.AddRange(Captions.LinesOf(k)); foreach (var s in SkinCatalog.All) texts.Add(s.Name);
+        foreach (MissionKind k in Enum.GetValues(typeof(MissionKind))) texts.Add(Mission.Make(k).Text);
+        foreach (var f in Directory.GetFiles(Path.Combine(root, "MamalygaUnity/Assets/Scripts"), "*.cs", SearchOption.AllDirectories)) // строки интерфейса
+            foreach (var line in File.ReadAllLines(f)) { var code = line.Split("//")[0]; var q = code.Split('"'); for (int i = 1; i < q.Length; i += 2) if (q[i].Any(c => c >= 0x400) || q[i].Any(char.IsSurrogate)) texts.Add(q[i].Replace("\\n", " ")); }
+        foreach (var t in texts) foreach (var ru in t.EnumerateRunes()) Check(glyphs.Contains(ru.Value), $"нет глифа '{ru}' (U+{ru.Value:X}) в «{t}»");
 
-    static void Gates()
-    {
-        var save = new SaveData();
-        var rng = new Rng(12345);
-        int gatesShown = 0, noGate = 0, maxTrail = 0;
-        var pairHistory = new List<string>();
-        var firstHist = new List<(int round, string a, string b)>();
-        var skins = SkinCatalog.All.ToList();
-        var ser = new JsonSer();
-        for (int round = 1; round <= 400; round++)
-        {
-            save = ser.FromJson(ser.ToJson(save)); // каждый раунд — как после перезапуска приложения
-            save.roundCounter = round;
-            var skin = skins[round % skins.Count];
-            var run = new RunState("r" + round, round, (ulong)round, skin.Archetype);
-            for (int g = 0; g < 5; g++)
+        // --- уровни
+        int early = 0, best = 0, rand = 0, worst = 0, total = 0; double lenMin = 1e9, lenMax = 0; var mults = new int[11];
+        for (int level = 1; level <= 150; level++)
+            for (int seed = 1; seed <= 12; seed++)
             {
-                var comp = new GateComposer(save, rng);
-                var excluded = run.ExcludedArchetypes();
-                var lastThree = save.recentPairThemes.ToList();
-                var last60 = save.recentPairKeys.ToList();
-                var pair = comp.Compose(g == 0, excluded, run.ThemesShown, 3);
-                if (pair == null) { noGate++; continue; }
-                gatesShown++;
-                Check(GateComposer.Validate(pair, excluded), "validate");
-                Check(!last60.Contains(pair.Key), "pair not in last 60");
-                Check(!lastThree.Contains(pair.Left.ThemeId) && !lastThree.Contains(pair.Right.ThemeId), "themes not in last 3 pairs");
-                if (g == 0)
-                {
-                    var banned = firstHist.Where(f => f.round >= round - 10).SelectMany(f => new[] { f.a, f.b }).ToHashSet();
-                    Check(!banned.Contains(pair.Left.ThemeId) && !banned.Contains(pair.Right.ThemeId), "first gate not in last 10 rounds' first gates (round " + round + ")");
-                    firstHist.Add((round, pair.Left.ThemeId, pair.Right.ThemeId));
-                }
-                Check(pair.Left.Members.Count >= 1 && pair.Left.Members.Count <= 3 && pair.Right.Members.Count >= 1 && pair.Right.Members.Count <= 3, "1..3 members");
-                Check(pair.Left.Label.StartsWith("+" + pair.Left.Members.Count + " "), "label count matches");
-                comp.RecordShown(pair, g == 0);
-                run.ThemesShown.Add(pair.Left.ThemeId); run.ThemesShown.Add(pair.Right.ThemeId);
-                bool greedy = round % 3 == 0; // каждый третий раунд — собираем максимально длинный шлейф
-                if (greedy || rng.Chance(0.85f))
-                {
-                    bool left = greedy ? pair.Left.Members.Count >= pair.Right.Members.Count : rng.Chance(0.5f);
-                    int before = run.Trail.Count;
-                    var joined = run.JoinGate(pair, left);
-                    Check(joined.Count == (left ? pair.Left : pair.Right).Members.Count, "promised count joined");
-                    var again = run.JoinGate(pair, !left);
-                    Check(again.Count == 0 && run.Trail.Count == before + joined.Count, "second pass does not double");
-                }
+                var p = LevelGenerator.Make(level, seed); var q = LevelGenerator.Make(level, seed); total++;
+                Check(p.Items.Count == q.Items.Count && p.Par == q.Par, "детерминизм");
+                Check(p.Items[^1].Kind == ItemKind.Cannon && p.Items.Count(i => i.Kind == ItemKind.Cannon) == 1, "пушка в конце");
+                Check(p.Items.Count(i => i.Kind == ItemKind.Exit) == 1, "ровно один съезд"); Check(p.CoinTotal >= 15, "мало мамалыги");
+                float last = 0; foreach (var it in p.Items.Where(i => i.Kind != ItemKind.Coins)) { Check(it.Z >= last, $"порядок ур.{level}/{seed} {it.Kind}"); last = it.Z; }
+                var ex = p.Items.First(i => i.Kind == ItemKind.Exit); Check(ex.ReturnZ > ex.Z + ex.Len && ex.ReturnZ < p.Length - 10, "возврат со съезда");
+                foreach (var h in p.Items.Where(i => i.Kind == ItemKind.Hang)) { Check(ex.ReturnZ < h.Z - 3 || ex.ReturnZ > h.Z + h.Len + 3, $"возврат в разрыв ур.{level}/{seed}"); Check(!p.Items.Any(i => i != h && i.Kind != ItemKind.Exit && i.Z > h.Z - 4 && i.Z < h.Z + h.Len + 3), $"предмет над разрывом ур.{level}/{seed}"); }
+                foreach (var it in p.Items.Where(i => i.Kind == ItemKind.Gates)) { Check(it.L.Apply(1) >= 1 && it.R.Apply(1) >= 1, "ворота не убивают"); Check(Math.Abs(it.Z - ex.ReturnZ) > 3.5, $"возврат внутрь ворот ур.{level}/{seed}"); }
+                lenMin = Math.Min(lenMin, p.Length); lenMax = Math.Max(lenMax, p.Length);
+                var r = new Rng(level * 100 + seed); int up = (int)((LevelGenerator.ExpectedStart(level) - 5) / 2);
+                var b = Play(p, up, Bot.Best, r); if (!b.Dead) best++; var a = Play(p, up, Bot.Random, r); if (!a.Dead) { rand++; if (level <= 8) early++; } if (!Play(p, up, Bot.Worst, r).Dead) worst++;
+                if (!b.Dead) mults[Finish.Multiplier(b.Power, p.Par, 0.9f, 2)]++;
             }
-            var arch = run.Trail.Select(id => CharacterCatalog.Get(id).Archetype).ToList();
-            Check(arch.Distinct().Count() == arch.Count, "trail unique round " + round);
-            Check(!arch.Contains(skin.Archetype), "hero skin excluded from trail");
-            var sil = run.Trail.Select(id => CharacterCatalog.Get(id).SilhouetteKey).ToList();
-            Check(sil.Distinct().Count() == sil.Count, "trail silhouettes unique");
-            maxTrail = Math.Max(maxTrail, run.Trail.Count);
-        }
-        Console.WriteLine($"Ворота: показано {gatesShown}, участков без ворот {noGate}, макс. шлейф {maxTrail}");
-        Check(noGate < gatesShown / 10, "gate-free sections are rare");
-    }
+        Console.WriteLine($"Проходимость: внимательный {100.0 * best / total:F0}%, наугад {100.0 * rand / total:F0}% (уровни 1–8: {100.0 * early / 96:F0}%), назло {100.0 * worst / total:F0}%; длина {lenMin:F0}–{lenMax:F0} м; множители внимательного: {string.Join(" ", mults.Skip(1))}");
+        Check(best >= total * 0.99, "внимательный игрок почти всегда доходит"); Check(rand >= total * 0.55 && rand < total, "случайный игрок доходит чаще, чем нет, но не всегда"); Check(worst < best * 0.8, "выбор ворот имеет значение");
 
-    static void Layouts()
-    {
-        var save = new SaveData(); var rng = new Rng(77);
-        int totalPickups = 0; int n = 60;
-        for (int i = 0; i < n; i++)
+        // --- уровень 1 — ролик
+        var first = LevelGenerator.Make(1, 1); var g1 = first.Items.Where(i => i.Kind == ItemKind.Gates).ToList();
+        Check(g1[0].L.Def.Id == "junk" && g1[0].R.Def.Id == "autowin" && g1[1].L.Def.Id == "cool" && g1[1].R.Def.Id == "power", "порядок ворот как в референсе");
+        var e1 = first.Items.First(i => i.Kind == ItemKind.Exit); Check(e1.Gig == GigKind.Pvz && e1.Side == -1 && e1.Z < g1[1].Z && e1.Z + e1.Len > g1[1].Z - 12, "съезд в ПВЗ налево прямо перед «Крутизна/Мощнота»");
+        int minPow = first.Items.Where(i => i.Kind == ItemKind.Red).Min(i => i.N); Check(minPow <= 12, "первый красный по силам новичку");
+
+        // --- сила
+        var st = new RunState(10); Check(st.HitRed(8) == HitResult.Won && st.Power == 12, "победа даёт четверть"); Check(st.HitRed(20) == HitResult.Hurt && st.Power == 2, "сильный отнимает половину своего"); Check(st.HitRed(9) == HitResult.Dead && st.Power == 0, "ноль — конец");
+        st = new RunState(10); st.ApplyGate(GateCatalog.Offer("credit", 10, new Rng(3)), 50); Check(st.Debt > 0 && st.CollectDebt(60) == 0, "кредит не сразу"); int pw = st.Power; int d = st.CollectDebt(100); Check(d > 0 && st.Power == pw - d && st.Power >= 1 && st.CollectDebt(200) == 0, "кредит списан один раз");
+
+        // --- финал и экономика
+        Check(Finish.Multiplier(100, 100, 1, 3) >= 6 && Finish.Multiplier(240, 100, 1, 6) == 10 && Finish.Multiplier(1, 100, 0, 0) == 1, "границы множителя");
+        for (int i = 0; i < 9; i++) Check(Finish.Distance(i + 1.5f) < Finish.Distance(i + 2.5f), "дальность растёт");
+        Check(Economy.Payout(40, 5, 0) == 200 && Economy.Payout(40, 5, 5) == 320, "выплата"); int c0 = 0; for (int i = 0; i < 40; i++) { int c = Economy.UpgradeCost(i); Check(c > c0, "цена растёт"); c0 = c; }
+
+        // --- ПВЗ
+        for (int i = 1; i < 400; i++)
         {
-            var id = LayoutPlanner.PickStartLayout(save, rng);
-            Check(!save.recentLayouts.Contains(id), "layout not in last 5");
-            SaveData.PushCapped(save.recentLayouts, id, SaveData.LayoutMemory);
-            var plan = LayoutPlanner.Build(id, new Rng((ulong)(i + 1)));
-            Check(plan.Length > 400 && plan.Length < 520, "length 60-100 s at 6 m/s: " + plan.Length);
-            Check(plan.Gaps.Count >= 1, "has hang ledge");
-            Check(plan.Branches.Count >= 3, "branches >= 3");
-            Check(plan.Branches.Select(b => b.kind).Distinct().Count() == plan.Branches.Count, "branches distinct");
-            Check(plan.Ramps.Count(r => r.tag == "branch_exit") == plan.Branches.Count && plan.Ramps.Count(r => r.tag == "branch_back") == plan.Branches.Count, "each branch has exit and way back");
-            // с земли всегда есть пандус вперёд не дальше ~90 м
-            var rampDs = plan.Ramps.Select(r => plan.Project(r.high, out _)).OrderBy(x => x).ToList();
-            float prev = 0; float maxGap = 0; foreach (var rd in rampDs) { maxGap = Math.Max(maxGap, rd - prev); prev = rd; }
-            maxGap = Math.Max(maxGap, plan.Length - prev);
-            Check(maxGap < 95f, "ramp spacing from ground < 95 m: " + maxGap);
-            Check(plan.Gates.Count >= 4, "gates >= 4");
-            totalPickups += plan.Pickups.Count;
+            var sh = new PvzShift(i, new Rng(i)); foreach (var o in sh.Orders) { Check(o.Boxes.Distinct().Count() == 3 && o.Boxes[o.Right] == o.Number, "номера коробок"); Check(o.Boxes.All(x => x >= 10 && x <= 99), $"двузначные номера {string.Join(",", o.Boxes)}"); }
+            int left = sh.Orders.Count; Check(!sh.Give((sh.Current.Right + 1) % 3) && sh.Mistakes == 1 && sh.Index == 0, "чужую коробку не отдать"); while (!sh.Done) Check(sh.Give(sh.Current.Right), "выдача"); Check(sh.Index == left, "смена закончена");
         }
-        Console.WriteLine("Средняя мамалыга на основной трассе: " + totalPickups / n);
-        Check(totalPickups / n >= 60, "main path earning noticeable");
-        int perRound = totalPickups / n;
-        var first = SkinCatalog.All.Where(s => s.Price > 0).Min(s => s.Price);
-        Check(first <= perRound * 2, "first skin affordable in 1-2 plain rounds (x1): price " + first + ", per round " + perRound);
-    }
+        Check(PvzShift.Scan(0.1f, out var pf) && pf && PvzShift.Scan(0.9f, out pf) && !pf && !PvzShift.Scan(1.6f, out pf), "сканер");
 
-    static void Jokes()
-    {
-        var save = new SaveData(); var rng = new Rng(9);
-        for (int r = 0; r < 50; r++)
+        // --- микрозадания выполнимы
+        foreach (MissionKind k in Enum.GetValues(typeof(MissionKind)))
         {
-            var plan = LayoutPlanner.Build("receipt_straight", new Rng((ulong)(r + 100)));
-            var recent = save.recentJokes.ToList();
-            JokeDirector.Fill(plan, save, rng, r % 5 == 0);
-            var ids = plan.Jokes.Select(j => j.jokeId).ToList();
-            Check(ids.Distinct().Count() == ids.Count, "no standalone joke repeat in a run");
-            Check(!ids.Any(recent.Contains), "last 6 seen jokes excluded");
-            Check(ids.Count >= 8, "enough jokes: " + ids.Count);
-            var run = new RunState("j" + r, r, 1, "blue_man");
-            foreach (var id in ids.Take(10)) JokeDirector.RecordSeen(save, run, id);
+            var m = Mission.Make(k); float t = 0; int i = 0; while (m.State == MissionState.Active && t < 10) { t += 1 / 60f; i++; float x = k == MissionKind.HugLeft ? -0.8f : 0.8f; m.Tick(1 / 60f, x, k == MissionKind.Wiggle ? (i / 12 % 2 == 0 ? 0.02f : -0.02f) : 0, i % 40 == 0 ? 1 : 0); }
+            Check(m.State == MissionState.Done, "задание выполнимо: " + k); m = Mission.Make(k); for (i = 0; i < 700; i++) m.Tick(1 / 60f, 0, k == MissionKind.Freeze ? 0.1f : 0, 0); Check(m.State == MissionState.Failed, "задание можно провалить: " + k);
         }
-    }
+        // --- субтитры не повторяются подряд
+        var cap = new Captions(new Rng(5)); foreach (var k in Captions.Keys) { var a = Captions.LinesOf(k); var seen = new HashSet<string>(); for (int i = 0; i < a.Length; i++) seen.Add(cap.Pick(k)); Check(seen.Count == a.Length, "круг без повторов: " + k); }
 
-    static void Final()
-    {
-        var rng = new Rng(4242); int ok = 0; float maxP = 0;
-        for (int i = 0; i < 120; i++)
-        {
-            var m = Mountain.GenerateVerified(rng, out var sol);
-            Check(sol.Count == 4, "all four zones reachable with full flip");
-            foreach (var kv in sol)
-            {
-                var o = ShotVerifier.Simulate(m, kv.Value.angleDeg, kv.Value.power01, kv.Value.releaseAtDeg);
-                Check(FinalScoring.Multiplier(o) == kv.Key + 1, "solution gives x" + (kv.Key + 1));
-            }
-            if (m.Id != "safe") ok++;
-            maxP = Math.Max(maxP, sol[4].power01);
-        }
-        Console.WriteLine("Случайных гор прошло проверку с первой серии попыток: " + ok + "/120, макс. сила для вершины " + maxP);
-        var safe = new Rng(1);
-        // все пять исходов
-        var mv = Mountain.GenerateVerified(new Rng(5), out var s5);
-        var miss = ShotVerifier.Simulate(mv, 20f, 0f, 300f);
-        Check(FinalScoring.Multiplier(miss) == 1, "miss -> x1");
-        Console.WriteLine("Промах: " + FinalScoring.Explain(miss, mv));
-        // вершина без сальто
-        var top = s5[4];
-        var f = new Flight(mv, top.angleDeg, top.power01); Flight.Outcome noFlip = null;
-        for (int i = 0; i < 3000 && noFlip == null; i++) noFlip = f.Step(false, 0);
-        Check(noFlip.result == Flight.Result.Landed && noFlip.terrace.zone == 4 && FinalScoring.Multiplier(noFlip) == 1, "summit without flip -> x1");
-        Console.WriteLine("Вершина без сальто: " + FinalScoring.Explain(noFlip, mv));
-        // два сальто с промахом: держим группировку долго и стреляем слабо
-        var two = ShotVerifier.Simulate(mv, 70f, 0.15f, 900f);
-        Check(two.rotation >= 720f && FinalScoring.Multiplier(two) == 1, "two flips with miss -> x1 (rot " + (int)two.rotation + ", " + two.result + ")");
-        Console.WriteLine("Два сальто с промахом: " + FinalScoring.Explain(two, mv));
-        // Сценарий «обойти все ворота и взять ×5 в одиночку»: шлейф пуст, в Flight нет входа для шлейфа/скина.
-        var solo = new RunState("solo", 1, 1, "blue_man");
-        for (int i = 0; i < 84; i++) solo.Award("m" + i, 1);
-        var topShot = ShotVerifier.Simulate(mv, s5[4].angleDeg, s5[4].power01, s5[4].releaseAtDeg);
-        Check(solo.Trail.Count == 0 && FinalScoring.Multiplier(topShot) == 5 && solo.Collected * FinalScoring.Multiplier(topShot) == 420, "solo x5 with empty trail = 420");
-        for (int z = 1; z <= 4; z++) Console.WriteLine("  зона " + z + ": угол " + s5[z].angleDeg + "°, сила " + (int)(s5[z].power01 * 100) + "%, раскрыться на " + s5[z].releaseAtDeg + "° → " + FinalScoring.Explain(ShotVerifier.Simulate(mv, s5[z].angleDeg, s5[z].power01, s5[z].releaseAtDeg), mv));
-        // не раскрылся
-        var tucked = ShotVerifier.Simulate(mv, s5[2].angleDeg, s5[2].power01, 99999f);
-        Check(FinalScoring.Multiplier(tucked) == 1, "landing tucked -> x1");
-        Console.WriteLine("В группировке: " + FinalScoring.Explain(tucked, mv));
-        // скин/шлейф не влияют на полёт: в Flight нет таких входов — проверяем детерминизм
-        var a = ShotVerifier.Simulate(mv, 45, 0.6f, 270); var b = ShotVerifier.Simulate(mv, 45, 0.6f, 270);
-        Check(a.x == b.x && a.rotation == b.rotation, "deterministic flight");
-    }
+        // --- сохранение
+        string dir = Path.Combine(Path.GetTempPath(), "mama_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir); string path = Path.Combine(dir, "s.json");
+        var sv = new SaveService(path, new Json()); sv.Data.coins = 777; sv.Data.level = 9; sv.Save(); sv.Data.coins = 900; sv.Save(); File.WriteAllText(path, "{битый");
+        var back = new SaveService(path, new Json()); Check(back.Data.coins == 777 && back.Data.level == 9, "битый файл → резервная копия"); Directory.Delete(dir, true);
+        var data = new SaveData(); var rr2 = new Rng(1); for (int i = 0; i < SkinCatalog.All.Length - 1; i++) { int s = SkinCatalog.Roll(data, rr2); Check(s > 0 && !data.Owns(s), "скин новый"); data.skinsOwned |= 1 << s; } Check(SkinCatalog.Roll(data, rr2) == -1, "скины закончились");
 
-    static void EconomyTests()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "mamalyga_test_" + Guid.NewGuid());
-        var path = Path.Combine(dir, "save.json");
-        var svc = new SaveService(path, new JsonSer());
-        svc.Data.wallet = 300;
-        var run = new RunState("round-1", 1, 1, "blue_man");
-        for (int i = 0; i < 84; i++) Check(run.Award("m" + i, 1), "award");
-        Check(!run.Award("m5", 1), "same pickup twice pays once");
-        Check(run.Collected == 84, "collected 84");
-        var r = Economy.Commit(svc, run, 5);
-        Check(r.payout == 420 && svc.Data.wallet == 720, "84 x5 = 420, wallet 300 -> 720 (got " + r.payout + "/" + svc.Data.wallet + ")");
-        var r2 = Economy.Commit(svc, run, 5);
-        Check(r2.alreadyCommitted && svc.Data.wallet == 720, "second commit ignored");
-        // «закрыли приложение на экране итогов»: перезагрузка и повторная попытка
-        var svc2 = new SaveService(path, new JsonSer());
-        Check(svc2.Data.wallet == 720, "persisted wallet");
-        var r3 = Economy.Commit(svc2, run, 5);
-        Check(r3.alreadyCommitted && svc2.Data.wallet == 720, "after restart still exactly once");
-        // испорченный основной файл -> берём .bak
-        File.WriteAllText(path, "{broken");
-        var svc3 = new SaveService(path, new JsonSer());
-        Check(svc3.Data.wallet >= 300, "fallback to backup on corrupted save");
-        // мульт не трогает старые накопления
-        var run2 = new RunState("round-2", 2, 2, "blue_man"); run2.Award("x", 10);
-        int before = svc2.Data.wallet; Economy.Commit(svc2, run2, 3);
-        Check(svc2.Data.wallet == before + 30, "multiplier applies only to this round");
-        // скины
-        svc2.Data.wallet = 100;
-        Check(Economy.TryBuySkin(svc2, "instruction_man", out _) && svc2.Data.wallet == 10 && svc2.Data.equippedSkin == "instruction_man", "buy & equip skin");
-        Check(!Economy.TryBuySkin(svc2, "pullup_judge", out _), "cannot buy expensive skin");
-        Directory.Delete(dir, true);
-    }
-
-    static void Shop()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "mamalyga_shop_" + Guid.NewGuid());
-        var svc = new SaveService(Path.Combine(dir, "s.json"), new JsonSer());
-        svc.Data.wallet = 50;
-        var store = new TestStorefront(() => svc.Data.purchasedLots);
-        Check(store.IsTest, "test storefront flagged");
-        foreach (var lot in WasteShop.Lots)
-        {
-            var o = WasteShop.OfferFor(svc.Data, store, lot.Id, out var price);
-            Check(o == WasteShop.Offer.Buy && price.Contains("тест"), "offer shows store price " + lot.Id);
-            store.Purchase(lot.Id, (ok, msg) => { if (ok) WasteShop.Grant(svc, lot.Id); });
-            Check(WasteShop.OfferFor(svc.Data, store, lot.Id, out _) == WasteShop.Offer.Owned, "one-time purchase " + lot.Id);
-        }
-        Check(svc.Data.wallet == 50 && svc.Data.ownedSkins.Count == 1, "paid jokes give no mamalyga/skins");
-        WasteShop.Toggle(svc, "second_boom");
-        Check(!WasteShop.EffectOn(svc.Data, "second_boom"), "effect can be disabled");
-        // цена выше 9 центов -> бесплатная шутка, а не подорожание
-        var exp = new ExpensiveStore();
-        var d2 = new SaveData();
-        Check(WasteShop.OfferFor(d2, exp, "vip_air", out var t1) == WasteShop.Offer.FreeJoke, "price > 9c -> free joke: " + t1);
-        Check(WasteShop.OfferFor(d2, exp, "gold_pea", out var t2) == WasteShop.Offer.FreeJoke, "unavailable in region -> free joke: " + t2);
-        Check(WasteShop.OfferFor(d2, null, "gold_pea", out _) == WasteShop.Offer.Disabled, "no store -> disabled");
-        Directory.Delete(dir, true);
-    }
-
-    sealed class ExpensiveStore : IStorefront
-    {
-        public bool IsTest => false;
-        public IReadOnlyList<StoreProduct> Products => new List<StoreProduct> { new StoreProduct { id = "vip_air", available = true, priceMicros = 490000, currency = "USD", localizedPrice = "$0.49" } };
-        public void Purchase(string id, Action<bool, string> done) => done(false, "");
-        public void Restore(Action<IEnumerable<string>> done) => done(new string[0]);
+        Console.WriteLine($"Проверок: {_ok + _bad}, ошибок: {_bad}"); return _bad == 0 ? 0 : 1;
     }
 }

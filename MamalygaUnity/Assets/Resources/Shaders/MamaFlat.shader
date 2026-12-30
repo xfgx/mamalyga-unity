@@ -1,35 +1,29 @@
-// Плоское низкополигональное освещение: ламберт + мягкий заполняющий свет + туман. Built-in pipeline.
-Shader "Mamalyga/Flat"
+// Плоский цвет вершин с прозрачностью: панели ворот, интерфейс, конфетти, пятна теней.
+// uv — круг: (0,0) сплошная заливка, углы (±1,±1) дают диск; _Soft размывает край.
+Shader "Mama/Flat"
 {
-    Properties { _Color ("Color", Color) = (1,1,1,1) }
+    Properties { _Color ("Color", Color) = (1,1,1,1) _Soft ("Soft", Float) = 0 _ZTest ("ZTest", Float) = 4 }
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="Geometry" }
+        Tags { "RenderType"="Transparent" "Queue"="Transparent" "IgnoreProjector"="True" }
+        ZWrite Off ZTest [_ZTest] Cull Off Blend SrcAlpha OneMinusSrcAlpha
         Pass
         {
-            Tags { "LightMode"="ForwardBase" }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_fog
             #include "UnityCG.cginc"
-            fixed4 _Color;
-            struct v2f { float4 pos : SV_POSITION; fixed4 col : COLOR; UNITY_FOG_COORDS(1) };
-            v2f vert (appdata_base v)
+            fixed4 _Color; float _Soft;
+            struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
+            v2f vert (appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv; o.color = v.color * _Color; return o; }
+            fixed4 frag (v2f i) : SV_Target
             {
-                v2f o; o.pos = UnityObjectToClipPos(v.vertex);
-                float3 n = normalize(UnityObjectToWorldNormal(v.normal));
-                float3 l = normalize(float3(0.35, 0.85, -0.4));
-                float d = saturate(dot(n, l));
-                float sky = 0.5 + 0.5 * n.y;
-                float k = 0.52 + 0.38 * d + 0.12 * sky;
-                o.col = fixed4(_Color.rgb * k, 1);
-                UNITY_TRANSFER_FOG(o, o.pos);
-                return o;
+                float r = length(i.uv); fixed4 c = i.color;
+                c.a *= _Soft > 0.5 ? pow(saturate(1 - r), 1.4) : 1 - smoothstep(0.92, 1.0, r);
+                return c;
             }
-            fixed4 frag (v2f i) : SV_Target { fixed4 c = i.col; UNITY_APPLY_FOG(i.fogCoord, c); return c; }
             ENDCG
         }
     }
-    Fallback "Unlit/Color"
 }
