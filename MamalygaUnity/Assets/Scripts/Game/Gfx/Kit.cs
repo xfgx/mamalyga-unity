@@ -44,6 +44,8 @@ namespace Mamalyga.Game
         /// <summary>Прямоугольники интерфейса и картинки (иконки, портреты).</summary>
         public static Material Box { get { return Get("uibox", "Mama/Ui"); } }
         public static Material Pic(Texture2D t) { string k = "pic" + t.GetInstanceID(); bool n = !Cache.ContainsKey(k); var m = Get(k, "Mama/Pic"); if (n) m.SetTexture("_MainTex", t); return m; }
+        /// <summary>Та же картинка, но стоит в мире: её загораживают предметы и съедает дымка.</summary>
+        public static Material PicWorld(Texture2D t) { string k = "picw" + t.GetInstanceID(); bool n = !Cache.ContainsKey(k); var m = Get(k, "Mama/Pic"); if (n) { m.SetTexture("_MainTex", t); m.SetFloat("_ZTest", 4); } return m; }
         public static Material Soft { get { bool n = !Cache.ContainsKey("soft"); var m = Get("soft", "Mama/Flat"); if (n) { m.SetFloat("_Soft", 1); m.renderQueue = 2900; } return m; } }
 
         public static Palette Pal; public static bool Dark;
@@ -231,6 +233,11 @@ namespace Mamalyga.Game
         public MeshB Pill(float w, float h, float r, Color top, Color bottom, float soft = 0, float stroke = 0)
         {
             float hx = w * 0.5f, hy = h * 0.5f, e = Mathf.Max(3, soft + 2); r = Mathf.Min(r, Mathf.Min(hx, hy)); int b = V.Count; for (int k = 0; k < 4; k++) { float x = (k == 0 || k == 1 ? -1 : 1) * (hx + e), y = (k == 1 || k == 2 ? 1 : -1) * (hy + e); V.Add(new Vector3(x, y, 0)); N.Add(new Vector3(hx, hy, r)); C.Add(Color.LerpUnclamped(bottom, top, y / h + 0.5f)); U.Add(new Vector4(x, y, soft, stroke)); } Tri(b, b + 1, b + 2); Tri(b, b + 2, b + 3); return this;
+        }
+        /// <summary>Прямоугольник с картинкой.</summary>
+        public MeshB Pic(float x0, float y0, float x1, float y1, Vector2 uv0, Vector2 uv1, Color32 c)
+        {
+            int b = V.Count; V.Add(new Vector3(x0, y0, 0)); V.Add(new Vector3(x0, y1, 0)); V.Add(new Vector3(x1, y1, 0)); V.Add(new Vector3(x1, y0, 0)); U.Add(uv0); U.Add(new Vector2(uv0.x, uv1.y)); U.Add(uv1); U.Add(new Vector2(uv1.x, uv0.y)); for (int q = 0; q < 4; q++) { N.Add(Vector3.back); C.Add(c); } T.Add(b); T.Add(b + 1); T.Add(b + 2); T.Add(b); T.Add(b + 2); T.Add(b + 3); return this;
         }
         public Mesh ToMesh(string name) { var m = new Mesh { name = name }; Fill(m); return m; }
         public void Fill(Mesh m)

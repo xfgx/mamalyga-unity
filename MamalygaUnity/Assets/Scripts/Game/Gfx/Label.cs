@@ -34,21 +34,21 @@ namespace Mamalyga.Game
     {
         public readonly GameObject go; public Transform tr => go.transform; readonly Mesh _mesh; readonly MeshRenderer _r; readonly MaterialPropertyBlock _mpb = new MaterialPropertyBlock();
         public float Size, MaxWidth, Width, Height, Align = 0; string _text; Color _fill; float _alpha = 1;
-        static readonly MeshB B = new MeshB();
+        static readonly MeshB B = new MeshB(), P = new MeshB(); readonly bool _ui; readonly int _order; Mesh _pics; MeshRenderer _pr; // иконки лежат отдельной сеткой со своим листом
         public static readonly Color Ink = new Color(0.03f, 0.05f, 0.12f), Blue = new Color(0.10f, 0.42f, 0.90f);
 
         public Label(Transform parent, string text, Vector3 pos, float size, Color fill, Color outline, float width = 0.28f, bool ui = false, int order = 0, float maxWidth = 0, float align = 0)
         {
-            go = new GameObject("label"); go.transform.SetParent(parent, false); go.transform.localPosition = pos; _mesh = new Mesh { name = "label" }; _mesh.MarkDynamic();
+            _ui = ui; _order = order; go = new GameObject("label"); go.transform.SetParent(parent, false); go.transform.localPosition = pos; _mesh = new Mesh { name = "label" }; _mesh.MarkDynamic();
             go.AddComponent<MeshFilter>().sharedMesh = _mesh; _r = go.AddComponent<MeshRenderer>(); _r.sharedMaterial = Glyphs.Mat(outline, width, ui); _r.sortingOrder = order;
             _r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; _r.receiveShadows = false; Size = size; MaxWidth = maxWidth; _fill = fill; Align = align; if (ui) go.layer = Ui.Layer; Set(text);
         }
         public string Text => _text;
         public Color Fill { get => _fill; set { if (_fill == value) return; _fill = value; var t = _text; _text = null; Set(t); } }
-        public float Alpha { get => _alpha; set { if (Mathf.Abs(_alpha - value) < 0.004f) return; _alpha = value; _mpb.SetColor("_Color", new Color(1, 1, 1, value)); _r.SetPropertyBlock(_mpb); } }
+        public float Alpha { get => _alpha; set { if (Mathf.Abs(_alpha - value) < 0.004f) return; _alpha = value; _mpb.SetColor("_Color", new Color(1, 1, 1, value)); _r.SetPropertyBlock(_mpb); if (_pr) _pr.SetPropertyBlock(_mpb); } }
         public bool Active { get => go.activeSelf; set { if (go.activeSelf != value) go.SetActive(value); } }
 
-        static float Measure(string s, int a, int b) { float w = 0; for (int i = a; i < b; i++) { int cp = char.ConvertToUtf32(s, i); if (cp > 0xFFFF) i++; if (Glyphs.Get(cp, out var g)) w += g.adv; } return w; }
+        static float Measure(string s, int a, int b) { float w = 0; for (int i = a; i < b; i++) { int cp = char.ConvertToUtf32(s, i); if (cp > 0xFFFF) i++; if (Icons.Get(cp, out _)) w += Icons.Step; else if (Glyphs.Get(cp, out var g)) w += g.adv; } return w; }
         /// <summary>Перенос по словам под MaxWidth; если слово всё равно шире — уменьшается весь текст. Отрицательная ширина — всегда одна строка, просто мельче.</summary>
         public void Set(string text)
         {
@@ -59,14 +59,14 @@ namespace Mamalyga.Game
                 lines.Add(cur);
             }
             foreach (var l in lines) widest = Mathf.Max(widest, Measure(l, 0, l.Length));
-            float k = Size * (widest > mw ? mw / widest : 1), lh = Glyphs.LineH == 0 ? 1.18f : Glyphs.LineH; B.V.Clear(); B.N.Clear(); B.C.Clear(); B.U.Clear(); B.T.Clear();
+            float k = Size * (widest > mw ? mw / widest : 1), lh = Glyphs.LineH == 0 ? 1.18f : Glyphs.LineH; B.V.Clear(); B.N.Clear(); B.C.Clear(); B.U.Clear(); B.T.Clear(); P.V.Clear(); P.N.Clear(); P.C.Clear(); P.U.Clear(); P.T.Clear();
             float y = (lines.Count - 1) * 0.5f * lh - 0.35f; Color32 c = _fill;
             foreach (var l in lines)
             {
                 float x = -Measure(l, 0, l.Length) * (0.5f + 0.5f * Align);
                 for (int i = 0; i < l.Length; i++)
                 {
-                    int cp = char.ConvertToUtf32(l, i); if (cp > 0xFFFF) i++; if (!Glyphs.Get(cp, out var g)) continue;
+                    int cp = char.ConvertToUtf32(l, i); if (cp > 0xFFFF) i++; if (Icons.Get(cp, out var ic)) { float s = Icons.Side * k, ix = (x + (Icons.Step - Icons.Side) * 0.5f) * k, iy = (y + 0.35f - Icons.Side * 0.5f) * k; P.Pic(ix, iy, ix + s, iy + s, ic.uv0, ic.uv1, ic.Color ? new Color(1, 1, 1, _fill.a) : _fill); x += Icons.Step; continue; } if (!Glyphs.Get(cp, out var g)) continue;
                     if (g.w > 0)
                     {
                         float x0 = (x + g.ox) * k, x1 = x0 + g.w * k, y1 = (y + g.oy) * k, y0 = y1 - g.h * k; int b = B.V.Count;
@@ -78,7 +78,13 @@ namespace Mamalyga.Game
                 }
                 y -= lh;
             }
-            Width = Mathf.Min(widest, mw) * Size; Height = lines.Count * lh * k; B.Fill(_mesh);
+            Width = Mathf.Min(widest, mw) * Size; Height = lines.Count * lh * k; B.Fill(_mesh); Pics();
+        }
+        void Pics()
+        {
+            if (P.V.Count == 0) { if (_pr) _pr.enabled = false; return; }
+            if (!_pr) { var g = new GameObject("icons"); g.layer = _ui ? Ui.Layer : go.layer; g.transform.SetParent(go.transform, false); _pics = new Mesh { name = "icons" }; _pics.MarkDynamic(); g.AddComponent<MeshFilter>().sharedMesh = _pics; _pr = g.AddComponent<MeshRenderer>(); _pr.sharedMaterial = _ui ? Kit.Pic(Icons.Sheet) : Kit.PicWorld(Icons.Sheet); _pr.sortingOrder = _order; _pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; _pr.receiveShadows = false; if (_alpha < 1) _pr.SetPropertyBlock(_mpb); }
+            _pr.enabled = true; P.Fill(_pics);
         }
     }
 }

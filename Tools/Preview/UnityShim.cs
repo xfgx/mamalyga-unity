@@ -57,7 +57,7 @@ namespace UnityEngine
     }
     public struct Color
     {
-        public float r, g, b, a; public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color white => new Color(1, 1, 1); public static Color black => new Color(0, 0, 0);
+        public float r, g, b, a; public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color clear => new Color(0, 0, 0, 0); public static Color white => new Color(1, 1, 1); public static Color black => new Color(0, 0, 0);
         public static Color LerpUnclamped(Color p, Color q, float t) => new Color(p.r + (q.r - p.r) * t, p.g + (q.g - p.g) * t, p.b + (q.b - p.b) * t, p.a + (q.a - p.a) * t); public static Color Lerp(Color p, Color q, float t) { t = Mathf.Clamp01(t); return new Color(p.r + (q.r - p.r) * t, p.g + (q.g - p.g) * t, p.b + (q.b - p.b) * t, p.a + (q.a - p.a) * t); } public static bool operator ==(Color p, Color q) => p.r == q.r && p.g == q.g && p.b == q.b && p.a == q.a; public static bool operator !=(Color p, Color q) => !(p == q); public static implicit operator Color(Color32 c) => new Color(c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f);
     }
     public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } static byte F(float v) => (byte)(Mathf.Clamp01(v) * 255 + 0.5f); public static implicit operator Color32(Color c) => new Color32(F(c.r), F(c.g), F(c.b), F(c.a)); public override string ToString() => $"RGBA({r}, {g}, {b}, {a})"; }
