@@ -106,10 +106,12 @@ static class Program
         Console.WriteLine($"Разнообразие: сегментов {segs.Count} из {LevelGenerator.SegmentKinds}; у соседних уровней в среднем {100 * same / pairsN:F0}% общих сегментов; частоты {string.Join(" ", segs.OrderByDescending(k => k.Value).Select(k => k.Key + ":" + k.Value))}");
         Check(best >= total * 0.98, "внимательный игрок почти всегда доходит"); Check(rand >= total * 0.55 && rand < total, "случайный игрок доходит чаще, чем нет, но не всегда"); Check(worst < best * 0.85, "выбор ворот имеет значение"); Check(segs.Count == LevelGenerator.SegmentKinds, "все сегменты встречаются"); Check(same / pairsN < 0.35, "соседние уровни не похожи");
 
-        // --- уровень 1 — ролик
+        // --- реплик ролика в игре быть не должно
+        foreach (var t in GateCatalog.All.SelectMany(g => new[] { g.Title.Ru, g.Say.Ru }).Concat(Captions.Keys.SelectMany(k => Captions.LinesOf(k)))) foreach (var bad in new[] { "куда ты бежишь", "два хороших", "ооой", "решил спрыгнуть", "я пошёл в", "скажи, пожалуйста", "что ты делаешь", "х*йня", "крутизна", "мощнота" }) Check(!t.ToLower().Contains(bad) && t.ToLower() != "зачем?", "реплика из ролика: " + t);
+        // --- уровень 1
         var first = LevelGenerator.Make(1, 1); var g1 = first.Items.Where(i => i.Kind == ItemKind.Gates).ToList();
-        Check(g1[0].L.Def.Id == "junk" && g1[0].R.Def.Id == "autowin" && g1[1].L.Def.Id == "cool" && g1[1].R.Def.Id == "power", "порядок ворот как в референсе");
-        var e1 = first.Items.First(i => i.Kind == ItemKind.Exit); Check(e1.Gig == GigKind.Pvz && e1.Side == -1 && e1.Z < g1[1].Z && e1.Z + e1.Len > g1[1].Z - 12, "съезд в ПВЗ налево прямо перед «Крутизна/Мощнота»");
+        Check(g1[0].L.Def.Id == "sack" && g1[0].R.Def.Id == "autowin" && g1[1].L.Def.Id == "cool" && g1[1].R.Def.Id == "power", "порядок ворот первого уровня");
+        var e1 = first.Items.First(i => i.Kind == ItemKind.Exit); Check(e1.Gig == GigKind.Pvz && e1.Side == -1 && e1.Z < g1[1].Z && e1.Z + e1.Len > g1[1].Z - 12, "съезд в ПВЗ налево прямо перед вторыми воротами");
         Check(first.Items.Where(i => i.Kind == ItemKind.Red).Min(i => i.N) <= 12, "первый красный по силам новичку");
 
         // --- сила

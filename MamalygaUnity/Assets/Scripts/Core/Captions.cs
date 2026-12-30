@@ -2,17 +2,14 @@ using System.Collections.Generic;
 
 namespace Mamalyga.Core
 {
-    /// <summary>Субтитры комментатора — главный голос игры, как в ролике. Одна фраза не повторяется, пока не прозвучали остальные.</summary>
+    /// <summary>Субтитры комментатора — главный голос игры. Реплик ролика тут нет, только свои. Одна фраза не повторяется, пока не прозвучали остальные.</summary>
     public sealed class Captions
     {
         static readonly Dictionary<string, (string[] ru, string[] en)> Lines = new Dictionary<string, (string[], string[])>();
         static void L(string key, string ru, string en) => Lines.Add(key, (ru.Split('|'), en.Split('|')));
         static Captions()
         {
-            L("start", "куда ты бежишь?|так, побежал|а куда мы?|опять он бежит|ну всё, погнали|сейчас пять минут и всё|завтрак был?|шнурки завязал?", "where are you running?|okay, he's off|wait, where are we going?|he's running again|alright, let's go|five minutes and we're done|did you have breakfast?|shoelaces tied?");
-            L("two_good", "два хороших!|оба хорошие!|дайте два!|я не могу выбрать|а посередине нельзя?", "two good ones!|both are good!|gimme both!|I can't choose|can I take the middle?");
-            L("two_bad", "оба так себе|а можно домой?|выбор без выбора|выборы, выборы…", "both kinda bad|can I go home?|a choice with no choice|pick your poison");
-            L("good_bad", "ну тут понятно|только не туда|смотри куда бежишь|не перепутай", "well, obviously|just not that one|watch where you're going|don't mix them up");
+            L("start", "ну всё, погнали|сейчас пять минут и всё|завтрак был?|шнурки завязал?|размялся? ну и ладно", "alright, let's go|five minutes and we're done|did you have breakfast?|shoelaces tied?|no warm-up? fine");
             L("mystery", "а что внутри?|интересно…|не нажимай. нажми|это ловушка", "what's inside?|interesting...|don't press it. press it|it's a trap");
             L("miss", "а это оно|ну и ладно|потом вернёмся. нет", "there it goes|oh well|we'll come back later. no");
             L("exit_pvz", "о! ПВЗ!|у меня же смена|там посылка, кажется", "oh! the pickup point!|wait, I have a shift|there's a parcel, I think");
@@ -21,10 +18,8 @@ namespace Mamalyga.Core
             L("exit_baba", "о! бабушка!|пахнет мамалыгой", "oh! grandma!|I smell mamalyga");
             L("exit_fish", "о! лужа!|там рыба. точно рыба", "oh! a puddle!|there's fish in there. trust me");
             L("exit_beer", "о! пацаны!|это же гаражи!", "oh! the lads!|hey, the garages!");
-            L("leap", "ооой|оооо-па|аааааа!|не прыгай!", "oooh|whooo-ops|aaaaah!|don't jump!");
-            L("leap2", "и решил спрыгнуть|нормально же бежал|и ушёл гулять|дорога ему не нравится", "and he just jumped off|he was doing fine|and he went for a walk|he doesn't like roads");
+            L("leap", "опа!|аааааа!|мама, я полетел|тут невысоко. вроде", "whoops!|aaaaah!|mom, I'm flying|it's not that high. I think");
             L("fall", "а мост был левее|наступил на ничего|гравитация. запомни", "the bridge was over there|stepped on nothing|gravity. remember this one");
-            L("why", "зачем?|ну зачем?|куда?!", "why?|but why?|where to?!");
             L("roam", "тут хорошо. тихо|можно просто погулять|никто никуда не бежит|о, травка", "it's nice here. quiet|we can just walk around|nobody's in a hurry|oh, grass");
             L("roam_back", "батут вернёт наверх|там сверху что-то было…|ну что, назад?", "the trampoline goes back up|there was something up there...|so, back up?");
             L("tramp", "и обратно!|лифт сломан, есть батут|полетел на работу", "and back up!|elevator's broken, use this|flying to work");
@@ -34,10 +29,10 @@ namespace Mamalyga.Core
             L("jump", "оп!|прыг|физкультура", "hop!|boing|PE class");
             L("over", "перепрыгнул человека|он даже не заметил|через голову. вежливо", "jumped over a person|he didn't even notice|right over him. polite");
             L("edge", "не свались…|стой-стой-стой|ну прыгай уже", "don't fall...|wait-wait-wait|just jump already");
-            L("pvz_in", "я пошёл в ПВЗ|смена началась|сейчас быстренько поработаю", "I went to the pickup point|shift started|just a quick bit of work");
+            L("pvz_in", "смена началась|сейчас быстренько поработаю|где моя жилетка?", "shift started|just a quick bit of work|where's my vest?");
             L("scan_ok", "пик!|ПИК!|пикнуло!", "beep!|BEEP!|it beeped!"); L("scan_best", "ИДЕАЛЬНЫЙ ПИК!|вот это пик!", "PERFECT BEEP!|what a beep!");
-            L("scan_bad", "это не код, это палец|мимо|пик? не пик", "that's a finger, not a code|missed|beep? no beep");
-            L("box_bad", "это не моё|что ты делаешь?!|там чужие носки", "that's not mine|what are you doing?!|those are someone's socks");
+            L("scan_bad", "это не код, это палец|мимо|код был левее", "that's a finger, not a code|missed|the code was over there");
+            L("box_bad", "это не моё|номер другой!|там чужие носки", "that's not mine|wrong number!|those are someone's socks");
             L("box_ok", "держи|с вас спасибо|следующий!", "here you go|that'll be one thank-you|next!");
             L("shift_end", "смена всё. пацаны ждут|отработал. теперь можно|пивко с пацанами?", "shift's over. the lads are waiting|work done. now we can|beer with the lads?");
             L("back", "ладно, побежали дальше|на чём мы остановились?|а, точно, бежать", "okay, let's keep running|where were we?|oh right, running");

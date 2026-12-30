@@ -38,10 +38,10 @@ namespace Mamalyga.Core
         // Mag: доля от ожидаемой силы для +/−, множитель для ×/÷.
         public static readonly GateDef[] All =
         {
-            G("cool", "Крутизна", "Coolness", GateOp.Add, 1.0f, Mut.Glasses, "крутой. ничего не вижу", "so cool. can't see a thing"),
-            G("power", "Мощнота", "Powerness", GateOp.Mul, 2, Mut.Buff, "вот это руки!", "now THESE are arms!"),
+            G("cool", "Тёмные очки", "Shades", GateOp.Add, 1.0f, Mut.Glasses, "крутой. ничего не вижу", "so cool. can't see a thing"),
+            G("power", "Бицепс", "Biceps", GateOp.Mul, 2, Mut.Buff, "вот это руки!", "now THESE are arms!"),
             G("autowin", "Автоматическая победа", "Automatic victory", GateOp.Mystery, 0.5f, Mut.FakeWin, "всё, я выиграл?", "so... did I win?"),
-            G("junk", "Х*йня", "Bullsh*t", GateOp.Mystery, 0.9f, Mut.Random, "ну я же говорил", "told you so"),
+            G("sack", "Кот в мешке", "Pig in a poke", GateOp.Mystery, 0.9f, Mut.Random, "а кот где?", "so where's the pig?"),
             G("pie", "Бабушкин пирожок", "Grandma's pie", GateOp.Add, 0.8f, Mut.Belly, "бабушка, я больше не могу", "grandma, I'm full, please"),
             G("confidence", "Уверенность", "Confidence", GateOp.Mul, 2, Mut.Giant, "расступитесь", "make way"),
             G("modesty", "Скромность", "Modesty", GateOp.Div, 2, Mut.Tiny, "я тут с краешку", "I'll just stand here"),
@@ -103,11 +103,11 @@ namespace Mamalyga.Core
         /// <summary>Пары, где шутка в самом соседстве (слева, справа, минимальный уровень).</summary>
         public static readonly (string l, string r)[] Pairs =
         {
-            ("junk", "autowin"), ("cool", "power"), ("sock_l", "sock_r"), ("friday", "monday"), ("sleep8", "sleep3"), ("gym", "gymcard"),
+            ("sack", "autowin"), ("cool", "power"), ("sock_l", "sock_r"), ("friday", "monday"), ("sleep8", "sleep3"), ("gym", "gymcard"),
             ("diet", "shaurma"), ("salary", "mortgage"), ("brain", "hands"), ("confidence", "modesty"), ("stuffy", "draft"), ("credit", "mom"),
             ("left", "right"), ("zen", "anxiety"), ("focus", "back"), ("more", "nothing"), ("neck", "feet"), ("crown", "pigeon"), ("kvass", "pie"),
             ("charisma", "brain"), ("ad", "cool"), ("jelly", "power"), ("lag", "autowin"), ("all", "nothing"), ("subscribe", "ad"), ("pie", "gym"),
-            ("junk", "credit"), ("feet", "hands"), ("friday", "sleep3"), ("pigeon", "neck"), ("more", "junk"), ("back", "jelly"),
+            ("sack", "credit"), ("feet", "hands"), ("friday", "sleep3"), ("pigeon", "neck"), ("more", "sack"), ("back", "jelly"),
             ("mama", "diet"), ("dance", "peace"), ("invisible", "fame"), ("lads", "mom"), ("gravity", "draft"), ("update", "lag"), ("parkour", "gymcard"), ("donate", "freebie"),
             ("adult", "parkour"), ("slippers", "sock_l"), ("mama", "shaurma"), ("dance", "zen"), ("lads", "invisible"), ("freebie", "autowin"), ("peace", "anxiety"), ("fame", "modesty"),
         };

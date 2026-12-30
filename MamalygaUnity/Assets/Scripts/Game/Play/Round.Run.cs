@@ -87,7 +87,7 @@ namespace Mamalyga.Game
         {
             for (int i = 0; i < _gates.Count; i++)
             {
-                var g = _gates[i]; if (g.Passed) continue; float d = g.Item.Z - Z; if (d < 21 && !g.Seen) { g.Seen = true; bool lg = g.Item.L.Def.Good, rg = g.Item.R.Def.Good, my = g.Item.L.Def.Op == GateOp.Mystery || g.Item.R.Def.Op == GateOp.Mystery; Hud.Say(my ? "mystery" : lg && rg ? "two_good" : !lg && !rg ? "two_bad" : "good_bad", 1); }
+                var g = _gates[i]; if (g.Passed) continue; float d = g.Item.Z - Z; if (d < 21 && !g.Seen) { g.Seen = true; if (g.Item.L.Def.Op == GateOp.Mystery || g.Item.R.Def.Op == GateOp.Mystery) Hud.Say("mystery", 1); }
                 if (d > 0.1f || d < -3) continue; if (Y > 2.55f) { g.Miss(); Hud.Say("miss", 2); continue; } int side = X < 0 ? 0 : 1; g.Pick(side); Enter(side == 0 ? g.Item.L : g.Item.R, g.Item.Z);
             }
         }

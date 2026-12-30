@@ -13,10 +13,10 @@ namespace Mamalyga.Game
         IEnumerator LeapCo(int side, LevelItem e)
         {
             Gig gig = null; if (e != null) foreach (var g in Gigs) if (g.E == e && !g.Beside) gig = g; _drunkT = 0; _yaw = 0; var a = new Vector3(X, Mathf.Max(0, Y), Z); Vector3 b; if (gig != null) { b = gig.Landing; b.z = Mathf.Max(b.z, Z + 10); } else { float bx = side * (Track.W + 3.6f), bz = Z + 7; Track.Push(ref bx, ref bz, 0.6f); b = new Vector3(bx, Track.GY, bz); }
-            float t = 0, dur = gig != null ? 0.98f : 0.84f; Hero.Play(Clip.Leap, 0.1f); Clock.Slow(0.42f, gig != null ? 0.75f : 0.5f); Sfx.Play("whoosh"); Hud.Say("leap", 4, 0.8f); Haptics.Medium(); Hero.Feel(Mood.Shock, 1.6f); bool said = false; St.Roams++;
+            float t = 0, dur = gig != null ? 0.98f : 0.84f; Hero.Play(Clip.Leap, 0.1f); Clock.Slow(0.42f, gig != null ? 0.75f : 0.5f); Sfx.Play("whoosh"); Hud.Say("leap", 4, 0.8f); Haptics.Medium(); Hero.Feel(Mood.Shock, 1.6f); St.Roams++;
             while (t < 1)
             {
-                t = Mathf.Min(1, t + Clock.Dt / dur); var p = Vector3.Lerp(a, b, t); p.y = Mathf.Lerp(a.y, b.y, t) + 4 * 2.3f * t * (1 - t); X = p.x; Y = p.y; Z = p.z; if (t > 0.45f && !said) { said = true; Hud.Say("leap2", 4, 1.1f); } if (t > 0.72f) Hero.Play(Clip.Fall, 0.15f); Hero.tr.SetPositionAndRotation(p, Quaternion.Euler(0, Mathf.Lerp(side * 40, 0, t), 0));
+                t = Mathf.Min(1, t + Clock.Dt / dur); var p = Vector3.Lerp(a, b, t); p.y = Mathf.Lerp(a.y, b.y, t) + 4 * 2.3f * t * (1 - t); X = p.x; Y = p.y; Z = p.z; if (t > 0.72f) Hero.Play(Clip.Fall, 0.15f); Hero.tr.SetPositionAndRotation(p, Quaternion.Euler(0, Mathf.Lerp(side * 40, 0, t), 0));
                 C.Set(new Vector3(Mathf.Lerp(X, a.x, 0.45f), Mathf.Max(p.y + 5.2f, 3.6f), Z - 7.6f), p + new Vector3(side * 0.4f, -0.6f, 4.5f), 56, 6); yield return null;
             }
             yield return Drop(b, gig);
@@ -30,7 +30,7 @@ namespace Mamalyga.Game
         {
             X = b.x; Y = b.y; Z = b.z; Hero.Play(Clip.Land, 0.04f); Hero.Punch(6); Fx.Dust(b, 14, 5); Sfx.Play("thud"); C.Shake(0.8f); Haptics.Heavy(); yield return 0.2f; ToRoam(gig);
         }
-        void ToRoam(Gig auto) { State = Mode.Roam; _roamT = 0; _auto = auto; _vel = Vector2.zero; Vy = 0; _ground = true; _air2 = false; _joy = Touch1.Pos; Speed = 0; Hero.FlipX = 0; if (auto != null) Hud.Say("why", 2); else if (!_roamSaid) { _roamSaid = true; Hud.Say("roam", 2); } Hud.Gest(Gesture.Stick, 12); }
+        void ToRoam(Gig auto) { State = Mode.Roam; _roamT = 0; _auto = auto; _vel = Vector2.zero; Vy = 0; _ground = true; _air2 = false; _joy = Touch1.Pos; Speed = 0; Hero.FlipX = 0; if (auto == null && !_roamSaid) { _roamSaid = true; Hud.Say("roam", 2); } Hud.Gest(Gesture.Stick, 12); }
 
         void Roam(float dt)
         {

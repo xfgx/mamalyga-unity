@@ -32,7 +32,7 @@ namespace Mamalyga.Game
         bool Can(Up u) => S.Lvl(u) < Economy.Max[(int)u] && S.coins >= Economy.UpgradeCost(u, S.Lvl(u));
         public void Open(Tab t, bool first = false)
         {
-            if (!first && t == Tab) { if (t == Tab.Home) _a.Begin(); return; } if (Tab == Tab.Skins && t != Tab.Skins && _look != S.skin) { _look = S.skin; R.Dress(S.skin); } Tab = t; _pageT = 0; if (_page) Ui.Destroy(_page); _page = Ui.Group(_root, Vector2.zero, "page"); Tabs(); if (t == Tab.Home) Home(); else if (t == Tab.Skins) Skins(); else if (t == Tab.Ups) Ups(); else Donate();
+            if (t != Tab) _say.Active = false; if (!first && t == Tab) { if (t == Tab.Home) _a.Begin(); return; } if (Tab == Tab.Skins && t != Tab.Skins && _look != S.skin) { _look = S.skin; R.Dress(S.skin); } Tab = t; _pageT = 0; if (_page) Ui.Destroy(_page); _page = Ui.Group(_root, Vector2.zero, "page"); Tabs(); if (t == Tab.Home) Home(); else if (t == Tab.Skins) Skins(); else if (t == Tab.Ups) Ups(); else Donate();
             if (first) return; var p = _page; Tween.Go(0.18f, k => { if (p) p.localPosition = new Vector3(0, -260 * (1 - Ease.Back(k)), 0); }); Sfx.Play("whoosh", 0.3f, 1.3f);
         }
         void Again() { var t = Tab; if (_page) Ui.Destroy(_page); _page = Ui.Group(_root, Vector2.zero, "page"); Tabs(); if (t == Tab.Skins) Skins(); else if (t == Tab.Ups) Ups(); else if (t == Tab.Donate) Donate(); else Home(); }
@@ -63,7 +63,7 @@ namespace Mamalyga.Game
         // ================================================================= прокачка
         void Ups()
         {
-            Panel(850); float y = Ui.Bottom + 175 + 850 - 90; var nm = Loc.A("МОЩНОТА|КРУТИЗНА|МАГНИТ|ПРЫГУЧЕСТЬ|ПАЦАНЫ", "POWER|COOLNESS|MAGNET|HOPS|THE LADS"); var ic = new[] { "💪", "😎", "🧲", "🦘", "🤝" }; var col = new[] { Ui.Cyan, Ui.Green, Palette.Hex(0xE93B4E), Palette.Hex(0xA05CFF), Palette.Hex(0xFF9A2E) };
+            Panel(850); float y = Ui.Bottom + 175 + 850 - 90; var nm = Loc.A("СИЛА|ДОХОД|МАГНИТ|ПРЫЖОК|ПАЦАНЫ", "POWER|INCOME|MAGNET|JUMP|THE LADS"); var ic = new[] { "💪", Loc.Mama, "🧲", "🦘", "🤝" }; var col = new[] { Ui.Cyan, Ui.Green, Palette.Hex(0xE93B4E), Palette.Hex(0xA05CFF), Palette.Hex(0xFF9A2E) };
             for (int i = 0; i < 5; i++)
             {
                 var u = (Up)i; int l = S.Lvl(u), c = Economy.UpgradeCost(u, l); bool max = l >= Economy.Max[i]; float yy = y - i * 164; var g = Ui.Group(_page, new Vector2(0, yy), "up"); if (i < 4) Ui.Rect(g, new Vector2(0, -82), new Vector2(940, 4), 2, Line, 23); Ui.Rect(g, new Vector2(-435, 0), new Vector2(112, 112), 34, Color.Lerp(col[i], Color.white, 0.25f), col[i], 24); new Label(g, ic[i], new Vector3(-435, 2, 0), 76, Color.white, Color.Lerp(col[i], Ui.Ink, 0.4f), 0.12f, true, 25);

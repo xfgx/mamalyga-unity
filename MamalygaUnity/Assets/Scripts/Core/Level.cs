@@ -80,9 +80,9 @@ namespace Mamalyga.Core
         static void First(LevelPlan p, Rng r, ref float par)
         {
             p.District = District.Blocks; p.Layout = Layout.Classic; p.BendY = -0.0009f; p.BendFreq = 0.02f;
-            Coins(p, 13, 0, 5); AddGates(p, r, 30, "junk", "autowin", ref par); p.Items[p.Items.Count - 1].L.Value = 3; p.Items[p.Items.Count - 1].R.Value = 4;
+            Coins(p, 13, 0, 5); AddGates(p, r, 30, "sack", "autowin", ref par); p.Items[p.Items.Count - 1].L.Value = 3; p.Items[p.Items.Count - 1].R.Value = 4;
             Coins(p, 40, 1.6f, 5);
-            // «два хороших!» — и сразу съезд в ПВЗ перед самыми воротами, как в ролике
+            // съезд в ПВЗ перед самыми воротами: можно и мимо пробежать
             p.Items.Add(new LevelItem { Kind = ItemKind.Exit, Z = 54, Len = 17, Side = -1, Gig = GigKind.Pvz });
             AddGates(p, r, 78, "cool", "power", ref par); Red(p, 96, -1.6f, par * 0.4f); Red(p, 100, 1.4f, par * 0.55f); Coins(p, 106, 0, 6);
             Put(p, ItemKind.Hang, 126, 0, 7); Coins(p, 142, -1.8f, 5); AddGates(p, r, 158, "brain", "pie", ref par);
